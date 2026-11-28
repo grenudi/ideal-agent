@@ -744,3 +744,28 @@ Needs
 
 Proof
 : The skills' text says it (orchestrate-agents' hand-off step, keep-a-shared-resource's waker paragraph, the launcher's end: report as the last act, then end the turn), and a linux-phone-oco day after it shows a median launcher-to-launcher gap under 5 min with no lane restarted by its waker
+
+
+<a id="a-repeated-stop-gates-the-next-run"></a>
+### A repeated stop gates the next run: an item whose last two runs stopped at the same step is not ready until a look-wider research row newer than the stop exists; the keeper and builder cards say so
+
+Status
+: open
+
+Note
+: The author's turn 2026-11-28 (linux-phone-oco/docs session log 2026-11-28-author-agents-look-around-unprompted): agents still dig into one problem until nudged (that day: iommu passthrough, stock Android's SMMU, a shell stall at check 13 three times), though coordinator.md and look-around-first 'At a stop' say to look wider. Read off the data, not memory: (1) the keeper and builder cards gain the line the coordinator card has - at a stop, before another try, look wider: should the hindrance exist, how the working system (stock, upstream, others) does it, read its source, what in the flow let it through; (2) a ready query rule any tad base can carry: an item with two runs stopped at the same step is not ready for a third until a research row about that stop is newer than the last stop, and tad q ready says why. linux-phone-oco/docs carries the first instance (its item ready-gates-a-repeated-stop). One agent at a time, after the current walleye cut.
+
+Waits
+: linux-phone-oco's current walleye cut (the osfact display run) ending - one agent at a time
+
+About
+: hand-off-starts-on-the-report
+
+Opened
+: 2026-11-28
+
+Needs
+: build
+
+Proof
+: a fixture base: an item with two same-step stops is listed not-ready with the reason, and becomes ready once a research row about that stop, newer than the stop, lands; keeper.md and builder.md carry the line
