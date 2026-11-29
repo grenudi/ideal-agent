@@ -819,22 +819,10 @@ Proof
 ### The guard's python/pip refusal gains one narrow exception: the executables b4 and patatt for b4 prep, trailers, shazam/am and prep --check; b4 send stays refused for agents
 
 Status
-: open
+: done
 
 Note
-: The author's approval as relayed by the Top Coordinator (2026-11-29): "yes, b4 for agents" - "yes as you reasoned before". Reasons and conditions: practice-21-bounded-for-established-tools and linux-phone-oco/docs decision 2026-11-29-established-python-tools-b4-patatt (proven; a failure cannot stop our flows, git send-email the fallback; not ours to develop). Scope: only the executables b4 and patatt as installed for the author (b4 0.15.2, distro packages), for b4 prep, b4 trailers, b4 shazam / b4 am and b4 prep --check; b4 send stays refused for agents (sending is the author's); any other python, pip or script stays refused. This loosens a safety hook: before the hook changes, the author confirms it in his own words in the session that makes the change (the relay is recorded here, not taken as the change's go).
-
-Waits
-: the author's own confirmation in the changing session; then ideal-agent-roles' slot, one agent at a time
-
-About
-: practice-21-bounded-for-established-tools
+: The author's approval as relayed by the Top Coordinator (2026-11-29): "yes, b4 for agents" - "yes as you reasoned before". Reasons and conditions: practice-21-bounded-for-established-tools and linux-phone-oco/docs decision 2026-11-29-established-python-tools-b4-patatt (proven; a failure cannot stop our flows, git send-email the fallback; not ours to develop). Scope: only the executables b4 and patatt as installed for the author (b4 0.15.2, distro packages), for b4 prep, b4 trailers, b4 shazam / b4 am and b4 prep --check; b4 send stays refused for agents (sending is the author's); any other python, pip or script stays refused. This loosens a safety hook: before the hook changes, the author confirms it in his own words in the session that makes the change (the relay is recorded here, not taken as the change's go). Done in plugin 0.3.72 on the author's own words in the builder session, 2026-11-30: "yes, allow b4 and patatt for agents, never b4 send" (marshall-oco/conversation turn-2026-11-30-b4-patatt-for-agents-never-send). The guard never refused b4 or patatt by name (it matches python and pip), so the allowing half needed no code; what changed is that b4 sending mail is refused: b4 send (any options), b4 ty -S/--send-email and b4 pr -s/--send-as-identity. Test b4_and_patatt_run_but_b4_never_sends.
 
 Opened
 : 2026-11-29
-
-Needs
-: build
-
-Proof
-: the guard allows b4 prep --check and refuses b4 send, python3 -c ..., pip install and any other script; a test per case
