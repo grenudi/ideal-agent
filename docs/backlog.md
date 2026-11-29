@@ -769,3 +769,28 @@ Needs
 
 Proof
 : a fixture base: an item with two same-step stops is listed not-ready with the reason, and becomes ready once a research row about that stop, newer than the stop, lands; keeper.md and builder.md carry the line
+
+
+<a id="upstream-threads-are-the-first-read"></a>
+### bring-up-a-part's 'others' work' step reads the upstream-thread records first, and the briefs carry the ready rule: an item waits while its subject has a lore thread newer than its last look
+
+Status
+: open
+
+Note
+: From linux-phone-oco/docs research lore-tracking-design-2026-11-29 (docs #1040; research/upstream-forks/2026-11-29/lore-tracking-design.md, 'Who owns what'): the ideal-agent piece of daily lore tracking. (1) bring-up-a-part's 'others' work' step names the project's upstream-thread records (tad q about SUBJECT) as its first read, before searching anew; (2) the role briefs' ready rule gains the clause: a kernel or bring-up item is not ready while its subject has an upstream thread newer than its last look - the same shape as a-repeated-stop-gates-the-next-run, so they go together. linux-phone-oco/docs carries the first instance (lore-upstream-thread-record).
+
+Waits
+: with a-repeated-stop-gates-the-next-run, in ideal-agent-roles' slot (the Top's order)
+
+About
+: a-repeated-stop-gates-the-next-run
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: bring-up-a-part's 'others' work' step and the keeper and builder cards carry the lines; a fixture base: an item whose subject has a thread newer than its last look is listed not ready with the reason
