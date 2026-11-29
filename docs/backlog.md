@@ -794,3 +794,22 @@ Needs
 
 Proof
 : bring-up-a-part's 'others' work' step and the keeper and builder cards carry the lines; a fixture base: an item whose subject has a thread newer than its last look is listed not ready with the reason
+
+
+<a id="practice-21-bounded-for-established-tools"></a>
+### Practice 21 gains the author's bound: an established upstream Python tool (b4, patatt) may be used when proven, when its failure cannot stop our flows, and when we need not develop it; we still write no Python of our own
+
+Status
+: open
+
+Note
+: The author's turn 2026-11-29, relayed by the Top Coordinator, verbatim: "its alright to use those tools in python if they are proven to work well, and if their failures will not hinder our flows, and if there is not much need to participate in their improvements upstreaming them own tools". First recorded as linux-phone-oco/docs decision 2026-11-29-established-python-tools-b4-patatt (docs #1042): (1) proven to work well; (2) its failure cannot stop our flows - for kernel sends git send-email (Perl) stays the fallback; (3) we need not develop it ourselves; installed from the distribution's packages, never pip. It bounds practice 21, it does not replace it. The guard part - ideal-agent's guard refuses python/pip, so a send session running a distro-packaged b4 would be refused - loosens a safety hook: the author approves that change himself; this item only records the practice note and names the guard question.
+
+Opened
+: 2026-11-29
+
+Needs
+: build
+
+Proof
+: practice 21 in ideal-agent carries the bound with the three conditions and the decision's id; the guard question has the author's answer recorded
