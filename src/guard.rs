@@ -5,7 +5,9 @@
 //! What is refused, in each simple command of a line (`sh -c` and `$(...)` included):
 //!   - `git push` that reaches main (or master): every change gets its own branch and lands through checks
 //!   - `python`, `pip` and their kin: no Python of our own - shell to orchestrate, Rust for logic; installing a
-//!     third-party tool a step requires, by name, in its own environment under ~/.local, is let through
+//!     third-party tool a step requires, by name, in its own environment under ~/.local, is let through;
+//!     so are the distro-packaged `b4` and `patatt`, the author's first named exception (2026-11-30)
+//!   - `b4` that sends mail (`send`, `ty -S`, `pr -s`): sending is the author's
 //!   - `git` that changes the checkout or its history (commit, add, reset, checkout, switch, clean, rebase,
 //!     merge, stash, cherry-pick, revert, am, restore) in a shared clone's main checkout under ~/Projects:
 //!     sessions write in a worktree of their own (`branch NAME`); `SHARED_CLONE_OK=1` lets a deliberate one through
@@ -360,6 +362,14 @@ pub fn refused(
                  ~/.local/share/venvs/NAME` and its `bin/pip install PKG` - and run by name (practice 21)."
             ));
         }
+        if program == "b4" && b4_sends(args) {
+            return Some(
+                "`b4` that sends mail is refused: `b4 send`, `b4 ty -S` and `b4 pr -s` send in the author's name, and \
+                 sending is his (the author, 2026-11-30: \"allow b4 and patatt for agents, never b4 send\"). Prepare \
+                 the series - `b4 prep`, `b4 prep --check`, `b4 trailers`, `b4 am`/`shazam` - and say it waits for him."
+                    .to_string(),
+            );
+        }
         if program == "tad"
             && args.first().is_some_and(|a| a == "sql")
             && args[1..].iter().any(|a| writes(a))
@@ -399,6 +409,35 @@ fn writes(sql: &str) -> bool {
         .iter()
         .any(|w| s.starts_with(w))
     })
+}
+
+/// Whether a b4 command sends mail: its `send` subcommand, `ty` with `-S`/`--send-email`, or `pr` with
+/// `-s`/`--send-as-identity`. b4 and patatt themselves are let through for agents - distro-packaged, proven,
+/// with git send-email as the fallback (the author, 2026-11-30; linux-phone-oco/docs decision
+/// 2026-11-29-established-python-tools-b4-patatt) - but sending stays the author's.
+fn b4_sends(args: &[String]) -> bool {
+    // global options come before the subcommand; -c takes a value
+    let mut rest = args.iter();
+    let sub = loop {
+        match rest.next().map(String::as_str) {
+            Some("-c" | "--config") => {
+                rest.next();
+            }
+            Some(a) if a.starts_with('-') => {}
+            other => break other,
+        }
+    };
+    let has = |flags: &[&str]| {
+        rest.clone().any(|a| {
+            flags.contains(&a.as_str()) || flags.iter().any(|f| a.starts_with(&format!("{f}=")))
+        })
+    };
+    match sub {
+        Some("send") => true,
+        Some("ty") => has(&["-S", "--send-email"]),
+        Some("pr") => has(&["-s", "--send-as-identity"]),
+        _ => false,
+    }
 }
 
 fn is_python(program: &str) -> bool {
@@ -678,6 +717,41 @@ mod tests {
             "bash -c 'git push origin main'",
         ] {
             assert!(says(c, "main").is_some(), "refused: {c}");
+        }
+    }
+
+    #[test]
+    fn b4_and_patatt_run_but_b4_never_sends() {
+        for c in [
+            "b4 send",
+            "b4 send --dry-run",
+            "b4 -d send -o /tmp/out",
+            "b4 -c key=v send",
+            "cd /x && b4 send --reflect",
+            "b4 ty -S",
+            "b4 ty --send-email --me-too",
+            "b4 pr -e -s work 123@x",
+            "b4 pr --send-as-identity=work 123@x",
+            "/usr/bin/b4 send",
+        ] {
+            assert!(
+                says(c, "feat").is_some_and(|w| w.contains("sends mail")),
+                "refused: {c}"
+            );
+        }
+        for c in [
+            "b4 prep --check",
+            "b4 prep -n topic/x",
+            "b4 trailers -u",
+            "b4 am 123@x",
+            "b4 shazam 123@x",
+            "b4 ty --dry-run",
+            "b4 pr -e -o out.mbox 123@x",
+            "b4 -c key=send prep",
+            "patatt sign --hook",
+            "git log --grep 'b4 send'",
+        ] {
+            assert!(says(c, "feat").is_none(), "allowed: {c}");
         }
     }
 

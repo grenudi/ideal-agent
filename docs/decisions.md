@@ -1614,3 +1614,31 @@ Scope
 
 Tracked by
 : a-stop-read-before-the-fix
+
+
+<a id="2026-11-30-b4-patatt-for-agents-never-send"></a>
+### 2026-11-30-b4-patatt-for-agents-never-send
+
+Date
+: 2026-11-29
+
+Brief
+: Agents may run the distro-packaged b4 and patatt; the guard refuses every b4 that sends mail - b4 send, b4 ty -S, b4 pr -s - since sending is the author's
+
+Decision
+: b4 and patatt, as installed from the distribution's packages, are the first named exception to practice 21 for agents: b4 prep (and --check), trailers, am, shazam, diff, mbox, ty without sending, pr without sending, and patatt run. The guard refuses any b4 command that sends mail: the send subcommand whatever its options (--dry-run and -o included, as the author said never), ty with -S/--send-email, and pr with -s/--send-as-identity. Global options before the subcommand are read past (-c takes a value). python, pip and any other Python stay refused as before; git send-email stays the author's fallback, used by him.
+
+Why
+: The author in this session, 2026-11-30: 'yes, allow b4 and patatt for agents, never b4 send' (turn-2026-11-30-b4-patatt-for-agents-never-send), his own go on loosening the safety hook, as backlog guard-allows-b4-for-agents asked. Conditions met per linux-phone-oco/docs decision 2026-11-29-established-python-tools-b4-patatt: proven, a failure cannot stop our flows, not ours to develop. b4 ty -S and b4 pr -s send mail in his name just as b4 send does, and bring-up-a-part already says never send mail yourself.
+
+Rejected
+: Refusing only the literal 'b4 send' (ty -S and pr -s would send the same mail by another route). Letting b4 send --dry-run or -o through (the author said never b4 send; a dry run is one flag from a real one, and b4 prep --check covers checking). Allowing b4 by path pattern in the python rule (b4 was never refused by name; adding a rule there would be code for nothing).
+
+About
+: guard-allows-b4-for-agents
+
+Scope
+: the guard; agents that prepare series (upstreams, builders); the author sends
+
+Tracked by
+: guard-allows-b4-for-agents
