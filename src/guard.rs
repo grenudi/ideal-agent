@@ -445,7 +445,7 @@ fn b4_sends(args: &[String]) -> bool {
 
 /// The Python tools the author approved for agents to install, each a narrow, named exception to practice 21:
 /// dtschema and yamllint for the kernel's dt_binding_check and dtbs_check (the author, 2026-11-19: "its ok to
-/// run python if its required"). b4 and patatt (2026-11-30) come from the distribution's packages and are run,
+/// run python if its required"; approved by name 2026-11-30, "its basically a gate keeper for upstreaming"). b4 and patatt (2026-11-30) come from the distribution's packages and are run,
 /// never installed here. A new one is the author's call, brought to him against practice 21's three conditions.
 const APPROVED_PYTHON_TOOLS: &[&str] = &["dtschema", "yamllint"];
 
