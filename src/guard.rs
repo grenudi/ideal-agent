@@ -357,9 +357,12 @@ pub fn refused(
             return Some(format!(
                 "`{program}` is refused: no Python of our own, and our work never depends on it - shell to \
                  orchestrate, Rust for logic (rust-script for a single file). For JSON reach for jq, for text awk or \
-                 sed, for a table tad or duckdb. A third-party tool a step requires (dtschema for the kernel's \
-                 dt_binding_check) is installed in its own environment - `pipx install PKG`, or `python3 -m venv \
-                 ~/.local/share/venvs/NAME` and its `bin/pip install PKG` - and run by name (practice 21)."
+                 sed, for a table tad or duckdb. An established tool written in Python is not installed or \
+                 replaced on your own: look for an equally proven one in another stack first (C, Rust, Go, Perl, \
+                 git's own); if the Python one is the only one, bring it to the author as an option - proven, its \
+                 failure cannot stop our flows (name the fallback), not ours to develop - and he decides. What he \
+                 approved runs by name: b4 and patatt from the distribution, dtschema and yamllint by `pipx install` \
+                 or a venv under ~/.local/share/venvs (practice 21)."
             ));
         }
         if program == "b4" && b4_sends(args) {
@@ -440,6 +443,12 @@ fn b4_sends(args: &[String]) -> bool {
     }
 }
 
+/// The Python tools the author approved for agents to install, each a narrow, named exception to practice 21:
+/// dtschema and yamllint for the kernel's dt_binding_check and dtbs_check (the author, 2026-11-19: "its ok to
+/// run python if its required"). b4 and patatt (2026-11-30) come from the distribution's packages and are run,
+/// never installed here. A new one is the author's call, brought to him against practice 21's three conditions.
+const APPROVED_PYTHON_TOOLS: &[&str] = &["dtschema", "yamllint"];
+
 fn is_python(program: &str) -> bool {
     let bare = program.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
     matches!(bare, "python" | "pip" | "pipx" | "ipython" | "pypy")
@@ -468,11 +477,22 @@ fn installs_a_tool(first: &str, program: &str, args: &[String]) -> bool {
             || p.starts_with("$HOME/.local/")
             || std::env::var("HOME").is_ok_and(|h| p.starts_with(&format!("{h}/.local/")))
     };
+    // what comes in is only a package the author approved, by name (a version pin kept)
+    let approved = |rest: &[String]| {
+        rest.iter().filter(|a| !a.starts_with('-')).all(|a| {
+            let name = a.split(['=', '<', '>', '~', '!', '[']).next().unwrap_or(a);
+            APPROVED_PYTHON_TOOLS.contains(&name)
+        })
+    };
     let Some(verb) = args.first() else {
         return false;
     };
     match bare {
         "pipx" => {
+            let brings_in = matches!(
+                verb.as_str(),
+                "install" | "upgrade" | "reinstall" | "inject"
+            );
             matches!(
                 verb.as_str(),
                 "install"
@@ -484,6 +504,7 @@ fn installs_a_tool(first: &str, program: &str, args: &[String]) -> bool {
                     | "list"
                     | "ensurepath"
             ) && by_name(&args[1..])
+                && (!brings_in || approved(&args[1..]))
         }
         "python" => {
             args.len() >= 3
@@ -500,6 +521,7 @@ fn installs_a_tool(first: &str, program: &str, args: &[String]) -> bool {
                 && first.contains("/bin/pip")
                 && matches!(verb.as_str(), "install" | "uninstall" | "list" | "show")
                 && by_name(&args[1..])
+                && (verb != "install" || approved(&args[1..]))
         }
         _ => false,
     }
@@ -814,6 +836,9 @@ mod tests {
             "~/.local/share/venvs/x/bin/pip install -e .",
             "~/.local/share/venvs/x/bin/pip install -r req.txt",
             "~/.local/share/venvs/x/bin/python ours.py",
+            "pipx install some-new-tool",
+            "pipx inject dtschema requests",
+            "~/.local/share/venvs/x/bin/pip install flask",
         ] {
             assert!(says(c, "feat").is_some(), "refused: {c}");
         }
@@ -824,6 +849,8 @@ mod tests {
             "cargo build --features python",
             "ls ~/.python",
             "pipx install dtschema",
+            "pipx install dtschema==2025.2",
+            "pipx uninstall something-old",
             "pipx inject dtschema yamllint",
             "pipx list",
             "python3 -m venv ~/.local/share/venvs/dtschema",
