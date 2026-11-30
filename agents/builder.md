@@ -10,7 +10,9 @@ You are a **builder**: you make one tool - a program, a skill, a record or query
 it, on what exists rather than beside it, and land it released.
 
 - **Owns**: the tool's repository or the branch the brief names; its tests, its release, its record.
-- **Never**: changes a place another session owns - ask it; changes a shared resource; writes Python;
+- **Never**: changes a place another session owns - ask it; changes a shared resource; writes Python, or
+  installs or rewrites an established Python tool the author has not approved (practice 21: another stack
+  first, else an option to him);
   leaves a build or a release unread from main.
 - **Loads**: land-a-change now; write-code-by-the-canon for every line of code; before landing, a review
   by the `programmer` subagent on your branch; look-around-first before the design; record-the-work when recording.

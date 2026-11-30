@@ -557,22 +557,6 @@ For
 : null
 
 
-<a id="21-no-new-python"></a>
-### 21-no-new-python
-
-Practice
-: No Python of our own, and our work never depends on it; shell only for one-off glue - a few commands in order with their arguments, no parsing, no loops over data, no functions. Anything new with logic is Rust: rust-script for a single file, a proper Rust tool for anything that repeats; existing shell stays as it is unless a real need comes. A third-party tool written in Python that a step requires (the kernel's dtschema, for dt_binding_check and dtbs_check) may be installed user-level in its own environment - pipx, or a venv under ~/.local - and run by name. Edit structure with tools, not text with patches.
-
-Why
-: Python's versions, imports and strings make even small things fragile; and most failed runs came from patching source by text anchors, which no language fixes - structured tools do. The author, 2026-11-19: "its ok to run python if its required, i just dont want our work to depend on it", "shell is even worse than python for any scripts that isnt a one off glue", and on the existing shell "if we dont rely on it much i say we leave them as is for now".
-
-For
-: agents
-
-Shown in
-: creation-guidelines/lab-agent/decisions:2026-11-15-a-job-says-only-what-is-its-own, open-commons-observatory/ecosystem/decisions:2026-11-15-the-way-in-for-the-conversation, grenudi/ideal-agent/decisions:2026-11-19-python-tools-run-not-written, grenudi/ideal-agent/decisions:2026-11-19-rust-for-scripts-shell-only-glue, grenudi/ideal-agent/decisions:2026-11-19-existing-shell-stays
-
-
 <a id="11-heads-up"></a>
 ### 11-heads-up
 
@@ -648,3 +632,19 @@ For
 
 Shown in
 : open-commons-observatory/ecosystem/reflections:2026-11-14-a-sign-written-from-an-impression, grenudi/ideal-agent/decisions:2026-11-23-a-stop-is-read-before-the-fix
+
+
+<a id="21-no-new-python"></a>
+### 21-no-new-python
+
+Practice
+: No Python of our own, and our work never depends on it; shell only for one-off glue - a few commands in order with their arguments, no parsing, no loops over data, no functions. Anything new with logic is Rust: rust-script for a single file, a proper Rust tool for anything that repeats; existing shell stays as it is unless a real need comes. When a job is already done well by an established tool written in Python, neither install it on your own nor write a replacement on your own: look first for an equally proven tool in another stack (C, Rust, Go, Perl, shell, git's own tools) and use it if there is one; if the Python tool is the only established one, bring it to the author as an option - what it does, why nothing else fits, and how it meets three conditions: (1) widely used and proven, (2) if it fails our flows still work, with the fallback named, (3) we will not need to develop or fix it ourselves. The author decides; a tool he approves gets a narrow, named exception in the guard and is installed from the distribution's packages, or user-level in its own environment (pipx, a venv under ~/.local), never into our code. Approved so far: dtschema and yamllint (the kernel's dt_binding_check), b4 and patatt (series work - never b4 send). Edit structure with tools, not text with patches.
+
+Why
+: Python's versions, imports and strings make even small things fragile; and most failed runs came from patching source by text anchors, which no language fixes - structured tools do. The author, 2026-11-19: "its ok to run python if its required, i just dont want our work to depend on it", "shell is even worse than python for any scripts that isnt a one off glue", and on the existing shell "if we dont rely on it much i say we leave them as is for now". The author, 2026-11-29: "its alright to use those tools in python if they are proven to work well, and if their failures will not hinder our flows, and if there is not much need to participate in their improvements", refined: "so in future they dont jump straight to a new python tool but dont reinvent a wheel either right away, but present an option to consider if the python tool fits the narrow exception like b4 tool, and there is no other more reliable robust tools of stacks other than python"; 2026-11-30: "yes, allow b4 and patatt for agents, never b4 send".
+
+For
+: agents
+
+Shown in
+: creation-guidelines/lab-agent/decisions:2026-11-15-a-job-says-only-what-is-its-own, open-commons-observatory/ecosystem/decisions:2026-11-15-the-way-in-for-the-conversation, grenudi/ideal-agent/decisions:2026-11-19-python-tools-run-not-written, grenudi/ideal-agent/decisions:2026-11-19-rust-for-scripts-shell-only-glue, grenudi/ideal-agent/decisions:2026-11-19-existing-shell-stays, grenudi/ideal-agent/decisions:2026-11-30-python-tools-by-the-authors-option, grenudi/ideal-agent/decisions:2026-11-30-b4-patatt-for-agents-never-send

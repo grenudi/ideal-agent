@@ -796,25 +796,6 @@ Proof
 : bring-up-a-part's 'others' work' step and the keeper and builder cards carry the lines; a fixture base: an item whose subject has a thread newer than its last look is listed not ready with the reason
 
 
-<a id="practice-21-bounded-for-established-tools"></a>
-### Practice 21 says how an agent meets an established Python tool: look for an equally proven tool in another stack first; if the Python tool is the only one, bring it to the author as an option with the three conditions; he decides; an approved tool gets a narrow guard exception; our own code stays free of Python
-
-Status
-: open
-
-Note
-: The author's turn 2026-11-29, relayed by the Top Coordinator, verbatim: "its alright to use those tools in python if they are proven to work well, and if their failures will not hinder our flows, and if there is not much need to participate in their improvements upstreaming them own tools". First recorded as linux-phone-oco/docs decision 2026-11-29-established-python-tools-b4-patatt (docs #1042): (1) proven to work well; (2) its failure cannot stop our flows - for kernel sends git send-email (Perl) stays the fallback; (3) we need not develop it ourselves; installed from the distribution's packages, never pip. It bounds practice 21, it does not replace it. The guard part - ideal-agent's guard refuses python/pip, so a send session running a distro-packaged b4 would be refused - loosens a safety hook: the author approves that change himself; this item only records the practice note and names the guard question. Refined by the author 2026-11-29, relayed by the Top Coordinator, verbatim: "i want the earlier narrower explanation on when to use and not use python to be used by agents, so in future they dont jump straight to a new python tool but dont reinvent a wheel either right away, but present an option to consider if the python tool fits the narrow exception like b4 tool, and there is no other more reliable robust tools of stacks other than python". The rule the practice carries: When a job is already done well by an existing tool written in Python, an agent neither installs it on its own nor writes a replacement on its own. It looks around first: is there an equally proven tool in another stack (C, Rust, Go, shell, Perl - e.g. git's own tools)? If yes, use that. If the Python tool is the only established one, the agent brings it to the author as an option - what it does, why nothing else fits, and how it meets the three conditions: (1) widely used and proven, (2) if it fails, our flows still work (a named fallback), (3) we will not need to develop or fix it ourselves. The author decides; an approved tool gets a narrow, named exception in the guard (b4 and patatt are the first: guard-allows-b4-for-agents). Our own code stays free of Python.
-
-Opened
-: 2026-11-29
-
-Needs
-: build
-
-Proof
-: practice 21 in ideal-agent carries the bound with the three conditions and the decision's id; the guard question has the author's answer recorded
-
-
 <a id="guard-allows-b4-for-agents"></a>
 ### The guard's python/pip refusal gains one narrow exception: the executables b4 and patatt for b4 prep, trailers, shazam/am and prep --check; b4 send stays refused for agents
 
@@ -826,3 +807,16 @@ Note
 
 Opened
 : 2026-11-29
+
+
+<a id="practice-21-bounded-for-established-tools"></a>
+### Practice 21 says how an agent meets an established Python tool: look for an equally proven tool in another stack first; if the Python tool is the only one, bring it to the author as an option with the three conditions; he decides; an approved tool gets a narrow guard exception; our own code stays free of Python
+
+Status
+: done
+
+Note
+: The author's turn 2026-11-29, relayed by the Top Coordinator, verbatim: "its alright to use those tools in python if they are proven to work well, and if their failures will not hinder our flows, and if there is not much need to participate in their improvements upstreaming them own tools". First recorded as linux-phone-oco/docs decision 2026-11-29-established-python-tools-b4-patatt (docs #1042): (1) proven to work well; (2) its failure cannot stop our flows - for kernel sends git send-email (Perl) stays the fallback; (3) we need not develop it ourselves; installed from the distribution's packages, never pip. It bounds practice 21, it does not replace it. The guard part - ideal-agent's guard refuses python/pip, so a send session running a distro-packaged b4 would be refused - loosens a safety hook: the author approves that change himself; this item only records the practice note and names the guard question. Refined by the author 2026-11-29, relayed by the Top Coordinator, verbatim: "i want the earlier narrower explanation on when to use and not use python to be used by agents, so in future they dont jump straight to a new python tool but dont reinvent a wheel either right away, but present an option to consider if the python tool fits the narrow exception like b4 tool, and there is no other more reliable robust tools of stacks other than python". The rule the practice carries: When a job is already done well by an existing tool written in Python, an agent neither installs it on its own nor writes a replacement on its own. It looks around first: is there an equally proven tool in another stack (C, Rust, Go, shell, Perl - e.g. git's own tools)? If yes, use that. If the Python tool is the only established one, the agent brings it to the author as an option - what it does, why nothing else fits, and how it meets the three conditions: (1) widely used and proven, (2) if it fails, our flows still work (a named fallback), (3) we will not need to develop or fix it ourselves. The author decides; an approved tool gets a narrow, named exception in the guard (b4 and patatt are the first: guard-allows-b4-for-agents). Our own code stays free of Python. Done in plugin 0.3.73: practice 21's text, the guard's install list (dtschema, yamllint) and refusal message, write-code-by-the-canon, the builder card, README (decision 2026-11-30-python-tools-by-the-authors-option).
+
+Opened
+: 2026-11-30
