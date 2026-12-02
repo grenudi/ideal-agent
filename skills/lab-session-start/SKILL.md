@@ -36,6 +36,22 @@ id, a record - not the thing itself. Where a pointer cannot be followed (no clon
 network), the thing is not known yet: say so, keep to your card's rules, and tell the place's owner - never
 fill it in from memory. Then act.
 
+## Ask for the specifics, then read what the answer points to
+
+The cards, skills and briefs hold our ways and where we are heading, never the specifics (practice 46). A
+specific - what a tool models, which file a part writes, how a lane's state stands - is asked, in this order:
+
+1. **The record**: the base's queries (`tad q about`, `tad q find`) and, for a tool, its record - what it
+   models (the things and the relations between them) and how to ask it (a library, a command with structured
+   output, a query) - then the tool itself (look-around-first, "Ask the model").
+2. **The live agent that owns it**: the session holding that place's role (its AGENTS.md `**Owner**`, its
+   lane coordinator or keeper, found by name in the session list) - one short, specific question, never a stop
+   of its work; it answers in a few lines or points to the exact record, file or command. Its answer is a
+   pointer, not a proof: read what it points to, on main (practice 25).
+3. **Only then read** - only what those answers point to.
+
+Neither knows: that is a gap to raise through your coordinator (practice 26), not a reason to build your own.
+
 ## Read only when
 
 - **a record's whole** - only when its brief is not enough for the step in hand: `tad q row --id ID`, or

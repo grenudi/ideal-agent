@@ -855,3 +855,19 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="ask-for-specifics"></a>
+### Instructions hold the ways; the specifics are asked - the record, the live owner, then reading
+
+Status
+: done
+
+Note
+: 0.3.77: practice 46; lab-session-start 'Ask for the specifics'; look-around-first 'Ask the model' asks the record and the owner first; lane-coordinator answers a specific; patrol counts the tools' records. docs: the tools table goes to orchestration (docs-tools-record), osfact's record first.
+
+About
+: practices
+
+Opened
+: 2026-12-02

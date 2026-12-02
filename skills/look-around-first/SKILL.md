@@ -36,7 +36,9 @@ Report in a few plain lines: what is, what others do, what you took and what you
 
 Before a check, a test or a script reads another tool's files, find whether that tool already models what you
 are about to read (finding agents-route-around-the-model, decision 2026-12-02-ask-the-model-raise-the-gap):
-its library's public modules (`src/lib.rs`), its commands (`TOOL --help`: a `check`, a `schema`, a listing), its
+first its record in the project's base - what it models and how to ask it (decision
+2026-12-02-ways-in-instructions-specifics-by-asking) - and the live agent that owns it, for a pointer
+(lab-session-start, "Ask for the specifics"); then its library's public modules (`src/lib.rs`), its commands (`TOOL --help`: a `check`, a `schema`, a listing), its
 README's map. For osfact, the parts, the distribution, the composed image and the init adapter are typed Rust
 (`osfact::part`, `tree`, `compose`, `initsys`): a test asks them, as a Rust test depending on osfact at the
 pinned tag, or through a command. What the repository's neighbouring files do is not the answer - a folder of
