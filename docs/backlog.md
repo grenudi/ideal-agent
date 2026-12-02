@@ -944,3 +944,22 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="authors-turns-record"></a>
+### Each base has a record of the author's turns (moment, verbatim text, about, after) - asked of idealkb's owner
+
+Status
+: open
+
+Note
+: Until a base has one, a turn is a session-log entry with his words verbatim and the moment (record-the-work).
+
+Waits
+: ideal-knowledge-base's owner (the ikb-cli session), asked 2026-12-02: a generic turns record, or the session log
+
+About
+: practices
+
+Opened
+: 2026-12-02

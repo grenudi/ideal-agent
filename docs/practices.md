@@ -302,7 +302,7 @@ Retired
 ### 42-linux-phone-through-tad
 
 Practice
-: In linux-phone-oco: data through tad, landing through land, nothing of ocoeco by hand - every record of every linux-phone place goes into linux-phone-oco/docs' one database through its named records, naming the place, and the commit and its pull request are the record of the work. The domain detail - which records, what --about names, the phone and its queue - is in docs' ideal-agent-linux-phone-oco/README.md.
+: In linux-phone-oco: data through tad, landing through land - every record of every linux-phone place goes into linux-phone-oco/docs' one database through its named records, naming the place, and the commit and its pull request are the record of the work. The domain detail - which records, what --about names, the phone and its queue - is in docs' ideal-agent-linux-phone-oco/README.md.
 
 Why
 : The author, 2026-11-17: for linux-phone everything goes through tad in one database, and the record of work is git itself. Measured: the turn commit-title limit failed 4 times, link refusals ordered the work 3 times, and two tools wrote rows in one place. ocoeco stays as it is for the rest of the commons (docs' decision 2026-11-17-one-database).
@@ -496,13 +496,16 @@ For
 ### 34-a-turn-as-it-is-said
 
 Practice
-: Record the author's turn as it is said, with the moment it was said, in the place that keeps his words (marshall-oco/conversation), and his thoughts as reflections in his own words, touching the turn they came from.
+: Record the author's turn as it is said, with the moment it was said, in the tad base of the project whose question it answers, tied (--about) to the decision, research or item it led to; a turn that spans projects goes where its question is owned, and the others point to it. His thoughts are kept in his own words, touching the turn they came from.
 
 Why
-: null Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools).
+: The author, 2026-12-02: 'the original point was so that agents or people could have a context of what why and how was done, and i though we mostly implemented that with ikb and tad where each descission, research, data, has a place to live, an endpoints to add it, and to retreive it. so i suppose the second option is more appropriate'; this wording approved by him the same day ('Approve all', through the Top Coordinator). Before: reworded on 2026-11-17 without ocoeco's tools (decision 2026-11-17-practices-without-oco-tools), still naming marshall-oco/conversation, now frozen as history (decision 2026-12-02-the-authors-words-live-with-the-work).
 
 For
-: null
+: agents and people
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-02-the-authors-words-live-with-the-work
 
 
 <a id="37-say-where-it-is-shown"></a>

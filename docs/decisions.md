@@ -1819,3 +1819,34 @@ Rejected
 
 About
 : rust-ide
+
+
+<a id="2026-12-02-the-authors-words-live-with-the-work"></a>
+### 2026-12-02-the-authors-words-live-with-the-work
+
+Date
+: 2026-12-02
+
+Brief
+: The author's words live with the work they shaped: each project's tad base records his turns; marshall-oco/conversation is frozen as history; practices 34 and 42 lose their ocoeco words
+
+Decision
+: Practice 34 reworded as he approved: his turn is recorded as said, with the moment, in the tad base of the project whose question it answers, tied --about to what it led to; a turn spanning projects goes where its question is owned, the others point to it. Practice 42 drops 'nothing of ocoeco by hand'. 40 and 41 stay retired (since 2026-11-17); 29 keeps its id. marshall-oco/conversation: route retired, frozen read-only with a README pointer, archived on GitHub by the Top (reversible). record-the-work says where a turn goes; a project without a base gets one, set up the current right way (rust-ide-one first). Whether idealkb lays a generic turns record is asked of its owner (authors-turns-record); until then a turn is a session-log entry with his words verbatim.
+
+Why
+: The author, 2026-12-02 (relayed by the Top Coordinator), verbatim: 'the original point was so that agents or people could have a context of what why and how was done, and i though we mostly implemented that with ikb and tad where each descission, research, data, has a place to live, an endpoints to add it, and to retreive it. so i suppose the second option is more appropriate, and where currently we dont have a place where to place rust-ide-one records, well, now we do, since we made that repo and it can get proper ikb system of its own (the right way, with latest improvements, organizings and so on, with consultation from our steward or something).' Then, on the proposed rewordings: 'Approve all'. conversation was still an ocoeco place (oco.toml, oco/turns.json, glimpses), surviving 2026-11-17-nothing-of-ocoeco because practice 34's text was his and not rewritten.
+
+Rejected
+: Keeping conversation as the one home of his words (the first option): a turn read apart from the decision it led to loses its why, and it kept an ocoeco place alive. Deleting it: frozen is his chosen form, reversible. Rewording the practices on our own reading: they are his text; he approved each.
+
+About
+: practices
+
+Amends
+: 2026-11-17-practices-without-oco-tools
+
+Scope
+: practices 34, 42; record-the-work; every base's turns; marshall-oco/conversation
+
+Tracked by
+: authors-turns-record
