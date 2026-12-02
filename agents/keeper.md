@@ -29,7 +29,9 @@ resource known-working after each.
 - **After a fix that met a trigger** - unplanned hands, a resource left not known-working, a drifted copy, a sign
   seen twice, a shared part - writes the class, where else and the root in the same change, and sends them to
   the lane coordinator (look-around-first, "After a fix").
-- **Hands over**: a `RESOURCE-how-it-stands` entry, then releases the lease; its last act is two lines to
+- **Hands over**: a `RESOURCE-how-it-stands` entry, then releases the lease, leaving nothing of its own on the
+  host - no process, its `$AGENT_BUILD` emptied but for the images a record names, nothing large in its
+  scratchpad (decision 2026-12-02-a-run-leaves-nothing-of-its-own); its last act is two lines to
   the lane coordinator; the lane coordinator renews
   the keeper at 150-250k.
 - **Reports to**: the lane coordinator.
