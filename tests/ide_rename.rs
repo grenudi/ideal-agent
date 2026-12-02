@@ -1,7 +1,7 @@
 //! The composed Rust IDE's rename, asked as an agent asks it: through the language-server bridge the
 //! composition declares (its `.mcp.json`, server `rust`), on a workspace holding two functions named `read`,
 //! one of them called unqualified; then cargo checks what the rename left. Ignored until the composition
-//! exists and declares its bridge (backlog items rust-ide-repository, rust-ide-agent-bridge; decision
+//! exists and declares its bridge (grenudi/rust-ide-one items rust-ide-repository, rust-ide-agent-bridge; its decision
 //! 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server). Run it against a checkout with
 //! `RUST_IDE=PATH cargo test --test ide_rename -- --ignored`.
 
@@ -133,7 +133,7 @@ impl Bridge {
     }
 
     /// Renames the symbol at LINE and COLUMN (1-based), asking again while the language server is still
-    /// indexing - the bridge gives no sign of readiness (item rust-ide-bridge-gaps).
+    /// indexing - the bridge gives no sign of readiness (grenudi/rust-ide-one item rust-ide-bridge-gaps).
     fn rename(&mut self, file: &Path, line: u32, column: u32, to: &str) -> String {
         let began = Instant::now();
         loop {
@@ -163,12 +163,11 @@ impl Drop for Bridge {
 }
 
 #[test]
-#[ignore = "fails until the composed IDE exists and declares the bridge agents rename through (items rust-ide-repository, rust-ide-agent-bridge)"]
+#[ignore = "fails until the composed IDE exists and declares the bridge agents rename through (grenudi/rust-ide-one items rust-ide-repository, rust-ide-agent-bridge)"]
 fn a_rename_through_the_ide_renames_one_symbol_and_cargo_checks_it() {
-    let composition = PathBuf::from(
-        std::env::var("RUST_IDE")
-            .expect("RUST_IDE names the composition's checkout (item rust-ide-repository)"),
-    );
+    let composition = PathBuf::from(std::env::var("RUST_IDE").expect(
+        "RUST_IDE names the composition's checkout (grenudi/rust-ide-one item rust-ide-repository)",
+    ));
     let ws = workspace();
     let said = Bridge::start(&composition, &ws).rename(&ws.join("src/plan.rs"), 1, 8, "read_plan");
     assert!(

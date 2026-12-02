@@ -8,4 +8,4 @@
 {"id":"records","name":"Recording the work","what":"Where and how records are kept: tad, land, the commit as the record."}
 {"id":"housekeeping","name":"Housekeeping the start","what":"What a fresh agent must read before acting: measured, held to a budget, simplified behind summaries."}
 {"id":"claude-code","name":"Claude Code","what":"How the general method is done in Claude Code, the harness the agents run today: only what our skills, roles and scripts use, each dated and sourced, superseded when Claude Code moves"}
-{"id":"rust-ide","name":"One Rust IDE for agents and the author","what":"the composed IDE agents and the author both work in daily: its base, the language server agents reach through it, where it is defined, and later presence and claims"}
+{"id":"rust-ide","name":"One Rust IDE for agents and the author","what":"kept in grenudi/rust-ide-one's own base (its decisions, research, backlog and the author's words); here only what it changes in how agents work: how-agents-write-rust-now, rust-ide-cards-and-skills, tests/ide_rename.rs"}
