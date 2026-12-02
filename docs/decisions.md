@@ -1735,3 +1735,34 @@ Scope
 
 Tracked by
 : daily-drift-round
+
+
+<a id="2026-12-02-ways-in-instructions-specifics-by-asking"></a>
+### 2026-12-02-ways-in-instructions-specifics-by-asking
+
+Date
+: 2026-12-02
+
+Brief
+: Instructions hold the ways; a specific is asked - the tool's record, then the live agent that owns it, for a pointer - and only what they point to is read
+
+Decision
+: Practice 46. The start (lab-session-start, 'Ask for the specifics') gives the order: (1) the record - the base's queries and, for a tool, its record of what it models (things and relations) and how to ask it (library, command with structured output, query); (2) the live agent that owns the thing - its place's AGENTS.md Owner, its lane coordinator or keeper, found by name in the session list - one short, specific question between its steps, answered in a few lines or a pointer, which the asker reads on main; (3) only then reading, only what those point to; neither knowing is a gap raised (practice 26). look-around-first's 'Ask the model' starts from the record and the owner; the lane coordinator answers a specific; every card carries 46. A tool's record is a row of the project's base: for linux-phone-oco a docs table 'tools' (id, project, models, ask, owner, about) with its ikb record and a 'tools' query - docs' schema is orchestration's, so it is filed there (docs-tools-record), osfact's record first (after docs decision 2026-12-02-system-relations-are-osfact-s-typed-model), then each lane's tools. Measured by the patrol: each place's cargo packages against tad q tools, the share recorded by lane; whether starts ask before reading is not measured yet (read-weight shows what they read before acting).
+
+Why
+: The author, 2026-12-02, agreeing to the Top Coordinator's wording ('instructions hold our ways; the specifics are found by asking') and adding that an agent 'can ask current agents that may already read relevant state and can inform new agent with ease, or point to the specific current structures, so that a new agent doesnt have to read the whole thing and speculate'. The start already says the cards name where a thing is known, not the thing (lab-session-start), keep-the-start-light keeps the start small, ask-a-knowledge-base asks queries, 0.3.75 asks the tool - but no record says what a tool models and no step asks a live agent, so walleye's tests grepped osfact's TOML (finding agents-route-around-the-model).
+
+Rejected
+: A tools table laid by ideal-knowledge-base in every base now: one base needs it; lifted to idealkb when a second does. Writing the tools' specifics into the cards or briefs: the opposite of the way - specifics go stale where they are copied (practice 45). Adding the docs table here: docs' schema is orchestration's (its AGENTS.md). Asking a live agent first: it costs that agent tokens, the app holds sends back, and an answer is not a proof - the record comes first. A registry or broker session answering for all: one more thing to keep alive; the owner already holds the state. Reading everything to be safe: what the start's measure (start-weight, read-weight) shows as given and not used.
+
+About
+: practices
+
+Research
+: agents-route-around-the-model
+
+Scope
+: every role card; lab-session-start; look-around-first; the patrol; linux-phone-oco docs (tools table, orchestration) and its lanes' tools
+
+Tracked by
+: ask-for-specifics

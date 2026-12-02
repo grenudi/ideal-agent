@@ -651,3 +651,19 @@ For
 
 Shown in
 : grenudi/ideal-agent/decisions:2026-12-02-ask-the-model-raise-the-gap
+
+
+<a id="46-ways-in-instructions-specifics-by-asking"></a>
+### 46-ways-in-instructions-specifics-by-asking
+
+Practice
+: Instructions hold our ways and where we are heading, never the specifics: an agent finds a specific by asking - first the record (what each tool models and how to ask it, the base's queries), then the live agent that owns it, in one short, specific question, for a few lines or a pointer - and only then reads, only what those answers point to. A live agent's answer is a pointer, not a proof: read what it points to on main. Where neither knows, it is a gap to raise (practice 26), not a reason to build your own.
+
+Why
+: The author, 2026-12-02, agreeing to the Top Coordinator's wording and adding: an agent 'can ask current agents that may already read relevant state and can inform new agent with ease, or point to the specific current structures, so that a new agent doesnt have to read the whole thing and speculate'. Finding agents-route-around-the-model: nobody found osfact's library, walleye's tests grepped its TOML, and docs' ~38 tables record no tool's model.
+
+For
+: agents
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-02-ways-in-instructions-specifics-by-asking

@@ -27,6 +27,10 @@ record what you see as signs on the backlog, for the owner of each to answer.
 - **Measures logic in shell**: `ideal-agent shell-logic --since REF` in a worktree of each lane's main, REF its
   main at the last round - the new .sh files that carry logic, by lane; one is a sign for the lane and its
   coordinator (practice 21; finding agents-route-around-the-model), the whole share read as the trend.
+- **Counts the tools' records**: each place's programs and libraries (`cargo metadata --no-deps --format-version 1`
+  in a worktree of its main, its packages) against the base's record of tools (`tad q tools`, where the base has
+  it) - a tool with no record of what it models and how to ask it is a sign for its lane (practice 46); the share
+  recorded, by lane, is the trend. Where the base has no such record yet, say so: not known yet.
 - **Reads the shared clones**: `scripts/clones-check` - a commons clone off main, holding uncommitted changes or
   behind is a sign for its owner (others read it as main).
 - **Counts who lands where**: `scripts/who-lands REPO` - landings by role, read off the trailers a squash
@@ -63,4 +67,4 @@ record what you see as signs on the backlog, for the owner of each to answer.
   sessions), its owner (a role card, a brief, a tool, a setting) and a proposed fix (a better tool, a skill
   line, a removed step); the decisions stay with the author and the owners. Nothing found, nothing sent.
 
-Practices: 01 04 07 08 09 12 20 21 22 24 25 26 27 28 29 36 45
+Practices: 01 04 07 08 09 12 20 21 22 24 25 26 27 28 29 36 45 46
