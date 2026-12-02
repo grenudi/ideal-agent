@@ -1704,3 +1704,34 @@ Scope
 
 Tracked by
 : ask-the-model-raise-the-gap
+
+
+<a id="2026-12-02-drift-round-is-a-patrol-round"></a>
+### 2026-12-02-drift-round-is-a-patrol-round
+
+Date
+: 2026-12-02
+
+Brief
+: The daily drift round is a round of the patrol, not a new role: the day's landings counted per place against the ways, each drift read with its lines and sent to the Top and ideal-agent
+
+Decision
+: The patrol card gains 'The daily drift round': once a day, per place, counts of landings, new .sh with logic (shell-logic --since REF), new .py, landings by another role (who-lands), and changed instructions that copy a base or name a retired route (overlay-check, route-check); a count not zero is read by a read-only researcher against the tools' models and the decisions, naming the line and the practice or decision. Each drift goes to the top coordinator and ideal-agent's builder and on its owner's backlog; none sends nothing. Its stored task is proposed to the author, who approves schedules.
+
+Why
+: The author, 2026-12-02: a role 'for regular occurrence, like a scheduled check' that looks at the current instructions and checks the past 24 hours have not drifted from the ways, notifying the Top and ideal-agent roles. The patrol is already a scheduled read-only round that reports signs and changes nothing, and already carries the measures this needs (shell-logic since 0.3.75, who-lands, overlay-check, route-check); finding agents-route-around-the-model: nothing measured the drift, and ~200 shell tests and a re-derivation of osfact's model went unseen.
+
+Rejected
+: A new role: a second card for a scheduled read-only round would overlap the patrol's (practice 32: one nature, two names). Adding drift to the six-hourly health round: that round is heavy and stood disabled since 2026-11-19; a day is the author's period. A Rust 'drift' command now: the counts are existing tools plus two git commands, glue; one is built when the round shows the glue grows (practice 21). Judgement alone: the round reads only what a count flagged (practice 25). A guard refusing shell: rejected in 2026-12-02-ask-the-model-raise-the-gap.
+
+About
+: practices
+
+Research
+: agents-route-around-the-model
+
+Scope
+: patrol card; the Top Coordinator; ideal-agent's builder; linux-phone-oco lanes
+
+Tracked by
+: daily-drift-round

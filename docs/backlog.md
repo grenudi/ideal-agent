@@ -839,3 +839,19 @@ Opened
 
 Proof
 : ideal-agent shell-logic --since REF in each lane: 0 new logic scripts not phone-side
+
+
+<a id="daily-drift-round"></a>
+### A daily drift round: the past 24 hours against the ways, read off counts, reported to the Top and ideal-agent
+
+Status
+: done
+
+Note
+: 0.3.76: patrol card 'The daily drift round'. Its stored task is proposed to the author (schedules are his): daily, Role patrol, the linux-phone patrol brief for places and filing.
+
+About
+: practices
+
+Opened
+: 2026-12-02

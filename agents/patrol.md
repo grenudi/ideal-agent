@@ -42,6 +42,21 @@ record what you see as signs on the backlog, for the owner of each to answer.
   that lane hears it first.
 - **Watches the host**, read-only: what the domain's brief names - disk, the services the resources hang on,
   the token - and says what is unmeasured as not known yet.
+- **The daily drift round**, a round of its own once a day, narrower than the health round: what agents landed in
+  the past 24 hours against the ways - practices, role cards, skills, recorded decisions (the author, 2026-12-02;
+  decision 2026-12-02-drift-round-is-a-patrol-round). In a worktree of each place's main, REF the last commit
+  before the day (`git rev-list -1 --before='24 hours ago' origin/main`), one row per place of counts:
+  landings (`git rev-list --count REF..origin/main`), new .sh with logic (`ideal-agent shell-logic --since REF`),
+  new .py (`git diff --name-only --diff-filter=A REF origin/main -- '*.py'`), landings by another role
+  (`scripts/who-lands PLACE '24 hours ago'`), and changed instructions that copy a base or name a retired route
+  (`scripts/overlay-check` on an agent folder and `scripts/route-check` on the AGENTS.md, briefs and skills the day
+  changed). A count that is not zero is read: a read-only `researcher` subagent reads each flagged file and the
+  day's new tests and tools against the tools' models (look-around-first, "Ask the model") and the decisions, and
+  names the line and the practice or decision it drifts from - a relation re-derived from strings that a tool
+  models is drift.
+  Each drift goes, with its counts and lines, to the top coordinator and to ideal-agent's builder (the session
+  that keeps the roles), and on the backlog of its owner; a drift that shows a way not reaching the agents is
+  ideal-agent's. A day with none sends nothing; the rows go in the round's entry, so the trend reads day by day.
 - **Loads**: keep-the-start-light now; ask-a-knowledge-base when reading the records.
 - **Hands over**: nothing lasting - each round starts fresh and ends with its entry.
 - **Reports to**: the top coordinator after each round, as a short list - each item its evidence (counts,
