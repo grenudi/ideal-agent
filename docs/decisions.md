@@ -1673,3 +1673,34 @@ Scope
 
 Tracked by
 : practice-21-bounded-for-established-tools
+
+
+<a id="2026-12-02-ask-the-model-raise-the-gap"></a>
+### 2026-12-02-ask-the-model-raise-the-gap
+
+Date
+: 2026-12-02
+
+Brief
+: A kept test with logic is Rust and asks the model a tool has; a need awkward to meet with what we have is stopped and raised through the coordinator, never bent around; shell-logic measures it
+
+Decision
+: 1. Practice 21: a kept test or check is not a one-off - with logic it is Rust, whatever the folder's other files are; a relation a tool of ours models (osfact's parts, distribution, init adapter) is asked of that tool, its library or a command, never re-guessed from its files' text. 2. Practice 26: a need awkward to meet with what we have is a gap: the piece stops, the gap goes to the coordinator (to the tool's owner, across lanes to the Top Coordinator), the next piece is taken; the bent-around version is not landed. 3. 26 joins the builder, keeper, research-lead, programmer and lane-coordinator cards (27 the lane coordinator's too); builder, keeper, research-lead and programmer each say the route in a line; the lane coordinator files a raised gap the same turn as the owner's item and blocks the held piece on it. 4. look-around-first gains 'Ask the model' (where to look: lib.rs, the tool's commands, its README; for osfact the modules by name) and 'When what we have does not fit' (stop, send, take the next). research-a-feature's failing test is the project's code, and a missing query is its first backlog row. 5. ideal-agent shell-logic [--since REF]: the share of .sh files with logic, and a failing run on new ones, phone-side scripts counted apart by their line; the patrol runs it per lane each round.
+
+Why
+: The author, 2026-12-02: agents should not warp into solving the task anyway possible; they communicate it up to the coordinator. Research agents-route-around-the-model: practice 21 was read and lost to the folder's habit, a carve-out read into the decisions, a library nobody pointed to, and a missing route; walleye added 109 logic scripts in two weeks.
+
+Rejected
+: A guard refusing shell edits with logic: practice 27 answers a sign by refining the whole, and phone-side BusyBox readings are legitimate; the measure shows it instead. A new practice for raising gaps: 26 already says it; it was missing from the cards, not from the list (practice 45, a light start). Editing walleye's and docs' briefs and decisions here: lanes own them; rows go to linux-phone-oco/docs. Converting the scripts now: lane work, recorded as rows, Rust first where osfact's model applies.
+
+About
+: practices
+
+Research
+: agents-route-around-the-model
+
+Scope
+: every role's start (practices 21, 26); builder, keeper, research-lead, programmer, lane-coordinator, patrol cards; look-around-first, research-a-feature
+
+Tracked by
+: ask-the-model-raise-the-gap

@@ -11,6 +11,7 @@ pub enum Command {
     Practices,
     Prune,
     LayoutCheck,
+    ShellLogic,
     Completions,
     Man,
 }
@@ -23,6 +24,7 @@ impl Command {
         Command::Practices,
         Command::Prune,
         Command::LayoutCheck,
+        Command::ShellLogic,
         Command::Completions,
         Command::Man,
     ];
@@ -36,6 +38,7 @@ impl Command {
             Command::Practices => "practices",
             Command::Prune => "prune",
             Command::LayoutCheck => "layout-check",
+            Command::ShellLogic => "shell-logic",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -50,6 +53,7 @@ impl Command {
             Command::Practices => "The practices, numbered, each with why and for whom - live from ideal-agent's main, else the installed copy",
             Command::Prune => "What agents leave behind, nothing written to for 3 days: build run folders (~/.cache/agent-build/RUN) and clean linked worktrees of the clones under ~/Projects - removed (now) or shown (show); a worktree with uncommitted changes is kept and named. The session start runs `prune now` once a day",
             Command::LayoutCheck => "Check the repository here against its README's ## Map: every tracked top-level folder (dot-folders and LICENSES aside) has a README.md and a Map line `NAME/`, and the Map names no folder that is gone; exit 1 naming each, for a CI step",
+            Command::ShellLogic => "Measure logic in shell (practice 21) in the repository here: each tracked .sh with a loop, a function, sed, awk or jq is named, and the share printed; a script with the line `# shell-logic: phone-side` is counted apart. With --since REF, only the .sh files added since REF are read, and the run exits 1 when one carries logic and is not phone-side, for a CI step",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -114,6 +118,15 @@ contract! {
         subcommands: &[Command::Prune],
         arg:         Some(Arg { value_name: "MODE", ..Arg::positional(0) }),
         summary:     "now removes what is left behind; show only names it",
+        ..Input::EMPTY
+    };
+    /// The commit new scripts are counted from.
+    SINCE: String, Command = Input {
+        key:         "since",
+        ty:          Type::String,
+        subcommands: &[Command::ShellLogic],
+        arg:         Some(Arg { value_name: "REF", ..Arg::long("since") }),
+        summary:     "Read only the .sh files added since this commit (git's REF...HEAD), and fail on one that carries logic",
         ..Input::EMPTY
     };
     /// The man page's date.

@@ -32,6 +32,34 @@ bounded look (practice 22): minutes and a few sources, not a feature research (r
 
 Report in a few plain lines: what is, what others do, what you took and what you set aside, and why.
 
+## Ask the model
+
+Before a check, a test or a script reads another tool's files, find whether that tool already models what you
+are about to read (finding agents-route-around-the-model, decision 2026-12-02-ask-the-model-raise-the-gap):
+its library's public modules (`src/lib.rs`), its commands (`TOOL --help`: a `check`, a `schema`, a listing), its
+README's map. For osfact, the parts, the distribution, the composed image and the init adapter are typed Rust
+(`osfact::part`, `tree`, `compose`, `initsys`): a test asks them, as a Rust test depending on osfact at the
+pinned tag, or through a command. What the repository's neighbouring files do is not the answer - a folder of
+shell tests is a sign of when they were written, not the way (practice 21). Where the model cannot be asked, or
+lacks the relation, that is the next section, not a grep.
+
+## When what we have does not fit - raise it, do not bend around it
+
+A need that is awkward to meet with what we have - the tool cannot be asked, the model lacks a relation, the
+only way through re-derives what another place owns - is a gap in the whole (practices 26, 27, 32), and the
+task does not get done "any way possible" (the author, 2026-12-02). The role that meets it:
+
+1. **Stops that piece** - the workaround is not landed, not even as a failing test - and writes the gap in one
+   or two lines: what the task needs, what we have, why it does not fit, and the owner of the missing part.
+2. **Sends it to its coordinator** (a keeper or builder to its lane coordinator or the session it reports to;
+   a research lead to the session that started it). The coordinator files it the same turn as an item for the
+   owner, makes the held piece wait on it (`ikb backlog-blocked`), and sends the top coordinator two lines
+   when the owner is another lane; the top coordinator tells the author only what is his to decide.
+3. **Takes its next piece** meanwhile. The held one comes back when the owner's item lands.
+
+What decides it is the shape, not the size: a part of a tool's model re-guessed from its files' text, a regex
+standing in for a relation, a second list kept beside the one a tool holds - each is the gap, however small.
+
 ## When a method is missing - research on your own initiative
 
 Every role treats its brief and the author's words as a starting point; a coordinator (the top one, a lane's,

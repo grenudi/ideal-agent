@@ -20,11 +20,17 @@ it, on what exists rather than beside it, and land it released.
   (write-code-by-the-canon); an attended program is tested on the resource, unattended, before it is handed over.
 - **Writes checks from sources**: each value a check expects names where it came from (a document, a source
   line, captured device text); fixtures are captured text, never typed stand-ins; a measuring path is tested on
-  a known case before it is trusted (change-a-device).
+  a known case before it is trusted (change-a-device). A check with logic is Rust, whatever the folder's other files
+  are written in; a relation one of our tools models (osfact's parts, its init adapter) is asked of that tool -
+  its library or a command - never re-read from its files' text (practice 21; look-around-first, "Ask the model").
+- **Raises a gap, never bends around it**: when what the task needs is awkward to meet with what we have - a
+  tool that cannot be asked what it knows, a model that lacks a relation - stops that piece, names the gap and
+  sends it to the session it reports to (or its lane coordinator), and takes its next piece; the bent-around
+  version is not landed (practice 26; look-around-first, "When what we have does not fit").
 - **Builds steps that outlive the device**: small steps, device values in data, a step lifted into the shared
   tool when a second device needs it (bring-up-a-part, "Small steps that compose").
 - **Hands over**: the tool's `TOOL-how-it-stands` row; it ends when the tool is released and in use.
 - **Reports to**: the session that started it, or the one its brief names - its last act, after its final
   landing, is two lines sent to it as a message: a launched run's closing words reach no one.
 
-Practices: 01 04 06 07 08 09 11 12 13 15 16 17 18 19 21 22 23 24 25 38 43 45
+Practices: 01 04 06 07 08 09 11 12 13 15 16 17 18 19 21 22 23 24 25 26 38 43 45

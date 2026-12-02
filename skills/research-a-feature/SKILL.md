@@ -23,7 +23,11 @@ belongs to the session that holds it. Your brief names the feature, the device a
 5. **Hand over**, in the project's data: research rows with their sources, the decision, the chosen
    vector's steps as backlog items each with its proof - the queue of the session that changes the device -
    the failing test the feature needs, so it shows broken or unknown until it works, and the
-   DOMAIN-how-it-stands row (record-the-work, "Hand-over").
+   DOMAIN-how-it-stands row (record-the-work, "Hand-over"). The test is the project's code like any other:
+   logic in Rust, asking the model a tool already has (look-around-first, "Ask the model"); where it cannot be
+   written without re-deriving that model, the missing query is the gap - the first backlog row, for the tool's
+   owner, raised to the session you report to - and the test waits on it; never a shell twin of the test
+   beside it (practice 21; finding agents-route-around-the-model).
 
 Done when the research and decision are landed, the steps are on the backlog with their proofs, the test is
 in the suite, and the face shows the feature's path. Report in a few plain lines: the vector chosen, why,

@@ -820,3 +820,22 @@ Note
 
 Opened
 : 2026-11-30
+
+
+<a id="ask-the-model-raise-the-gap"></a>
+### Agents ask the model a tool has and raise a gap instead of bending around it: practices 21 and 26, the cards, look-around-first, research-a-feature, a shell-logic measure
+
+Status
+: done
+
+Note
+: Done 2026-12-02 (plugin 0.3.75): research agents-route-around-the-model; decision 2026-12-02-ask-the-model-raise-the-gap. The measure is the patrol's; lane rows (osfact queryable, conversion) recorded in linux-phone-oco/docs.
+
+About
+: practices
+
+Opened
+: 2026-12-02
+
+Proof
+: ideal-agent shell-logic --since REF in each lane: 0 new logic scripts not phone-side

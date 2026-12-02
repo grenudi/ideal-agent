@@ -890,3 +890,28 @@ Sources
 
 About
 : practices
+
+
+<a id="agents-route-around-the-model"></a>
+### agents-route-around-the-model
+
+Date
+: 2026-12-02
+
+Brief
+: Agents wrote logic in shell around osfact's model because the folder, the decisions' 'readings' and an unseen library steered them, and no doing role carried a route to raise the gap
+
+Question
+: How did linux-phone-oco's agents come to write host tests as logic in shell that re-derive from text what osfact models in Rust, and why did none raise the gap to its coordinator?
+
+Found
+: Practice 21 reached every doing role at its start and was clear; it lost to what was nearer. (1) Imitation: walleye tests/host is 177 shell files, its AGENTS.md teaches sh tests/host/*.sh, the Debian test (#1774, a research lead) is the twin of the Alpine one (#1518, walleye-builder). (2) The docs decisions read as a carve-out: 2026-11-17 'shell for readings', 2026-11-18 workarounds point 4 naming tests/host as the scripts' home; practice 21's 'existing shell stays' let a twin pass. (3) osfact's model was a public Rust library (part, tree, compose, initsys) nobody pointed to, and no command answers which files a composition writes or which init reads them. (4) research-a-feature's failing test had no form. (5) Practices 26/27/32 were on none of builder, keeper, research-lead, programmer, lane-coordinator, and no card named a route for 'what we have does not fit' - the keeper's route was for questions it cannot decide. (6) Nothing measured it. Measured (ideal-agent shell-logic): walleye 109 of 125 .sh added since 2026-11-19 carry logic (61 of 67 in the last week), surya 3 of 3, lab-tools 1 of 2, docs 2 of 2; surya-builder's brief says 'no shell logic', walleye-builder's only 'any program in Rust'. Others: jidoka (stop and call), golden paths (the right way nearest to copy), ArchUnit (rules as tests), Beck (make the change easy first).
+
+Sources
+: walleye-osfact-debian-profile-sh,osfact-lib-rs,lpoco-builder-brief,toyota-jidoka,spotify-golden-paths,archunit,beck-make-the-change-easy
+
+About
+: practices
+
+Material
+: research/practices/2026-12-02/

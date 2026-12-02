@@ -3,7 +3,7 @@ use crate::contract::{Command, Contract};
 use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
-use ideal_agent::{guard, layout, practices, prune, roles};
+use ideal_agent::{guard, layout, practices, prune, roles, shell_logic};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -43,6 +43,7 @@ pub struct Given {
     shell: Option<String>,
     date: Option<String>,
     mode: Option<String>,
+    since: Option<String>,
 }
 
 impl Given {
@@ -71,6 +72,7 @@ impl Given {
             shell: get(&Contract::SHELL),
             date: get(&Contract::DATE),
             mode: get(&Contract::MODE),
+            since: get(&Contract::SINCE),
         }
     }
 
@@ -274,6 +276,63 @@ pub fn layout_check() -> Result<()> {
         "layout-check: every top-level folder of {} has a README and a Map line",
         top.display()
     );
+    Ok(())
+}
+
+/// Logic in shell, measured in the repository here: every tracked .sh, or with --since only those added since
+/// REF - the latter fails on one that carries logic and is not phone-side.
+pub fn shell_logic(given: &Given) -> Result<()> {
+    let git = |args: &[&str]| -> Result<String> {
+        let o = std::process::Command::new("git").args(args).output()?;
+        anyhow::ensure!(
+            o.status.success(),
+            "git {}: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&o.stderr).trim()
+        );
+        Ok(String::from_utf8_lossy(&o.stdout).into_owned())
+    };
+    let top = PathBuf::from(git(&["rev-parse", "--show-toplevel"])?.trim());
+    let top_s = top.to_string_lossy().into_owned();
+    let listed = match &given.since {
+        Some(since) => git(&[
+            "-C",
+            &top_s,
+            "diff",
+            "--name-only",
+            "--diff-filter=A",
+            &format!("{since}...HEAD"),
+            "--",
+            "*.sh",
+        ])?,
+        None => git(&["-C", &top_s, "ls-files", "--", "*.sh"])?,
+    };
+    let mut readings = Vec::new();
+    for path in listed.lines().filter(|l| !l.is_empty()) {
+        let text = std::fs::read_to_string(top.join(path))
+            .with_context(|| format!("{path} is listed but cannot be read"))?;
+        readings.push((path.to_string(), shell_logic::read(&text)));
+    }
+    for (path, r) in readings.iter().filter(|(_, r)| r.has_logic()) {
+        let kind = if r.phone_side { "phone-side" } else { "logic" };
+        println!("{kind} {path}: {}", r.markers.join(", "));
+    }
+    let (all, logic, phone) = shell_logic::summary(&readings);
+    let scope = match &given.since {
+        Some(since) => format!(" added since {since}"),
+        None => String::new(),
+    };
+    println!(
+        "shell-logic: {logic} of {all} .sh files{scope} carry logic ({phone} of them phone-side) in {}",
+        top.display()
+    );
+    if given.since.is_some() && logic > phone {
+        eprintln!(
+            "shell-logic: {} new script(s) carry logic in shell: logic is Rust, and a relation a tool models is asked of it (practice 21)",
+            logic - phone
+        );
+        std::process::exit(1);
+    }
     Ok(())
 }
 

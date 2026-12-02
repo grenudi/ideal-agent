@@ -1427,3 +1427,97 @@ By
 
 Takes
 : When behaviour is in question and the source is open, read the source rather than guess
+
+
+<a id="walleye-osfact-debian-profile-sh"></a>
+### google-walleye-lab tests/host/osfact-debian-profile.sh (main f502a04f, #1774)
+
+Url
+: https://github.com/linux-phone-oco/google-walleye-lab/blob/f502a04f/tests/host/osfact-debian-profile.sh
+
+Year
+: 2026
+
+Takes
+: the case: TOML parts read by grep and sed, 'files only OpenRC reads' as a regex, unit paths guessed
+
+
+<a id="osfact-lib-rs"></a>
+### lab-tools osfact/src/lib.rs - osfact's public modules (part, tree, compose, initsys)
+
+Url
+: https://github.com/linux-phone-oco/lab-tools/blob/main/osfact/src/lib.rs
+
+Year
+: 2026
+
+Takes
+: the model was a public Rust library; no command lists a composition's files or which init reads them
+
+
+<a id="lpoco-builder-brief"></a>
+### linux-phone-oco docs ideal-agent-linux-phone-oco/builder.md
+
+Url
+: https://github.com/linux-phone-oco/docs/blob/main/ideal-agent-linux-phone-oco/builder.md
+
+Year
+: 2026
+
+Takes
+: walleye-builder: any program in Rust, no new Python; surya-builder: no new Python or shell logic
+
+
+<a id="toyota-jidoka"></a>
+### Toyota Production System (jidoka: stop and call on an abnormality)
+
+Url
+: https://global.toyota/en/company/vision-and-philosophy/production-system/
+
+By
+: Toyota
+
+Takes
+: stop the piece and call, instead of working around
+
+
+<a id="spotify-golden-paths"></a>
+### How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem
+
+Url
+: https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem
+
+Author
+: Spotify
+
+Year
+: 2020
+
+Takes
+: make the supported way the one nearest to copy
+
+
+<a id="archunit"></a>
+### ArchUnit - unit test your architecture
+
+Url
+: https://www.archunit.org/
+
+Takes
+: a structural rule as a test run on every change
+
+
+<a id="beck-make-the-change-easy"></a>
+### Kent Beck: make the change easy, then make the easy change
+
+Url
+: https://x.com/KentBeck/status/250733358307500032
+
+Author
+: Kent Beck
+
+Year
+: 2012
+
+Takes
+: the missing query first, then the test that uses it

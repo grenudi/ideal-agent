@@ -440,19 +440,6 @@ For
 : null
 
 
-<a id="26-refining-first"></a>
-### 26-refining-first
-
-Practice
-: When using the ecosystem shows a gap, an overlap or something that does not click, refining it comes first - before the work that was in hand - and the refining is itself recorded in the owning project's data: what was seen, what it rests on, what was decided.
-
-Why
-: null Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools).
-
-For
-: null
-
-
 <a id="29-through-a-lens"></a>
 ### 29-through-a-lens
 
@@ -638,13 +625,29 @@ Shown in
 ### 21-no-new-python
 
 Practice
-: No Python of our own, and our work never depends on it; shell only for one-off glue - a few commands in order with their arguments, no parsing, no loops over data, no functions. Anything new with logic is Rust: rust-script for a single file, a proper Rust tool for anything that repeats; existing shell stays as it is unless a real need comes. When a job is already done well by an established tool written in Python, neither install it on your own nor write a replacement on your own: look first for an equally proven tool in another stack (C, Rust, Go, Perl, shell, git's own tools) and use it if there is one; if the Python tool is the only established one, bring it to the author as an option - what it does, why nothing else fits, and how it meets three conditions: (1) widely used and proven, (2) if it fails our flows still work, with the fallback named, (3) we will not need to develop or fix it ourselves. The author decides; a tool he approves gets a narrow, named exception in the guard and is installed from the distribution's packages, or user-level in its own environment (pipx, a venv under ~/.local), never into our code. Such a choice - a Python tool, a guard exception - is never made silently: when an agent proposes or lands one, the author is told what and why, through the Top Coordinator, before or as it lands. Approved so far: dtschema and yamllint (the kernel's dt_binding_check), b4 and patatt (series work - never b4 send). Edit structure with tools, not text with patches.
+: No Python of our own, and our work never depends on it; shell only for one-off glue - a few commands in order with their arguments, no parsing, no loops over data, no functions. Anything new with logic is Rust: rust-script for a single file, a proper Rust tool for anything that repeats; a test or a check that is kept is not a one-off and follows the same rule, whatever the folder's other files are written in; and a relation one of our tools already models (osfact's parts, its distribution and its init adapter) is asked of that tool - its library or a command - never guessed again from its files' text; existing shell stays as it is unless a real need comes. When a job is already done well by an established tool written in Python, neither install it on your own nor write a replacement on your own: look first for an equally proven tool in another stack (C, Rust, Go, Perl, shell, git's own tools) and use it if there is one; if the Python tool is the only established one, bring it to the author as an option - what it does, why nothing else fits, and how it meets three conditions: (1) widely used and proven, (2) if it fails our flows still work, with the fallback named, (3) we will not need to develop or fix it ourselves. The author decides; a tool he approves gets a narrow, named exception in the guard and is installed from the distribution's packages, or user-level in its own environment (pipx, a venv under ~/.local), never into our code. Such a choice - a Python tool, a guard exception - is never made silently: when an agent proposes or lands one, the author is told what and why, through the Top Coordinator, before or as it lands. Approved so far: dtschema and yamllint (the kernel's dt_binding_check), b4 and patatt (series work - never b4 send). Edit structure with tools, not text with patches.
 
 Why
-: Python's versions, imports and strings make even small things fragile; and most failed runs came from patching source by text anchors, which no language fixes - structured tools do. The author, 2026-11-19: "its ok to run python if its required, i just dont want our work to depend on it", "shell is even worse than python for any scripts that isnt a one off glue", and on the existing shell "if we dont rely on it much i say we leave them as is for now". The author, 2026-11-29: "its alright to use those tools in python if they are proven to work well, and if their failures will not hinder our flows, and if there is not much need to participate in their improvements", refined: "so in future they dont jump straight to a new python tool but dont reinvent a wheel either right away, but present an option to consider if the python tool fits the narrow exception like b4 tool, and there is no other more reliable robust tools of stacks other than python"; 2026-11-30: "yes, allow b4 and patatt for agents, never b4 send". 2026-11-30, on dtschema and yamllint: "i do. yes, its reasonable call, especially that its basically a gate keeper for upstreaming, so again good call, i just want to be informed of such choices with reasoning, so i could be informed too".
+: Python's versions, imports and strings make even small things fragile; and most failed runs came from patching source by text anchors, which no language fixes - structured tools do. The author, 2026-11-19: "its ok to run python if its required, i just dont want our work to depend on it", "shell is even worse than python for any scripts that isnt a one off glue", and on the existing shell "if we dont rely on it much i say we leave them as is for now". The author, 2026-11-29: "its alright to use those tools in python if they are proven to work well, and if their failures will not hinder our flows, and if there is not much need to participate in their improvements", refined: "so in future they dont jump straight to a new python tool but dont reinvent a wheel either right away, but present an option to consider if the python tool fits the narrow exception like b4 tool, and there is no other more reliable robust tools of stacks other than python"; 2026-11-30: "yes, allow b4 and patatt for agents, never b4 send". 2026-11-30, on dtschema and yamllint: "i do. yes, its reasonable call, especially that its basically a gate keeper for upstreaming, so again good call, i just want to be informed of such choices with reasoning, so i could be informed too". The author, 2026-12-02, after walleye's tests/host/osfact-debian-profile.sh re-derived from TOML text what osfact models in Rust: agents should not warp into solving the task any way possible; research agents-route-around-the-model: 109 of 125 .sh files walleye added since 2026-11-19 carry logic, written as tests, which the rule's 'program' did not seem to cover.
 
 For
 : agents
 
 Shown in
-: creation-guidelines/lab-agent/decisions:2026-11-15-a-job-says-only-what-is-its-own, open-commons-observatory/ecosystem/decisions:2026-11-15-the-way-in-for-the-conversation, grenudi/ideal-agent/decisions:2026-11-19-python-tools-run-not-written, grenudi/ideal-agent/decisions:2026-11-19-rust-for-scripts-shell-only-glue, grenudi/ideal-agent/decisions:2026-11-19-existing-shell-stays, grenudi/ideal-agent/decisions:2026-11-30-python-tools-by-the-authors-option, grenudi/ideal-agent/decisions:2026-11-30-b4-patatt-for-agents-never-send
+: creation-guidelines/lab-agent/decisions:2026-11-15-a-job-says-only-what-is-its-own, open-commons-observatory/ecosystem/decisions:2026-11-15-the-way-in-for-the-conversation, grenudi/ideal-agent/decisions:2026-11-19-python-tools-run-not-written, grenudi/ideal-agent/decisions:2026-11-19-rust-for-scripts-shell-only-glue, grenudi/ideal-agent/decisions:2026-11-19-existing-shell-stays, grenudi/ideal-agent/decisions:2026-11-30-python-tools-by-the-authors-option, grenudi/ideal-agent/decisions:2026-11-30-b4-patatt-for-agents-never-send, grenudi/ideal-agent/decisions:2026-12-02-ask-the-model-raise-the-gap
+
+
+<a id="26-refining-first"></a>
+### 26-refining-first
+
+Practice
+: When using the ecosystem shows a gap, an overlap or something that does not click, refining it comes first - before the work that was in hand - and the refining is itself recorded in the owning project's data: what was seen, what it rests on, what was decided. A need that is awkward to meet with what we have - a tool that cannot be asked what it knows, a model that lacks a relation - is such a gap: do not bend the task around it in your own place; stop that piece, name the gap and send it to your coordinator, which brings it to the tool's owner and, across lanes, to the Top Coordinator; take your next piece meanwhile, and the bent-around version is not landed.
+
+Why
+: Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools). The author, 2026-12-02: if agents see a need that is awkward or uncomfortable to meet with what we have, they do not warp into solving the task anyway possible, they communicate it up to the coordinator (research agents-route-around-the-model: the practice was on none of the builder, keeper, research-lead and lane-coordinator cards, and no card named the route).
+
+For
+: agents
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-02-ask-the-model-raise-the-gap
