@@ -724,3 +724,24 @@ Rejected
 
 About
 : practices
+
+---
+
+
+<a id="2026-12-02-first-case-after-practice-21-reworded"></a>
+### First case after 0.3.75: docs #1204 added bin/test-tool-record.sh, logic in shell, from a start carrying 0.3.77
+
+Entry date
+: 2026-12-02
+
+Done
+: Read (Top Coordinator's report; the lab-tools-builder transcript 7056f9d9, its start on plugin 0.3.77, so practices 21 reworded and 46 were given). Counted: ideal-agent shell-logic --since 87a69ae^ in docs ends 1 - bin/test-tool-record.sh: function, jq (1 of 1 new); docs as a whole 35 of 37 .sh carry logic. Why, read off the transcript: (1) imitation again - its first read was records/chip.sql with bin/test-chip-record.sh, and its review brief says 'Pattern copied from chips'; docs has 12 bin/test-*.sh and no Rust home (no Cargo.toml). (2) The proof asked for 'a docs canon test' with no form, and the only form docs has is that shell. (3) No gap raised: a data-only base with no Rust place for a test is what practice 26 sends up, and the builder took the neighbour instead. (4) The programmer review it ran (read-only subagent) checked the SQL and the test's expectations, not practice 21, and passed shellcheck. (5) Nothing stopped it: docs' CI does not run shell-logic yet (that is docs-shell-logic-to-rust's CI line). Covered by docs-shell-logic-to-rust ('all of docs' logic-in-shell scripts ... no new one added'), but that row waits on the typed-relations decision, which sets the form for host tests that judge an image - not for a data base's record tests; the form for those is not decided: a gap for idealkb/tad (a record test the base runs itself) or a Rust test crate beside docs. Filed: programmer-review-runs-shell-logic (ideal-agent).
+
+Considered
+: Asking the builder session why: its transcript answers it, and the run has ended.
+
+Rejected
+: A guard refusing new .sh (rejected in 2026-12-02-ask-the-model-raise-the-gap; phone-side shell is legitimate).
+
+About
+: practices
