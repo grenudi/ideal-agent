@@ -946,10 +946,10 @@ Status
 : open
 
 Waits
-: the Top Coordinator: root for pacman's zed (extra, 1.30.2) or its word on a user install
+: the Top Coordinator: a word on building Zed from our rhizcut as a user nix job on the lab (no root needed)
 
 Blocked by
-: rust-ide-repository
+: rust-ide-repository,rust-ide-zed-rhizcut
 
 About
 : rust-ide
@@ -1066,3 +1066,31 @@ Opened
 
 Needs
 : research
+
+
+<a id="rust-ide-zed-rhizcut"></a>
+### Zed through our rhizcut: grenudi/zed as an integration cutting, topics assembled onto each stable release, built by nix on the lab, followed by a timer
+
+Status
+: open
+
+Note
+: Decision 2026-12-02-zed-through-our-rhizcut. Not measured yet: Zed's build time, memory and disk on the lab - the first build measures them, with no lane build beside it.
+
+Waits
+: the author's word to fork zed-industries/zed; the rhizoid lane's rows zed-integration-cutting, integration-follows-releases, bump-follows-assembled-tags, send-back-as-pull-request, carried-topic-names-its-rejection
+
+Blocked by
+: rust-ide-repository
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: a Zed stable release followed with no hand: assembled, built, tests/ide_rename.rs passing, installed on the lab
