@@ -960,3 +960,22 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="relicense-to-0bsd"></a>
+### Relicense our repositories to 0BSD (the author's wish, low priority)
+
+Status
+: open
+
+Note
+: The author, 2026-12-02 (turn 2026-12-02-133109): 0BSD is 'more prefferable for our work than what we chose before', and in future our licences change to it, low priority. No work yet. The brief, when taken up: (1) which repositories and crates - each repo's LICENSE files, REUSE.toml and SPDX headers, Cargo.toml license fields, and the licence checks (ideal-agent scripts/licence-check, idealkb's generic bin/check-licences.sh, which must learn 0BSD's text file); (2) who holds copyright - the author and agents working for him; check each repo's history for outside contributors, whose consent or whose files keep their licence, and forks that carry upstream code (rhizcuts such as grenudi/zed, kernel and Android forks), which keep their upstream's licence; (3) what is published - crates.io crates, packages, releases - that needs a new release under 0BSD (earlier releases keep theirs). First adopted: grenudi/rust-ide-one (decision 2026-12-02-licence-0bsd there).
+
+About
+: practices
+
+Opened
+: 2026-12-02
+
+Rank
+: 99
