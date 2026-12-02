@@ -70,3 +70,10 @@ What
 
 What
 : How the general method is done in Claude Code, the harness the agents run today: only what our skills, roles and scripts use, each dated and sourced, superseded when Claude Code moves
+
+
+<a id="rust-ide"></a>
+### One Rust IDE for agents and the author
+
+What
+: the composed IDE agents and the author both work in daily: its base, the language server agents reach through it, where it is defined, and later presence and claims

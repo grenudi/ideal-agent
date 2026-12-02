@@ -887,3 +887,182 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="rust-ide-repository"></a>
+### The composed Rust IDE's own repository: rustnix grown project-independent - Zed's settings, rust-analyzer and the bridge pinned by nix, and a Claude Code plugin (lspServers, .mcp.json server rust) agents install
+
+Status
+: open
+
+Note
+: Decision 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server. Start from rustnix (nix pin, declared extensions) with Zed in VSCodium's place; one rust-analyzer setting file read by Zed and by the agents' bridge.
+
+Waits
+: the author: its name and place, and whether grenudi/rustnix becomes it
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/ide_rename.rs with RUST_IDE at its checkout
+
+
+<a id="rust-ide-agent-bridge"></a>
+### Agents rename, find references and read diagnostics through the composition: Claude Code's LSP tool (rust-analyzer) and mcp-language-server's rename, declared in its plugin
+
+Status
+: open
+
+Note
+: Measured 2026-12-02: a cold bridge renames in 7-11 s at 1.6-1.7 GB; it must ask again while rust-analyzer indexes. Until ACP gives agents Zed's own language servers (item rust-ide-acp-lsp-upstream) this rust-analyzer runs beside Zed's, from the same settings.
+
+Blocked by
+: rust-ide-repository
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: tests/ide_rename.rs, its ignore taken away
+
+
+<a id="rust-ide-on-the-lab"></a>
+### Zed and the composition on the lab machine, kept by its keeper; the author opens it from his machine by Zed's remote development and watches an agent's rename land
+
+Status
+: open
+
+Waits
+: the Top Coordinator: root for pacman's zed (extra, 1.30.2) or its word on a user install
+
+Blocked by
+: rust-ide-repository
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: the author sees an agent's edit appear in Zed's buffer as it is made
+
+Witness
+: person
+
+
+<a id="rust-ide-bridge-gaps"></a>
+### mcp-language-server's gaps, as upstream items: no sign of readiness while indexing, no exit when its input closes, every workspace file opened in the language server, one target dir per bridge
+
+Status
+: open
+
+Note
+: Seen 2026-12-02 (research rust-ide-rename-measured).
+
+Waits
+: the author's word before anything goes upstream
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+
+<a id="rust-ide-acp-lsp-upstream"></a>
+### Agents work through Zed's own rust-analyzer: ACP's LSP proxy (PR #2154, lsp/servers and lsp/request) in Zed and claude-agent-acp - review, test and support upstream; then the beside-bridge goes
+
+Status
+: open
+
+Waits
+: the author's word before anything goes upstream
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: research
+
+
+<a id="rust-ide-cards-and-skills"></a>
+### The builder and programmer cards and write-code-by-the-canon tell agents to rename, find references and read diagnostics through the IDE, and to raise what it lacks as a composition or upstream item
+
+Status
+: open
+
+Blocked by
+: rust-ide-agent-bridge
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: build
+
+Proof
+: a builder transcript's rename made by the IDE's rename, counted (research how-agents-write-rust-now's count again)
+
+
+<a id="rust-ide-presence-later"></a>
+### Later: the author and agents see each other's work live and avoid colliding - following an agent in Zed, shared sessions (Zed's collab is not self-hostable; Open Collaboration Tools is VS Code's), presence of several agents
+
+Status
+: open
+
+Note
+: Research once the IDE is in daily use; claims of intent are item intent-claims.
+
+About
+: rust-ide
+
+Opened
+: 2026-12-02
+
+Needs
+: research
+
+
+<a id="intent-claims"></a>
+### How any actor announces what it is trying to make and answers another's claim: a claim states intent - what, why, a few-step plan, the change it expects, what it needs - live to the actors at work, not the files it touches
+
+Status
+: open
+
+Note
+: The author, 2026-12-02 (marshall-oco turn-2026-12-02-claims-state-intent-not-files). Nearest now: a backlog item in progress with its --about records (practice 30, tad q about); missing: live to concurrent actors, and a way to answer (take a piece, point at an overlap, hand over what is known). Prior art: kernel RFCs before code, issue assignment and draft PRs, mcp_agent_mail's leases, Claude Code agent teams' task claims - territory or tasks, not intent.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-02
+
+Needs
+: research
