@@ -60,9 +60,10 @@ A place still kept the older way (oco/ tables, glimpses - ocoeco, retired) is an
 follow its own AGENTS.md there.
 
 **The author's words** (practice 34): every turn of his, as said, with its moment, in the tad base of the
-project whose question it answers, tied (`--about`) to the decision, research or item it led to - the base's
-record of his turns (`ikb help` lists it; until a base has one, a session-log entry holding his words verbatim
-and the moment). A turn spanning projects goes where its question is owned; the others point to it.
+project whose question it answers, tied (`--about`) to the decision, research or item it led to:
+`ikb turn --at "$(date -Is)" --text "HIS WORDS" --about ID [--after TURN]` (idealkb 0.28.0 lays it in every
+base; a base names what `turns.about` may point to in its `[[rules.references]]`). A turn spanning projects
+goes where its question is owned; the others point to it.
 marshall-oco/conversation is retired, kept as history (decision 2026-12-02-the-authors-words-live-with-the-work).
 
 ## Hand-over

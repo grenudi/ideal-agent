@@ -136,6 +136,10 @@ to = ["subjects", "backlog"]
 field = "summaries.about"
 to = ["subjects", "backlog"]
 
+[[rules.references]]
+field = "turns.about"
+to = ["subjects", "backlog", "decisions", "research", "practices"]
+
 
 # idealkb:begin - the standing tables of a knowledge base, kept by grenudi/ideal-knowledge-base at the
 # release idealkb.toml names (change them there). Every record names what it is about in about; the base
