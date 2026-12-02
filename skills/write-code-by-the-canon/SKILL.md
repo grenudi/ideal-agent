@@ -12,7 +12,9 @@ cite the id when you choose (decision 2026-11-17-a-programmer-consulted-like-a-r
 **What the checks enforce** - meet them before landing, never argue with them:
 - Rust: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, run by the repository's
   CI too (`ci-gatekeeper`; a crate whose CI does not run them is a sign for its owner). Shell: `sh -n`,
-  shellcheck. No new Python, and no new C where Rust serves (practice 21) - only upstream's own C. An
+  shellcheck, and `ideal-agent shell-logic --since origin/main`: a new script with logic is a finding a review
+  names and raises as a gap (practice 26; docs #1204 passed shellcheck with a function and jq). No new Python,
+  and no new C where Rust serves (practice 21) - only upstream's own C. An
   established Python tool is neither installed nor rewritten on your own: an equally proven tool of another
   stack first; else it goes to the author as an option against practice 21's three conditions.
 - One invocation surface per program, declared with argenv (`declared-invocation-surface`, practice 43): a
