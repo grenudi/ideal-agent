@@ -1766,3 +1766,34 @@ Scope
 
 Tracked by
 : ask-for-specifics
+
+
+<a id="2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server"></a>
+### 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server
+
+Date
+: 2026-12-02
+
+Brief
+: One composed Rust IDE on Zed; agents rename, navigate and read diagnostics through rust-analyzer via what the composition declares; its own repository; ACP's LSP proxy upstream
+
+Decision
+: One composed IDE, not one we write: Zed is its base and the author's window - Zed on the lab machine opened from his machine by Zed's remote development, rust-analyzer running on the lab. Agents use it daily for Rust through its language server, not grep and sed: they rename, find references and read diagnostics through rust-analyzer, and cargo stays the build and test. Until Zed lets an agent ask its own language servers, agents reach rust-analyzer through what the composition declares - Claude Code's LSP tool (navigation, diagnostics after each edit) and mcp-language-server's rename - from the same rust-analyzer settings Zed reads, so the two can't drift apart. The composition's definition lives in its own repository, rustnix grown project-independent (name and place by the author's word): a nix pin of Zed, rust-analyzer and the bridge, Zed's settings, and a Claude Code plugin agents install like ideal-agent. When an agent finds something the engines offer and the composition does not expose, it improves the composition; a lack in an engine is an upstream item - first ACP's LSP proxy (PR #2154), which makes agents work through Zed's own rust-analyzer and retires the bridge, and the bridge's gaps - each only on the author's word. Presence, live watching and claims of intent are later work (items rust-ide-presence-later, intent-claims).
+
+Why
+: The author's words (marshall-oco turn-2026-12-02-one-rust-ide-for-agents-and-author): one home for the toolset, used by agents and himself, so it can't drift, and Zed preferred as Rust and lighter than a browser editor. Measured (research rust-ide-rename-measured): agents rename by pattern today (447 sed -i on .rs in 400 transcripts, 0 language-server calls); rust-analyzer's rename was right first time on a real osfact rename and exact where the name is ambiguous (4 occurrences where text gives 20), at 7-11 s and 1.6-1.7 GB per cold bridge. On a name written qualified everywhere the text loop was as right and as cheap, so the gain is certainty on any name and diagnostics without a cargo run, not tokens. Landscape (research rust-ide-landscape): Zed keeps rust-analyzer and agents on the lab with the window remote, and its settings are declarative; what it lacks for agents is one protocol step already proposed upstream with a Zed patch. The first step settles the biggest unknown cheaply: tests/ide_rename.rs already passes against a stand-in composition.
+
+Rejected
+: VS Code (VSCodium, code-server or openvscode-server) with Open Collaboration Tools as the base: it meets 'agents through the IDE' today (Claude Code's extension gives getDiagnostics, an MCP extension inside VS Code serves its rename, OCT self-hosts collaboration), but it is the browser-based editor the author would rather not live in, and what Zed lacks is one open protocol step - kept as the fallback if ACP's LSP proxy stalls. Serena as the bridge: Python, now GPL-3, outside our stack (practice 21). Claude Code's LSP tool alone: it can't rename. An LSP client or IDE of our own: the author asked for composition, and every piece exists. rustnix as it is: per project and VSCodium-based - its nix-pinned, declared approach is kept and made project-independent. Zed's collaboration server self-hosted: it needs zed.dev sign-in and its self-hosting docs were removed. Agents using rust-analyzer beside the IDE with nothing declared in common: the drift the author warned of.
+
+About
+: rust-ide
+
+Research
+: rust-ide-rename-measured
+
+Scope
+: the author; every agent writing Rust (builder, programmer); the composition's keeper; ideal-agent's cards and skills
+
+Tracked by
+: rust-ide-repository

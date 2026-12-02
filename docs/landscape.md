@@ -76,3 +76,117 @@ Link
 
 Checked
 : 2026-11-17
+
+
+<a id="zed-editor"></a>
+### Zed
+
+Project
+: Zed Industries
+
+What
+: a Rust editor (GPL-3.0-or-later; gpui Apache-2.0): rust-analyzer built in, remote development over SSH with language servers on the host, ACP for external agents, collaboration through zed.dev
+
+For us
+: the composition's base and the author's window on the lab; not its collaboration server (not self-hostable); agents can't yet ask its language servers (ACP PR #2154)
+
+Link
+: https://zed.dev
+
+Checked
+: 2026-12-02
+
+
+<a id="agent-client-protocol"></a>
+### Agent Client Protocol
+
+Project
+: Zed Industries / agentclientprotocol
+
+What
+: editor-agent protocol (Apache-2.0): the editor offers file reads and writes, terminals and permission to an agent such as claude-agent-acp
+
+For us
+: how the author sees an agent's edits in Zed's buffers; the LSP proxy (#2154) is the upstream step that lets agents work through Zed's own rust-analyzer
+
+Link
+: https://agentclientprotocol.com
+
+Checked
+: 2026-12-02
+
+
+<a id="claude-code-lsp-tool"></a>
+### Claude Code LSP tool
+
+Project
+: Anthropic
+
+What
+: Claude Code's read-only language-server tool from plugins' lspServers: definition, references, hover, symbols, call hierarchy, diagnostics after each edit
+
+For us
+: agents' daily navigation and diagnostics, declared in the composition's plugin; it has no rename
+
+Link
+: https://code.claude.com/docs/en/plugins/code-intelligence.md
+
+Checked
+: 2026-12-02
+
+
+<a id="mcp-language-server"></a>
+### mcp-language-server
+
+Project
+: isaacphi
+
+What
+: an MCP server in Go (BSD-3) that drives any LSP server: definition, references, diagnostics, hover, rename_symbol
+
+For us
+: the interim bridge for rename; its gaps (no readiness, no exit on EOF, opens non-Rust files) go upstream on the author's word
+
+Link
+: https://github.com/isaacphi/mcp-language-server
+
+Checked
+: 2026-12-02
+
+
+<a id="open-collaboration-tools"></a>
+### Open Collaboration Tools
+
+Project
+: Eclipse / TypeFox
+
+What
+: live shared editing for VS Code, Theia and Monaco (MIT), one self-hosted container
+
+For us
+: the fallback's collaboration layer; no Zed client
+
+Link
+: https://www.open-collab.tools/
+
+Checked
+: 2026-12-02
+
+
+<a id="mcp-agent-mail"></a>
+### mcp_agent_mail
+
+Project
+: Dicklesworthstone
+
+What
+: mail threads and advisory file leases between agents over MCP (Python)
+
+For us
+: the nearest prior art for claims - leases are territory, not intent; we take the idea of answering a claim, not the tool
+
+Link
+: https://github.com/Dicklesworthstone/mcp_agent_mail
+
+Checked
+: 2026-12-02
