@@ -1,3 +1,37 @@
 <!-- Generated from data/ by tad. Do not edit by hand. -->
 
 # Turns
+
+<a id="2026-12-02-the-authors-words-live-with-the-work"></a>
+### 2026-12-02-the-authors-words-live-with-the-work
+
+At
+: 2026-12-02T12:45:25+00:00
+
+By
+: author
+
+Text
+: on where his turns are kept, marshall-oco/conversation or each project's base (relayed by the Top Coordinator; the moment is when it was relayed): "the original point was so that agents or people could have a context of what why and how was done, and i though we mostly implemented that with ikb and tad where each descission, research, data, has a place to live, an endpoints to add it, and to retreive it. so i suppose the second option is more appropriate, and where currently we dont have a place where to place rust-ide-one records, well, now we do, since we made that repo and it can get proper ikb system of its own (the right way, with latest improvements, organizings and so on, with consultation from our steward or something)."
+
+About
+: 2026-12-02-the-authors-words-live-with-the-work
+
+
+<a id="2026-12-02-approve-all-practice-rewordings"></a>
+### 2026-12-02-approve-all-practice-rewordings
+
+At
+: 2026-12-02T12:55:56+00:00
+
+By
+: author
+
+Text
+: on the proposed rewordings of practices 34, 40, 41, 42 and 29's id (relayed by the Top Coordinator; the moment is when it was relayed): "Approve all"
+
+About
+: 34-a-turn-as-it-is-said
+
+After
+: 2026-12-02-the-authors-words-live-with-the-work

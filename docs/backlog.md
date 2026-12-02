@@ -950,13 +950,10 @@ Opened
 ### Each base has a record of the author's turns (moment, verbatim text, about, after) - asked of idealkb's owner
 
 Status
-: open
+: done
 
 Note
-: Until a base has one, a turn is a session-log entry with his words verbatim and the moment (record-the-work).
-
-Waits
-: ideal-knowledge-base's owner (the ikb-cli session), asked 2026-12-02: a generic turns record, or the session log
+: idealkb 0.28.0 lays turns and ikb turn in every base (the ikb-cli session's answer, 2026-12-02); ideal-agent and rust-ide-one name turns.about's targets; record-the-work says ikb turn.
 
 About
 : practices
