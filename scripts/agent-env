@@ -33,7 +33,7 @@ if [ -z "${AGENT_NAME:-}" ]; then
     _ia_state="${XDG_STATE_HOME:-$HOME/.local/state}/ideal-agent/sessions/${CLAUDE_CODE_SESSION_ID:-none}"
     if [ -r "$_ia_state" ]; then
         AGENT_NAME=$(sed -n 's/^name //p' "$_ia_state" | head -n 1)
-        [ -n "$AGENT_NAME" ] || AGENT_NAME=$(sed -n 's/^role //p' "$_ia_state" | head -n 1)
+        [ -n "$AGENT_NAME" ] || AGENT_NAME=$(sed -n '/^role -$/d; s/^role //p' "$_ia_state" | head -n 1)
     fi
     unset _ia_state
     AGENT_NAME=${AGENT_NAME:-agent}

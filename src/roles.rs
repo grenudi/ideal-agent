@@ -630,10 +630,10 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_run_signs_as_its_role_and_run_with_the_owners_mailbox() {
+    /// What agent-env signs with - "AGENT_NAME GIT_AUTHOR_EMAIL" - for a session whose kept state is `state`.
+    fn signs_as(what: &str, state: &str) -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let home = std::env::temp_dir().join(format!("ia-env-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("ia-env-{what}-{}", std::process::id()));
         let sessions = home.join(".local/state/ideal-agent/sessions");
         std::fs::create_dir_all(&sessions).unwrap();
         std::fs::write(
@@ -642,11 +642,7 @@ mod tests {
         )
         .unwrap();
         let id = "3f9a2c11-0000-4000-8000-000000000000";
-        std::fs::write(
-            sessions.join(id),
-            format!("role keeper\nname surya-keeper\n{KEPT}\n"),
-        )
-        .unwrap();
+        std::fs::write(sessions.join(id), state).unwrap();
         let out = std::process::Command::new("sh")
             .arg("-c")
             .arg(format!(
@@ -659,12 +655,28 @@ mod tests {
             .env("CLAUDE_CODE_SESSION_ID", id)
             .output()
             .unwrap();
-        let said = String::from_utf8_lossy(&out.stdout);
+        let _ = std::fs::remove_dir_all(home);
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    }
+
+    #[test]
+    fn a_run_signs_as_its_role_and_run_with_the_owners_mailbox() {
         assert_eq!(
-            said.trim(),
+            signs_as(
+                "named",
+                &format!("role keeper\nname surya-keeper\n{KEPT}\n")
+            ),
             "surya-keeper.3f9a2c owner+surya-keeper.3f9a2c@example.org"
         );
-        let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn a_run_without_a_role_signs_as_agent_and_run() {
+        // what remember keeps for a session given no role (`role -`), as this builder's state read on 2026-12-02
+        assert_eq!(
+            signs_as("no-role", &format!("role -\n{KEPT}\n")),
+            "agent.3f9a2c owner+agent.3f9a2c@example.org"
+        );
     }
 
     #[test]

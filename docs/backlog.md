@@ -1035,3 +1035,19 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="no-role-signs-as-agent"></a>
+### A session without a role signs as agent.RUN, not -.RUN
+
+Status
+: done
+
+Note
+: Seen 2026-12-02: this builder, started with no role, signed as '-.d2219f': the start keeps 'role -' for no role (roles::remember) and agent-env took '-' as the name. Fixed in plugin 0.3.84: agent-env skips 'role -', so the name falls back to agent, as decision 2026-11-18-a-run-signs-as-role-and-run says; test a_run_without_a_role_signs_as_agent_and_run.
+
+About
+: hooks
+
+Opened
+: 2026-12-02
