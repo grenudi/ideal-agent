@@ -995,3 +995,27 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="own-forge-github-as-mirror"></a>
+### Research our own forge on the lab, GitHub as mirror and public outlet (the author's direction, low priority)
+
+Status
+: open
+
+Note
+: The author, 2026-12-02 (turn 2026-12-02-own-forge-with-github-as-mirror): a direction to keep on the radar, low priority, no work now - our own forge on the lab, with GitHub as a mirror and public outlet, because relying on a third party can grow costly. Seen the same day: GitHub's incident of 2026-12-02 (a cascading failure from 16:26 UTC in Actions, webhooks, notifications and pull requests) stalled every land across our repositories for hours.
+
+The question, when taken up (needs research; a researcher reads, the finding goes in a dated research row): (1) self-hosted forges with Actions-compatible CI - Forgejo with forgejo-runner, Gitea with act_runner, GitLab CE - and running our existing workflows locally (act); (2) git's second remote and push-mirroring, both ways; (3) what in our tools assumes GitHub: land (pull requests, checks, merge), release-please, the pin jobs, gh in skills, GitHub Pages for package repositories, practice 36's budget of 5,000 requests an hour; (4) what failing over would take, and the cost to keep it (host, backups, upkeep, who keeps it). It touches owning our own facts: grenudi/one-research, subject one.
+
+About
+: own-forge-github-as-mirror
+
+Opened
+: 2026-12-02
+
+Needs
+: research
+
+Rank
+: 99

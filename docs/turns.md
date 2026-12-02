@@ -51,3 +51,19 @@ Text
 
 About
 : relicense-to-0bsd
+
+
+<a id="2026-12-02-own-forge-with-github-as-mirror"></a>
+### 2026-12-02-own-forge-with-github-as-mirror
+
+At
+: 2026-12-02T19:25:40+01:00
+
+By
+: author
+
+Text
+: is it possible for us to discover using something like our own emulation of github that could run ci all the same ? i mean, we could add another local host origins and everything would work pretty much the same and then github will only be as a backup and public outlet for projects. just a thought for a research, a direction to have. low priority, just to keep on the radar, because relying on thirdparty can become more costly in the future.
+
+About
+: own-forge-github-as-mirror
