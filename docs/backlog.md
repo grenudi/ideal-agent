@@ -979,3 +979,19 @@ Opened
 
 Rank
 : 99
+
+
+<a id="licence-check-from-idealkb"></a>
+### ideal-agent drops its own licence check and runs idealkb's generic bin/check-licences.sh
+
+Status
+: done
+
+Note
+: idealkb 0.29.0 (its licence-check-generic). LICENSE-MIT and LICENSE-APACHE named in REUSE.toml: the generic check does not exempt licence texts.
+
+About
+: practices
+
+Opened
+: 2026-12-02

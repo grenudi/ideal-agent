@@ -21,7 +21,7 @@ project's own data; this place keeps only what is general.
 - `src/` - the program (Rust): guard, start and role, practices, prune, layout-check, shell-logic
 - `tests/` - tests of how agents work: a tool agents work through, asked as an agent asks it (the composed IDE's rename)
 - `scripts/` - `agent-env`, the shell every session starts from, and the checks run by hand or by patrol
-- `bin/` - idealkb's generic tools for a base (`install-ikb.sh`)
+- `bin/` - idealkb's generic tools for a base (`install-ikb.sh`, `check-licences.sh`)
 - `data/` - the base: one JSON object per line per table, the source of every record
 - `records/` - the named records `ikb` writes through, one SQL file each
 - `queries/` - the named queries `tad q` answers, one SQL file each
@@ -98,4 +98,4 @@ domain part is now its `ideal-agent-linux-phone-oco/` folder. Why it moved: [dec
 
 MIT OR Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)) - the program, its
 scripts and hooks, the skills, role cards and practices, and the knowledge base alike; per path in
-[REUSE.toml](REUSE.toml), kept whole by `scripts/licence-check` in CI.
+[REUSE.toml](REUSE.toml), kept whole by `bin/check-licences.sh` (laid by idealkb) in CI.
