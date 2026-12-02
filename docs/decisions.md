@@ -1862,3 +1862,34 @@ Scope
 
 Tracked by
 : a-run-leaves-nothing-of-its-own
+
+
+<a id="2026-12-02-composition-is-rust-ide-one"></a>
+### 2026-12-02-composition-is-rust-ide-one
+
+Date
+: 2026-12-02
+
+Brief
+: The composition lives in grenudi/rust-ide-one, not rustnix; Zed's fork is grenudi/zed; a user build of Zed on the lab is allowed
+
+Decision
+: The composition's repository is grenudi/rust-ide-one, a new one (not rustnix, whose nix-pinned, declared way it takes); Zed's fork for our rhizcut is grenudi/zed (made 2026-12-02); building Zed on the lab as a user job (nix, no root) is allowed. The rest of 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server and 2026-12-02-zed-through-our-rhizcut stands.
+
+Why
+: The author, 2026-12-02 (marshall-oco turn-2026-12-02-rust-ide-one-fork-and-user-build): yes to the fork, a new repository under grenudi named rust-ide-one ('one' the system everything is growing into), yes to a user build; the Top made both repositories.
+
+Rejected
+: Growing grenudi/rustnix: the author chose a new repository.
+
+About
+: rust-ide
+
+Amends
+: 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server
+
+Scope
+: the author; whoever builds rust-ide-one; the rhizoid lane; the lab's keeper
+
+Tracked by
+: rust-ide-repository

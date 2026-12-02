@@ -890,16 +890,13 @@ Opened
 
 
 <a id="rust-ide-repository"></a>
-### The composed Rust IDE's own repository: rustnix grown project-independent - Zed's settings, rust-analyzer and the bridge pinned by nix, and a Claude Code plugin (lspServers, .mcp.json server rust) agents install
+### The composed Rust IDE in grenudi/rust-ide-one: Zed's settings, rust-analyzer and the bridge pinned by nix (rustnix's way, project-independent), and a Claude Code plugin (lspServers, .mcp.json server rust) agents install
 
 Status
 : open
 
 Note
-: Decision 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server. Start from rustnix (nix pin, declared extensions) with Zed in VSCodium's place; one rust-analyzer setting file read by Zed and by the agents' bridge.
-
-Waits
-: the author: its name and place, and whether grenudi/rustnix becomes it
+: Decisions 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server and 2026-12-02-composition-is-rust-ide-one. The repository exists (README only, main). Ready to build: rust-analyzer from a nix pin, mcp-language-server, the plugin; tests/ide_rename.rs passes against a stand-in (~/.cache/research-rust-ide/composition) and goes green against this.
 
 About
 : rust-ide
@@ -944,9 +941,6 @@ Proof
 
 Status
 : open
-
-Waits
-: the Top Coordinator: a word on building Zed from our rhizcut as a user nix job on the lab (no root needed)
 
 Blocked by
 : rust-ide-repository,rust-ide-zed-rhizcut
@@ -1075,10 +1069,10 @@ Status
 : open
 
 Note
-: Decision 2026-12-02-zed-through-our-rhizcut. Not measured yet: Zed's build time, memory and disk on the lab - the first build measures them, with no lane build beside it.
+: Decision 2026-12-02-zed-through-our-rhizcut. The fork exists: grenudi/zed (2026-12-02). Not measured yet: Zed's build time, memory and disk on the lab - the first build measures them, with no lane build beside it.
 
 Waits
-: the author's word to fork zed-industries/zed; the rhizoid lane's rows zed-integration-cutting, integration-follows-releases, bump-follows-assembled-tags, send-back-as-pull-request, carried-topic-names-its-rejection
+: the rhizoid lane: git-rhizoid items zed-integration-cutting, integration-follows-releases, bump-follows-assembled-tags, carried-topic-names-its-rejection, send-back-as-pull-request (ranked 2-6, git-rhizoid.github.io #60)
 
 Blocked by
 : rust-ide-repository
