@@ -26,7 +26,7 @@ Date
 : 2026-12-02
 
 Says
-: Decided (2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server, amended by 2026-12-02-zed-through-our-rhizcut): one composed IDE on Zed, used through our own rhizcut (topics assembled onto each stable release, built by nix on the lab, rejected topics carried); agents through rust-analyzer by what the composition declares. Measured (rust-ide-rename-measured): IDE rename right and exact on ambiguous names, 7-11 s and 1.6-1.7 GB cold. Next: rust-ide-repository waits on the author's name and place; rust-ide-zed-rhizcut on his word to fork and on the rhizoid lane's rows; tests/ide_rename.rs ignored until rust-ide-agent-bridge. Upstream on his word; presence and intent-claims later.
+: The composed IDE is kept in grenudi/rust-ide-one's own tad base since 2026-12-02 (decision 2026-12-02-ide-records-move-to-rust-ide-one): its decisions (one Rust IDE on Zed with agents through its language server; Zed through our rhizcut; the composition is rust-ide-one), research, backlog and sources moved there whole, ids kept. Here stay what it changes in how agents work: research how-agents-write-rust-now (agents rename by pattern today), item rust-ide-cards-and-skills (cards and skills say to rename through the language server, waiting on rust-ide-one's rust-ide-agent-bridge) and tests/ide_rename.rs.
 
 Condenses
-: 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server, 2026-12-02-rust-ide-research, how-agents-write-rust-now, rust-ide-landscape, rust-ide-rename-measured
+: how-agents-write-rust-now

@@ -76,4 +76,4 @@ What
 ### One Rust IDE for agents and the author
 
 What
-: the composed IDE agents and the author both work in daily: its base, the language server agents reach through it, where it is defined, and later presence and claims
+: kept in grenudi/rust-ide-one's own base (its decisions, research, backlog and the author's words); here only what it changes in how agents work: how-agents-write-rust-now, rust-ide-cards-and-skills, tests/ide_rename.rs
