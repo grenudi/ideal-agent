@@ -1850,3 +1850,34 @@ Scope
 
 Tracked by
 : authors-turns-record
+
+
+<a id="2026-12-02-agent-env-through-a-stable-link"></a>
+### 2026-12-02-agent-env-through-a-stable-link
+
+Date
+: 2026-12-02
+
+Brief
+: The start names agent-env through ~/.local/state/ideal-agent/agent-env, a link to the newest installed version's script, and leaves one such line in the env file
+
+Decision
+: At each start (startup, resume, compaction), ideal-agent start (src/start_env.rs) links ~/.local/state/ideal-agent/agent-env to its own version's scripts/agent-env when that version is installed (under a plugins/cache folder) and no older than the one the link names, or when the link's target is gone - replaced by a rename; and rewrites the session's env file so that exactly one of our lines sources agent-env - the link - where the first of ours stood, every '. .../ideal-agent/.../agent-env' line earlier starts wrote taken away and others' lines kept in their order. A root outside the cache (a --plugin-dir worktree) or a link that cannot be made: the line names that version's script, as before.
+
+Why
+: Each start appended a line naming its versioned cache path; the 'once' check matched only the same version, so a long-lived session gathered one line per update (this builder's: 0.3.23 to 0.3.82, 8 lines; the Top's: 0.3.7, 0.3.23, 0.3.30 among them), and when an update removed a version every Bash command printed 'no such file or directory'. The link is shared by every session, so only an installed version moves it, never to an older one (the programmer's review: a worktree root would dangle once pruned, an old session's compaction would downgrade everyone).
+
+Rejected
+: CLAUDE_PLUGIN_ROOT in the line: Bash commands are not given it. CLAUDE_PLUGIN_DATA for the link: also version-independent, but a new input for what ~/.local/state/ideal-agent (the start's state home, already read by agent-env) holds. Guarding the line with [ -r ] && .: a missing start would pass silently, the token and name gone unseen. A clone path (~/Projects/grenudi/ideal-agent): a clone may be behind, off main or absent; the installed version is what the session runs. The last start's version, whatever it is: an older session's compaction or a --plugin-dir worktree would move the link for all.
+
+About
+: hooks
+
+Amends
+: 2026-11-17-a-neutral-start
+
+Scope
+: ideal-agent's start; every session's env file
+
+Tracked by
+: agent-env-through-a-stable-link
