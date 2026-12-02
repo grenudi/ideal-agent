@@ -848,7 +848,7 @@ Status
 : done
 
 Note
-: 0.3.76: patrol card 'The daily drift round'. Its stored task is proposed to the author (schedules are his): daily, Role patrol, the linux-phone patrol brief for places and filing.
+: 0.3.76: patrol card 'The daily drift round'. The author approved its schedule ('yes', 2026-12-02, through the Top Coordinator); the Top created stored task drift-round, daily 05:30 (runs about 05:43), first run 2026-12-03, Role patrol with the linux-phone patrol brief for places and filing.
 
 About
 : practices
