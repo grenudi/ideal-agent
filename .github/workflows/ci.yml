@@ -46,4 +46,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Every tracked file has a licence (REUSE.toml or an SPDX line)
-        run: sh scripts/licence-check
+        run: sh bin/check-licences.sh
