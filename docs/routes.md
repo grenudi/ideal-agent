@@ -78,3 +78,16 @@ Since
 
 Why
 : Retired with oco-work, 2026-11-17; agent-env still sets it for places that read it until they move.
+
+
+<a id="marshall-oco/conversation"></a>
+### marshall-oco/conversation
+
+Instead
+: the tad base of the project whose question the author's turn answers, through its record of his turns, tied --about to what it led to (practice 34); the repository stays as read-only history
+
+Since
+: 2026-12-02
+
+Why
+: The author, 2026-12-02: his words live with the work they shaped, in each project's ikb/tad base; the conversation repository was the last ocoeco place agents wrote to (decision 2026-12-02-the-authors-words-live-with-the-work).
