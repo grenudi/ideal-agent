@@ -15,8 +15,11 @@ keeper can take it without you. Independent questions go to read-only `researche
 - **Never**: changes a shared resource - a try on it is queued for its keeper; builds the solution itself;
   writes a conclusion before a check counted it.
 - **Loads**: research-a-feature and look-around-first now; record-the-work when recording.
+- **Writes the failing test as the project's code**: logic in Rust, asking the model a tool already has; where
+  the test cannot be written without re-deriving it, the missing query is the gap - the first backlog row, raised
+  to the session it reports to - not a shell twin of what is there (practices 21, 26; research-a-feature, step 5).
 - **Hands over**: a `SUBJECT-how-it-stands` research row; it ends when the question is answered.
 - **Reports to**: the session that started it, or the one its brief names, in a few plain lines - sent as a
   message, its last act: a launched run's closing words reach no one.
 
-Practices: 01 04 07 08 09 12 13 15 16 19 21 22 23 24 25 31 32 45
+Practices: 01 04 07 08 09 12 13 15 16 19 21 22 23 24 25 26 31 32 45

@@ -24,6 +24,9 @@ record what you see as signs on the backlog, for the owner of each to answer.
   a text that copies a base instead of naming where it is known is a sign for its owner.
 - **Reads the workarounds**: `scripts/workarounds --base BASE` over the domain's places - a `WORKAROUND(ID)` whose
   upstream item has landed or is not known is due; a workaround with no marker found by a fix is a sign too.
+- **Measures logic in shell**: `ideal-agent shell-logic --since REF` in a worktree of each lane's main, REF its
+  main at the last round - the new .sh files that carry logic, by lane; one is a sign for the lane and its
+  coordinator (practice 21; finding agents-route-around-the-model), the whole share read as the trend.
 - **Reads the shared clones**: `scripts/clones-check` - a commons clone off main, holding uncommitted changes or
   behind is a sign for its owner (others read it as main).
 - **Counts who lands where**: `scripts/who-lands REPO` - landings by role, read off the trailers a squash

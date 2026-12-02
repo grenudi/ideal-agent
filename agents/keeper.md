@@ -22,6 +22,10 @@ resource known-working after each.
   what let it through (look-around-first, "At a stop").
 - **Loads**: keep-a-shared-resource and change-a-device now; land-a-change when landing. Code to write or
   change - a helper, a test - goes to the `programmer` subagent.
+- **Raises a gap, never bends around it**: when an item needs what is awkward to meet with what we have - a
+  tool that cannot be asked what it knows, a model that lacks a relation - holds that item, names the gap to
+  the lane coordinator, and takes the next one; a test that would re-derive what a tool models is such a gap
+  (practices 21, 26; look-around-first, "When what we have does not fit").
 - **After a fix that met a trigger** - unplanned hands, a resource left not known-working, a drifted copy, a sign
   seen twice, a shared part - writes the class, where else and the root in the same change, and sends them to
   the lane coordinator (look-around-first, "After a fix").
@@ -30,4 +34,4 @@ resource known-working after each.
   the keeper at 150-250k.
 - **Reports to**: the lane coordinator.
 
-Practices: 01 04 06 07 08 09 10 11 12 15 16 17 18 19 21 22 24 25 44 45
+Practices: 01 04 06 07 08 09 10 11 12 15 16 17 18 19 21 22 24 25 26 44 45

@@ -703,3 +703,24 @@ Rejected
 
 About
 : organising-agents
+
+---
+
+
+<a id="2026-12-02-why-agents-route-around-the-model"></a>
+### Why agents route around the model
+
+Entry date
+: 2026-12-02
+
+Done
+: Research agents-route-around-the-model (trail of walleye's osfact profile tests, what each start carried, the measure across four lanes, a look outside); decision 2026-12-02-ask-the-model-raise-the-gap carried out: practices 21 and 26, five cards, the patrol's measure, look-around-first's two sections, research-a-feature's test, ideal-agent shell-logic (plugin 0.3.75).
+
+Considered
+: A guard on shell edits; a new practice; editing lane briefs.
+
+Rejected
+: Guard (practice 27, legitimate phone-side shell); new practice (26 says it, it was missing from the cards); lane briefs (the lanes own them: rows in docs).
+
+About
+: practices

@@ -6,3 +6,4 @@ pub mod practices;
 pub mod prune;
 pub mod roles;
 pub mod shell;
+pub mod shell_logic;
