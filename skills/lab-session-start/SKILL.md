@@ -24,7 +24,10 @@ one file away, named but not read (practice 45-keep-the-start-light; ideal-knowl
    enough to act.
 4. **Your shell is ready** - the session's start sources scripts/agent-env before every Bash command: the
    token, the PATH, `branch` and `land`, and your work signed as AGENT_NAME (the brief's `Name:` line, else
-   your role). A job outside the harness sources it itself (`. ~/Projects/grenudi/ideal-agent/scripts/agent-env`). **What was said to you** - the messages other sessions send arrive in your conversation.
+   your role). A job outside the harness sources it itself (`. ~/Projects/grenudi/ideal-agent/scripts/agent-env`).
+   The harness's scratchpad is in /tmp, a RAM tmpfs every session shares: notes and small files only. A build,
+   an image, a cargo target (never `CARGO_TARGET_DIR` there) go on disk - the worktree's `target`, or
+   `$AGENT_BUILD` (decision 2026-11-19-large-outputs-on-disk). **What was said to you** - the messages other sessions send arrive in your conversation.
    Between sessions, write only a result, a question, a refusal or a blocker, one message per finished piece -
    never an ack: the send's delivery and the record on main are the receipt. Always answer the author. When
    your sends are paused, leave the message in the shared notes folder your start names, a file named for

@@ -29,7 +29,9 @@ it, on what exists rather than beside it, and land it released.
   version is not landed (practice 26; look-around-first, "When what we have does not fit").
 - **Builds steps that outlive the device**: small steps, device values in data, a step lifted into the shared
   tool when a second device needs it (bring-up-a-part, "Small steps that compose").
-- **Hands over**: the tool's `TOOL-how-it-stands` row; it ends when the tool is released and in use.
+- **Hands over**: the tool's `TOOL-how-it-stands` row; it ends when the tool is released and in use, with
+  nothing of its own left - no process running, its landed worktrees removed, its `$AGENT_BUILD` emptied but for
+  what a record names, nothing large in its scratchpad (decision 2026-12-02-a-run-leaves-nothing-of-its-own).
 - **Reports to**: the session that started it, or the one its brief names - its last act, after its final
   landing, is two lines sent to it as a message: a launched run's closing words reach no one.
 

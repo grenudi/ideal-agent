@@ -1831,3 +1831,34 @@ Scope
 
 Tracked by
 : rust-ide-zed-rhizcut
+
+
+<a id="2026-12-02-a-run-leaves-nothing-of-its-own"></a>
+### 2026-12-02-a-run-leaves-nothing-of-its-own
+
+Date
+: 2026-12-02
+
+Brief
+: A run leaves nothing of its own: builds go to disk (worktree target, AGENT_BUILD), never the RAM scratchpad; its build dir is emptied at its end; the patrol reads what ended runs left
+
+Decision
+: Every session's start (lab-session-start) says the harness's scratchpad is in /tmp, a RAM tmpfs all sessions share, for notes and small files only; a build, an image, a cargo target (never CARGO_TARGET_DIR there) go on disk - the worktree's target or $AGENT_BUILD. A builder or keeper ends with nothing of its own left: no process (as 2026-11-23-a-try-ends-by-itself says for processes), its landed worktrees removed, its $AGENT_BUILD emptied but for what a record names, nothing large in its scratchpad. The patrol reads df /tmp, each session folder under /tmp/claude-*, and each run's dir under ~/.cache/agent-build: an ended session's folder over 100 MB, /tmp over half, or an ended run's build dir is a sign for its role; it deletes nothing.
+
+Why
+: The Top Coordinator, 2026-12-02: /tmp (16 GB tmpfs) was 100% full, 117 MB left - five ended builder sessions' scratchpads, 0.8-4.9 GB each, 13.3 GB; deleted with the author's yes. Read today: a session's transcript sets CARGO_TARGET_DIR=/tmp/claude-1000/.../scratchpad/target (391 MB still there) - the harness's own prompt says to put temporary outputs in the scratchpad, which outweighed agent-env's comment (decision 2026-11-19-large-outputs-on-disk, after /tmp reached 98% on 2026-11-19). ~/.cache/agent-build holds 91 GB over 282 runs and nothing empties it (disk 56% used).
+
+Rejected
+: Moving the scratchpad or setting CARGO_TARGET_DIR in agent-env: the scratchpad's place is the harness's, and a shared target dir would mix branches (2026-11-19 kept target in the worktree). A SessionEnd hook deleting a session's files: a session may be resumed, and deleting is the owner's or the author's call. A guard refusing CARGO_TARGET_DIR under /tmp (practice 27: answer by the whole - the start now says it where the harness's word is read). A cleaner timer sweeping old build dirs: deletes without the owner's word; the patrol's sign comes first, and a sweep can follow when the signs show who never cleans.
+
+About
+: practices
+
+Amends
+: 2026-11-19-large-outputs-on-disk
+
+Scope
+: every session's start; builder and keeper cards; the patrol
+
+Tracked by
+: a-run-leaves-nothing-of-its-own

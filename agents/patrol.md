@@ -31,6 +31,11 @@ record what you see as signs on the backlog, for the owner of each to answer.
   in a worktree of its main, its packages) against the base's record of tools (`tad q tools`, where the base has
   it) - a tool with no record of what it models and how to ask it is a sign for its lane (practice 46); the share
   recorded, by lane, is the trend. Where the base has no such record yet, say so: not known yet.
+- **Reads what ended runs left**: `df /tmp` and `du -s /tmp/claude-*/*/*` - each session's folder, the RAM
+  tmpfs - and `du -s ~/.cache/agent-build/*`, each run's build dir. An ended session's folder over 100 MB, /tmp
+  over half full, or an ended run's build dir is a sign for its role, with its size and session; it deletes
+  nothing - removing another run's files waits on its owner or the author (decision
+  2026-12-02-a-run-leaves-nothing-of-its-own).
 - **Reads the shared clones**: `scripts/clones-check` - a commons clone off main, holding uncommitted changes or
   behind is a sign for its owner (others read it as main).
 - **Counts who lands where**: `scripts/who-lands REPO` - landings by role, read off the trailers a squash

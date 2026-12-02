@@ -1094,3 +1094,19 @@ Needs
 
 Proof
 : a Zed stable release followed with no hand: assembled, built, tests/ide_rename.rs passing, installed on the lab
+
+
+<a id="a-run-leaves-nothing-of-its-own"></a>
+### A run leaves nothing of its own: large output on disk, never the RAM scratchpad; its build dir emptied at its end; the patrol reads what ended runs left
+
+Status
+: done
+
+Note
+: 0.3.79: lab-session-start (scratchpad is RAM; builds to the worktree's target or AGENT_BUILD), builder and keeper hand-overs, patrol 'Reads what ended runs left'. Sign: /tmp at 100% on 2026-12-02, five builder scratchpads 13.3 GB, deleted with the author's yes by the Top.
+
+About
+: practices
+
+Opened
+: 2026-12-02
