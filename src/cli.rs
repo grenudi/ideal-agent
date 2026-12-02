@@ -3,7 +3,7 @@ use crate::contract::{Command, Contract};
 use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
-use ideal_agent::{guard, layout, practices, prune, roles, shell_logic};
+use ideal_agent::{guard, layout, practices, prune, roles, shell_logic, start_env};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -201,7 +201,7 @@ pub fn prune(given: &Given) -> Result<()> {
 /// hook returns at once - its report appended to ideal-agent's state (pruned.log).
 fn prune_daily() {
     use std::os::unix::process::CommandExt;
-    let Some(dir) = roles::state_dir().and_then(|d| d.parent().map(Path::to_path_buf)) else {
+    let Some(dir) = roles::state_home() else {
         return;
     };
     let stamp = dir.join("pruned");
@@ -410,25 +410,14 @@ fn read_event() -> serde_json::Value {
     serde_json::from_str(&input).unwrap_or(serde_json::Value::Null)
 }
 
-/// Name the neutral start (scripts/agent-env) in the session's environment file, once: every Bash command of the
-/// session then sources it first (decision 2026-11-17-a-neutral-start).
-fn agent_env(file: &std::path::Path, root: &std::path::Path) {
-    let script = root.join("scripts/agent-env");
-    if !script.is_file() {
-        return;
-    }
-    let line = format!(
-        ". '{}'\n",
-        script.display().to_string().replace('\'', "'\\''")
-    );
-    let held = std::fs::read_to_string(file).unwrap_or_default();
-    if !held.contains(line.trim_end()) {
-        use std::io::Write;
-        let _ = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(file)
-            .and_then(|mut f| f.write_all(line.as_bytes()));
+/// Name the neutral start (scripts/agent-env) in the session's environment file, once, through the link that
+/// outlives the plugin's versions (start_env; decision 2026-12-02-agent-env-through-a-stable-link).
+fn agent_env(file: &Path, root: &Path) {
+    if root.join("scripts").join(start_env::NAME).is_file() {
+        start_env::write(
+            file,
+            &start_env::named(root, roles::state_home().as_deref()),
+        );
     }
 }
 

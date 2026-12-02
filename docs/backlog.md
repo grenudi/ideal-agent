@@ -1019,3 +1019,19 @@ Needs
 
 Rank
 : 99
+
+
+<a id="agent-env-through-a-stable-link"></a>
+### The start names agent-env through a link that outlives plugin versions, one line in the env file
+
+Status
+: done
+
+Note
+: Seen by this builder and the Top, 2026-12-02: each start appended '. <cache>/VER/scripts/agent-env' to the session's env file, one line per version; once an update removed a version, every Bash command of a long-lived session printed 'no such file or directory' (later lines still ran). Fixed in plugin 0.3.83: the start keeps ~/.local/state/ideal-agent/agent-env linked to its version's script and leaves one line sourcing that link in place of earlier ones (decision 2026-12-02-agent-env-through-a-stable-link).
+
+About
+: hooks
+
+Opened
+: 2026-12-02

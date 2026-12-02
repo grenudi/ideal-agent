@@ -347,12 +347,17 @@ pub fn render(
     )
 }
 
-/// Where the role a session read is kept, so that a resume or a compaction reads the same again.
-pub fn state_dir() -> Option<PathBuf> {
+/// The start's state home: ~/.local/state/ideal-agent (XDG_STATE_HOME when given).
+pub fn state_home() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))?;
-    Some(base.join("ideal-agent/sessions"))
+    Some(base.join("ideal-agent"))
+}
+
+/// Where the role a session read is kept, so that a resume or a compaction reads the same again.
+pub fn state_dir() -> Option<PathBuf> {
+    Some(state_home()?.join("sessions"))
 }
 
 fn safe(id: &str) -> bool {
