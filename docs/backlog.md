@@ -871,3 +871,19 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="programmer-review-runs-shell-logic"></a>
+### A programmer review runs ideal-agent shell-logic --since the branch's base and names a new logic script as a finding (practice 21)
+
+Status
+: open
+
+Note
+: Evidence: docs #1204 (2026-12-02): the review checked SQL and expectations, passed shellcheck, and let a 41-line shell test with a function and jq through. One measured line in the programmer card and write-code-by-the-canon's review step; a finding names the gap to raise (no Rust home in a data base) rather than asking for a rewrite in place.
+
+About
+: practices
+
+Opened
+: 2026-12-02
