@@ -1797,3 +1797,37 @@ Scope
 
 Tracked by
 : rust-ide-repository
+
+
+<a id="2026-12-02-zed-through-our-rhizcut"></a>
+### 2026-12-02-zed-through-our-rhizcut
+
+Date
+: 2026-12-02
+
+Brief
+: Zed is used through our own rhizcut: an integration cutting whose topics rhizoid assembles onto each stable release, built by nix on the lab; rejected topics stay carried
+
+Decision
+: Zed is used through our own rhizcut of it, never as a plain download or a distribution's package. How it is built: grenudi/zed (fork on the author's word) as an integration cutting of git-rhizoid - its tracking branch zed-industries/zed's, never committed to; our changes as topic branches (first the ACP LSP proxy's Zed side from PR #2154, then what the composition needs), each a known-good or trying entry of an assemble list whose base is a Zed stable release tag; `rhizoid assemble` merges them with rerere into a tag per release. How it is kept on the lab: the composition's repository pins that assembled tag, and its nix expression builds Zed from it (nixpkgs' zed-editor with our source; a user build, no root) as a job on the lab under its keeper, the window opened from the author's machine by remote development. Cadence: Zed makes a stable minor every Wednesday and 1-3 patch releases a week (12 stable tags 2026-10-14..11-25); we follow stable only - on each new stable tag the topics are carried onto it and assembled, built, tested by tests/ide_rename.rs and the composition's own checks, and installed; a conflict or a failing test stops the move and the lab keeps the last good build. Upstream and rejection: each topic goes upstream as a GitHub pull request on the author's word; accepted, it drops out at the next release (already-in); rejected, it stays a carried topic in the list, named by its upstream item, and keeps composing onto new releases. What rhizoid lacks for this goes to the rhizoid lane as backlog rows (below), and item rust-ide-zed-rhizcut waits on them.
+
+Why
+: The author (marshall-oco turn-2026-12-02-zed-through-our-rhizcut): if Zed is chosen, use our rhizcut so we keep up with upstream automatically, improve Zed properly, compose patches to upstream, and keep rejected ones without colliding. rhizoid already has the parts that fit: integration cuttings (topics with no patch branch, a kernel's way), assemble with rerere and recipe tags, send-back drafts, cut tags, bump on a timer. Measured: Zed's cadence (weekly minor, 1-3 patches a week) is too fast for topics moved by hand, which is what rhizoid's update says of an integration cutting today.
+
+Rejected
+: Branch mode (one rhizoid/patch branch merged from tracking): it mixes every change into one branch, so a topic can't go upstream or be dropped on its own. Following Zed's preview channel or main: twice the churn for no need of ours. pacman's zed: no place for our topics, and root to install. Building every patch release: the minor per week is enough unless a patch fixes what we use - the follow takes the newest stable tag, whichever it is, at most once a day.
+
+About
+: rust-ide
+
+Research
+: rust-ide-landscape
+
+Amends
+: 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server
+
+Scope
+: the author; the rhizoid lane; the composition's keeper on the lab
+
+Tracked by
+: rust-ide-zed-rhizcut
