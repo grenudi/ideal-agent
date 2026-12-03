@@ -1051,3 +1051,19 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="a-named-stop-ends-the-run"></a>
+### A stop for review named in a brief or message ends a builder's run there
+
+Status
+: done
+
+Note
+: Sign from the Top, 2026-12-03 (rust-ide-one #9; research 2026-12-03-a-stop-for-review-met-late). Landed in plugin 0.3.85: the builder card's 'Stops where it is told to', lab-session-start's 'a message that names a stop outweighs your brief's list', orchestrate-agents' 'a stop for review goes in the brief's first paragraph'.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-03

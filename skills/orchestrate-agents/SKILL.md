@@ -43,6 +43,9 @@ decisions 2026-11-17-agents-organised-by-the-data and -experts-written-not-stand
    lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward - the cards in the plugin's agents/),
    and a `Name: NAME` line for who signs its work, started with the model and effort its card names; the brief adds only the domain's specifics and never
    repeats the card.
+   A stop for review - "land the design, then stop for his review" - goes in the brief's first paragraph, before
+   the session starts: a message sent later reaches a run only at its next pause, after what it has built since
+   (decision 2026-12-03-a-named-stop-ends-the-run).
 7. **How agents are brought up.** Now and then, `scripts/read-weight` on the transcripts of the sessions
    started since the last look (keep-the-start-light, "How well agents are brought up"); and renew yourself
    when your own context calls for it ("Renew a long-lived role").
