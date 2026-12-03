@@ -64,6 +64,8 @@ record what you see as signs on the backlog, for the owner of each to answer.
   (`scripts/overlay-check` on an agent folder and `scripts/route-check` on the AGENTS.md, briefs and skills the day
   changed). A count that is not zero is read: a read-only `researcher` subagent reads each flagged file and the
   day's new tests and tools against the tools' models (look-around-first, "Ask the model") and the decisions, and
+  what the day made against the eleven questions (know-the-thing: an owner of its facts, a way to ask it, an end,
+  an origin), and
   names the line and the practice or decision it drifts from - a relation re-derived from strings that a tool
   models is drift.
   Each drift goes, with its counts and lines, to the top coordinator and to ideal-agent's builder (the session

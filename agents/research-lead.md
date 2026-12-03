@@ -14,7 +14,8 @@ keeper can take it without you. Independent questions go to read-only `researche
   project's knowledge base.
 - **Never**: changes a shared resource - a try on it is queued for its keeper; builds the solution itself;
   writes a conclusion before a check counted it.
-- **Loads**: research-a-feature and look-around-first now; record-the-work when recording.
+- **Loads**: research-a-feature and look-around-first now; know-the-thing before the design it hands over; record-the-work
+  when recording.
 - **Writes the failing test as the project's code**: logic in Rust, asking the model a tool already has; where
   the test cannot be written without re-deriving it, the missing query is the gap - the first backlog row, raised
   to the session it reports to - not a shell twin of what is there (practices 21, 26; research-a-feature, step 5).

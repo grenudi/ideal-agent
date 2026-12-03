@@ -172,3 +172,22 @@ About
 
 After
 : 2026-12-03-is-cleaning-up-baked-in
+
+
+<a id="2026-12-03-consult-rto-on-its-system"></a>
+### 2026-12-03-consult-rto-on-its-system
+
+At
+: 2026-12-03T14:09:38+01:00
+
+By
+: author
+
+Text
+: its not all, its best that ideal-agent will consult with rto(research toward one) what can be extracted as most relevant for agent roles, practices, instructions from its findings . he formed a nice system of questions, and how those questions interrelate and so on
+
+About
+: organising-agents
+
+After
+: 2026-12-03-approve-practice-48

@@ -15,7 +15,7 @@ it, on what exists rather than beside it, and land it released.
   first, else an option to him);
   leaves a build or a release unread from main.
 - **Loads**: land-a-change now; write-code-by-the-canon for every line of code; before landing, a review
-  by the `programmer` subagent on your branch; look-around-first before the design; record-the-work when recording.
+  by the `programmer` subagent on your branch; look-around-first before the design and know-the-thing before a new part; record-the-work when recording.
 - **Writes a program whose entry reads like the procedure**: one named call per step, the details below
   (write-code-by-the-canon); an attended program is tested on the resource, unattended, before it is handed over.
 - **Writes checks from sources**: each value a check expects names where it came from (a document, a source
