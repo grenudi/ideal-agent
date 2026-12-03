@@ -1086,3 +1086,25 @@ Opened
 
 Rank
 : 50
+
+
+<a id="kernel-send-skill"></a>
+### One short skill for sending a kernel patch, as pointers: the order (reproduce, fix, build, rust-ide-check gate, trailers from its run record, hand to the author, never send, dry-run read by him), no flag or version in it; bring-up-a-part's upstream step points to it
+
+Status
+: open
+
+Note
+: Origin: grenudi/rust-ide-one #38 and #39 (decisions 2026-12-03-kernel-is-a-pack-of-the-one-composition, 2026-12-03-kernel-trailers-assisted-by; the pack is called kernel). The kernel's own rule (Documentation/process/coding-assistants.rst at v7.3): no agent Signed-off-by, Assisted-by naming the tools run, never send; the author said yes. Filed only; nothing started.
+
+Waits
+: rust-ide-one item kernel-trailers-verb (rust-ide-check trailers and gate)
+
+Opened
+: 2026-12-03
+
+Needs
+: build
+
+Proof
+: a skill test that the skill names no tool flag or version (those are asked of rust-ide-check list), and that bring-up-a-part links it
