@@ -105,6 +105,7 @@ matters, written where the next session reads it. Any session does this to itsel
    read it back. Records of decisions and work stay where they are; the hand-over names them by id.
 2. **Say how the role starts fresh**: one line the author (or the session, starting it itself) gives a new
    session - read the first paragraph of the role's brief and `tad q row --id ROLE-how-it-stands`, nothing
-   else until a step needs it.
+   else until a step needs it. It keeps the role's `Name:` - its run id tells the runs apart, so a
+   name such as `ROLE-renewed` would read as another role wherever landings are counted (who-lands).
 3. **Hand the conversation over**: tell the author it is written and where; the old session ends when the new
    one has taken up the work (the author archives it).

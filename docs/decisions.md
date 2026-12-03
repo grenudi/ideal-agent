@@ -1912,3 +1912,28 @@ Scope
 
 Tracked by
 : a-named-stop-ends-the-run
+
+
+<a id="2026-12-03-the-first-drift-rounds-signs"></a>
+### 2026-12-03-the-first-drift-rounds-signs
+
+Date
+: 2026-12-03
+
+Brief
+: The first drift round's signs for ideal-agent: a renewed role keeps its Name; AGENTS.md:14 rejoined; a mid-run way is a backlog item; check-licences.sh's logic is idealkb's
+
+Decision
+: From the patrol's first drift round (2026-12-03): (1) a way landed mid-run reaching a running session is item a-new-way-reaches-a-running-session (the guard notes a newer installed version once), not a card line; (2) bin/check-licences.sh, the one new .sh with logic in ideal-agent and in every follower, is idealkb's generic file - sent to its owner to move out of shell; shell-logic keeps counting it until then, as it is logic that runs here; (3) route-check's AGENTS.md:14 reading: the line rejoined so 'Nothing of ocoeco' stands on one line; (4) who-lands reading orchestration-renewed as another role: keep-the-start-light's renewal says the renewed session keeps the role's Name - the run id tells runs apart; who-lands is not taught a suffix. (5) device-template and the labs' AGENTS.md naming landit: docs filed it (agents-md-names-retired-landit), not ideal-agent's.
+
+Why
+: The patrol's report to ideal-agent's builder, 2026-12-03 (docs#1228, session-log 2026-12-03-drift-round): counts per place, the walleye drift timed against 0.3.75, three readings that were the tools', not drifts.
+
+Rejected
+: A builder-card line to re-read the practices at each piece: costs every piece and relies on memory (practice 45). shell-logic leaving followed files to their source: needs idealkb's generic list in each follower; the logic still runs here, and moving it out of shell answers the count. who-lands stripping '-renewed': a guard for one name; the name is the thing to keep right (practice 27). route-check reading sentences: a larger change for one wrapped line.
+
+About
+: organising-agents
+
+Scope
+: ideal-agent's cards and skills, its AGENTS.md; idealkb's generic scripts
