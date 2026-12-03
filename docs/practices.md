@@ -71,7 +71,7 @@ For
 ### 12-unknown
 
 Practice
-: Show what is not measured as not known yet - never as missing or broken.
+: Show what is not measured as not known yet - never as missing or broken. Show what is known with its age and its source: a figure without the day and the thing it was read from is a claim, not a measure.
 
 Why
 : A gap in knowledge is work to do, not a verdict.
@@ -222,7 +222,7 @@ Shown in
 ### 28-read-off-not-typed
 
 Practice
-: Let meanings follow from the data and from the act of working: what is in progress, what waits, what a record of work is about are read off what was done and what is drawn - never typed as a state to keep true.
+: Let meanings follow from the data and from the act of working: what is in progress, what waits, what a record of work is about are read off what was done and what is drawn - never typed as a state to keep true. A sentence about a state - a note, a comment, a report, a tool's text - is a rendering of the record: written from it, never read back to learn the state; a state with no record is a gap to fill.
 
 Why
 : The author, 2026-11-13: interacting with the ecosystem must not be form-filling. Every typed state met that week had gone stale - an item said to wait on a token it did not wait on; a next step naming a trial made two days before.
@@ -612,7 +612,7 @@ Shown in
 ### 25-evidence-before-the-word
 
 Practice
-: A conclusion is written from what a check counted, never before it, and what landed is read back from main. A job writes its finding from the number it computed; counts across stars are taken with every star on its main; before landing, the checks CI runs are run on the lab too (cargo fmt --check, clippy, tests); after landing, main itself is read to see it holds what was built - not the job's own say-so. What a check expects names its source - a document, a source line, or text the device printed, captured - never a value typed from memory; and a measure counts only once proven on a case whose answer is known.
+: A conclusion is written from what a check counted, never before it, and what landed is read back from main. A job writes its finding from the number it computed; counts across stars are taken with every star on its main; before landing, the checks CI runs are run on the lab too (cargo fmt --check, clippy, tests); after landing, main itself is read to see it holds what was built - not the job's own say-so. What a check expects names its source - a document, a source line, or text the device printed, captured - never a value typed from memory; and a measure counts only once proven on a case whose answer is known. Each fact names the stage that knows it - source, build, image, running device - and a check asks that stage; a value typed into a check, or an answer from the wrong stage, is not an answer.
 
 Why
 : On 2026-11-12 a record ran ahead of its evidence three times, each by a different route: all links hold was written before the check ran; a count read the lab's copies as they stood, one on a branch CI had refused; and a change was recorded as landed while main held only its record - bringing every star to main for a proof had wiped the code. Each is closed by a check, not by care. On 2026-11-23 walleye lost runs to fixtures typed from memory, read pstore before proving it survives a watchdog reset, and a count of 2,138 branches came from an unchecked measure where GitHub had 68 (research a-stop-read-before-the-fix).
@@ -670,3 +670,29 @@ For
 
 Shown in
 : grenudi/ideal-agent/decisions:2026-12-02-ways-in-instructions-specifics-by-asking
+
+
+<a id="47-one-owner-per-fact"></a>
+### 47-one-owner-per-fact
+
+Practice
+: A fact has one owner; everyone else asks it or refers to it by identity (an id, a key, a pinned release) and never types its name, path, version or count again. A copy that must exist (a pin, a cache, a rendering) has one mover, named where the copy is.
+
+Why
+: 17 of the 47 pains of three weeks (grenudi/one-research, WAYS.md) were one fact kept as copies that drifted - a version in a build file, a README and a test; a list of family members repeated per member; a pin with no mover. A copy is cheap once and dear every time after.
+
+For
+: agents and people
+
+
+<a id="48-every-limit-has-an-owner"></a>
+### 48-every-limit-has-an-owner
+
+Practice
+: Whatever is finite - disk, RAM disk, tokens, a lease, a worktree, a generated file - has an owner and an end, named in the change that creates it, and a measure that shows the limit; a retired route is removed or marked where it is found.
+
+Why
+: 6 of the 47 pains (grenudi/one-research, WAYS.md) were a limit or a lifetime nobody owned: builds filling the RAM disk, leftovers of ended runs, tokens running short, a retired route still followed.
+
+For
+: agents and people

@@ -67,3 +67,19 @@ Text
 
 About
 : own-forge-github-as-mirror
+
+
+<a id="2026-12-03-000000"></a>
+### 2026-12-03-000000
+
+At
+: 2026-12-03T00:00:00+01:00
+
+By
+: author
+
+Text
+: Approve all
+
+About
+: 47-one-owner-per-fact

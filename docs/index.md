@@ -8,13 +8,13 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Decisions](decisions.md): 73
 - [Hardware](hardware.md): 0
 - [Landscape](landscape.md): 10
-- [Practices](practices.md): 46
+- [Practices](practices.md): 48
 - [Research](research.md): 39
 - [Routes](routes.md): 7
-- [Session Log](session_log.md): 39
+- [Session Log](session_log.md): 40
 - [Sources](sources.md): 105
 - [Subjects](subjects.md): 11
 - [Summaries](summaries.md): 2
-- [Turns](turns.md): 4
+- [Turns](turns.md): 5
 - [Upstream Items](upstream_items.md): 0
 - [Upstreams](upstreams.md): 0

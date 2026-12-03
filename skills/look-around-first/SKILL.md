@@ -43,7 +43,7 @@ README's map. For osfact, the parts, the distribution, the composed image and th
 (`osfact::part`, `tree`, `compose`, `initsys`): a test asks them, as a Rust test depending on osfact at the
 pinned tag, or through a command. What the repository's neighbouring files do is not the answer - a folder of
 shell tests is a sign of when they were written, not the way (practice 21). Where the model cannot be asked, or
-lacks the relation, that is the next section, not a grep.
+lacks the relation, that is the next section, not a grep. A tool you build says the same of itself: its record names what it models and how to ask it, and the shape of its answer is declared before a second tool reads it.
 
 ## When what we have does not fit - raise it, do not bend around it
 

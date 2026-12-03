@@ -25,7 +25,7 @@ cite the id when you choose (decision 2026-11-17-a-programmer-consulted-like-a-r
   (`capture-refactor-compare`).
 - **Types that hold the rules**: parse at the edge, carry the parsed type (`parse-dont-validate`,
   `illegal-states-unrepresentable`, `newtypes`); total functions; fail fast and loudly (`fail-fast`).
-- **One fact in one place**, derived where it can be (`dry`, `derive-dont-verify`); the person's words as names
+- **One fact, one owner**, derived where it can be: what another tool or repository holds is asked of it or referred to by id, never retyped; a copy that must exist names its mover (`dry`, `derive-dont-verify`); the person's words as names
   (`names-are-the-persons-words`).
 - **A functional core and an imperative shell** (`functional-core-imperative-shell`); the top of each layer
   decides which, not how (`top-layers-decide-which-not-how`).
