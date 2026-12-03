@@ -1937,3 +1937,28 @@ About
 
 Scope
 : ideal-agent's cards and skills, its AGENTS.md; idealkb's generic scripts
+
+
+<a id="2026-12-03-ide-rename-stays-ignored-here"></a>
+### 2026-12-03-ide-rename-stays-ignored-here
+
+Date
+: 2026-12-03
+
+Brief
+: ide_rename passes against rust-ide-one (5.65 s) but stays #[ignore] in ideal-agent, whose CI has no install; the canon skill names asking the language server for renames
+
+Decision
+: tests/ide_rename.rs keeps #[ignore], its reason now 'needs the composed IDE installed', and its header says it passes against grenudi/rust-ide-one 7bd9df7 (run here 2026-12-03, 5.65 s, RUST_IDE at a read worktree of its main). Its natural home is rust-ide-one, whose proof it is: offered to that repository's builder. write-code-by-the-canon's 'One fact, one owner' adds: a symbol's references and renames are asked of the language server where the workspace has one (rust-ide-one's plugin and its rust-ide skill), never sed or grep. The builder card is left as it is: it already says a relation a tool models is asked of the tool.
+
+Why
+: The rust-ide-one builder's request, 2026-12-03 (on the Top's order). ideal-agent's CI runs cargo test --locked on GitHub's runners without nix or the composition, so an un-ignored test would fail every land. The specifics - tool names, the indexing retry, the fallback - are the plugin's rust-ide skill's (practice 46).
+
+Rejected
+: Taking #[ignore] off: CI has no install and would refuse every land. A test that passes when RUST_IDE is unset: a check that passes without checking (practice 24). The proposed line whole in the canon skill and the builder card: it restates the plugin's skill (tool names, retry, fallback), read at every start (practices 45, 46).
+
+About
+: rust-ide
+
+Scope
+: ideal-agent's tests/ide_rename.rs and write-code-by-the-canon
