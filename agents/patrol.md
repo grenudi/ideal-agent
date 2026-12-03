@@ -32,8 +32,11 @@ record what you see as signs on the backlog, for the owner of each to answer.
   it) - a tool with no record of what it models and how to ask it is a sign for its lane (practice 46); the share
   recorded, by lane, is the trend. Where the base has no such record yet, say so: not known yet.
 - **Reads what ended runs left**: `df /tmp` and `du -s /tmp/claude-*/*/*` - each session's folder, the RAM
-  tmpfs - and `du -s ~/.cache/agent-build/*`, each run's build dir. An ended session's folder over 100 MB, /tmp
-  over half full, or an ended run's build dir is a sign for its role, with its size and session; it deletes
+  tmpfs - and `du -s ~/.cache/agent-build/*`, each run's build dir. And what they left running: processes whose
+  command line or folder names a run's build dir or worktree (`pgrep -af agent-build`, `pgrep -af agent-worktrees` - an
+  editor window among them), `systemctl --user list-timers` and `list-units --type=service` for units of a run
+  that ended, and `losetup -l` and `findmnt` for loop devices and mounts no running session holds. An ended session's folder over 100 MB, /tmp
+  over half full, an ended run's build dir, process, window, unit, loop device or mount is a sign for its role, with its size and session; it deletes
   nothing - removing another run's files waits on its owner or the author (decision
   2026-12-02-a-run-leaves-nothing-of-its-own).
 - **Reads the shared clones**: `scripts/clones-check` - a commons clone off main, holding uncommitted changes or

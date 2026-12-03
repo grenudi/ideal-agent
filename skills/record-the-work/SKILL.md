@@ -78,7 +78,11 @@ An expert is a domain written down, not a session kept alive (ideal-agent decisi
    it stands, the dead ends, where experiments live (patches, switches, logs), what must never be done again.
 2. Put the next step on its backlog item, and renew the domain's summary if `tad q about` says one is due:
    the short how-it-stands the next session reads first.
-3. Then end the session; the next one starts fresh from the rows. Notes outside a repository (a side
+3. Close what you opened, as its owner: a process or a background shell, a window (an editor such as
+   `rust-ide-zed`, opened for a step, is closed when the step ends), a timer or a unit you installed, a loop device or a mount, a tool version
+   you installed beside the pinned one, a worktree, your `$AGENT_BUILD` but for what a record names. What must outlive you is handed on by name in the row of step 1 -
+   what it is, who owns it now, when it ends (practice 48; decision 2026-12-03-cleanup-is-the-runs).
+4. Then end the session; the next one starts fresh from the rows. Notes outside a repository (a side
    session's notes folder) are a pointer at most, never the only copy.
 
 A question about a domain: read its rows first; if they do not answer, message the domain's live session

@@ -137,3 +137,19 @@ About
 
 After
 : 2026-12-03-bridges-on-practise
+
+
+<a id="2026-12-03-is-cleaning-up-baked-in"></a>
+### 2026-12-03-is-cleaning-up-baked-in
+
+At
+: 2026-12-03T14:03:26+01:00
+
+By
+: author
+
+Text
+: is cleaning up after themselves backed into agents ? or they will keep on spawning ides and leaving them ? one of findings of reasearchtowardone was that change is owned but cleaning up after a change isnt, is our ideal-agent instructions aware of that, and other strong points discovered by researchtowardone(would be best for ideal agent to consult with researchtowardone)
+
+About
+: organising-agents
