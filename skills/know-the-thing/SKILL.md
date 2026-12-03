@@ -43,9 +43,11 @@ who ends you. Answering them when the thing is made is cheap; afterwards it is n
 
 ## Where the answers go
 
-Into the base, through `ikb thing` (its kind and level) and `ikb answer` (one per question: its own words, or the
-row it points to by id), and `tad q unanswered` shows what is still open - once idealkb lays them (its item
-things-and-answers). Until then, into the design's decision, each answer naming the row it points to by id.
+Into the base (idealkb 0.33.0 on): `ikb thing --title T --kind KIND --level kind|variant|one --about A`, then one
+`ikb answer --thing ID --question Q` per question - `--says` its own words, or `--to` the row it points to (a thing,
+a decision, a turn, a research, an item), with `--how declared|read|observed|typed`; `ikb help answer` for the rest.
+`tad q unanswered --thing ID` shows what is still open. A base not yet at 0.33.0 puts the answers in the design's
+decision, each naming the row it points to by id.
 Follow an answer only as far as the change needs. A question nobody can answer yet
 is written as not known yet (practice 12), never skipped; one that has no owner is a gap, raised (practice 26).
 Reading another's change - a review, the patrol's drift round - ask the same of what it made: a new thing with no
