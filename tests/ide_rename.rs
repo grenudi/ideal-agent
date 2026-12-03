@@ -1,9 +1,10 @@
 //! The composed Rust IDE's rename, asked as an agent asks it: through the language-server bridge the
 //! composition declares (its `.mcp.json`, server `rust`), on a workspace holding two functions named `read`,
-//! one of them called unqualified; then cargo checks what the rename left. Ignored until the composition
-//! exists and declares its bridge (grenudi/rust-ide-one items rust-ide-repository, rust-ide-agent-bridge; its decision
-//! 2026-12-02-one-rust-ide-zed-base-agents-through-its-language-server). Run it against a checkout with
-//! `RUST_IDE=PATH cargo test --test ide_rename -- --ignored`.
+//! one of them called unqualified; then cargo checks what the rename left. The composition exists and passes it
+//! (grenudi/rust-ide-one 7bd9df7, 5.65 s, 2026-12-03; its research rows rust-ide-agent-bridge-built and
+//! rust-ide-plugin-env-checked). Ignored here because it needs that composition installed - `nix run .#install` in a
+//! rust-ide-one checkout, which ideal-agent's CI has not (decision 2026-12-03-ide-rename-stays-ignored-here). Run it
+//! against an installed checkout with `RUST_IDE=PATH cargo test --test ide_rename -- --ignored`.
 
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -163,10 +164,10 @@ impl Drop for Bridge {
 }
 
 #[test]
-#[ignore = "fails until the composed IDE exists and declares the bridge agents rename through (grenudi/rust-ide-one items rust-ide-repository, rust-ide-agent-bridge)"]
+#[ignore = "needs the composed IDE installed (nix run .#install in a grenudi/rust-ide-one checkout, named by RUST_IDE), which this CI has not"]
 fn a_rename_through_the_ide_renames_one_symbol_and_cargo_checks_it() {
     let composition = PathBuf::from(std::env::var("RUST_IDE").expect(
-        "RUST_IDE names the composition's checkout (grenudi/rust-ide-one item rust-ide-repository)",
+        "RUST_IDE names an installed grenudi/rust-ide-one checkout (nix run .#install there)",
     ));
     let ws = workspace();
     let said = Bridge::start(&composition, &ws).rename(&ws.join("src/plan.rs"), 1, 8, "read_plan");
