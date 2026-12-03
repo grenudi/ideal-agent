@@ -191,3 +191,22 @@ About
 
 After
 : 2026-12-03-approve-practice-48
+
+
+<a id="2026-12-03-approve-practice-49"></a>
+### 2026-12-03-approve-practice-49
+
+At
+: 2026-12-03T15:27:28+01:00
+
+By
+: author
+
+Text
+: Approve it
+
+About
+: 2026-12-03-know-the-thing
+
+After
+: 2026-12-03-consult-rto-on-its-system
