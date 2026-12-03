@@ -83,3 +83,57 @@ Text
 
 About
 : 47-one-owner-per-fact
+
+
+<a id="2026-12-03-rust-ide-one-what-fits-our-ways"></a>
+### 2026-12-03-rust-ide-one-what-fits-our-ways
+
+At
+: 2026-12-03T11:22:43+01:00
+
+By
+: author
+
+Text
+: do what best fits our ways
+
+About
+: rust-ide
+
+
+<a id="2026-12-03-bridges-on-practise"></a>
+### 2026-12-03-bridges-on-practise
+
+At
+: 2026-12-03T11:22:43+01:00
+
+By
+: author
+
+Text
+: about bridges we'll see on practise
+
+About
+: rust-ide
+
+After
+: 2026-12-03-rust-ide-one-what-fits-our-ways
+
+
+<a id="2026-12-03-yes-enable-rust-ide-one"></a>
+### 2026-12-03-yes-enable-rust-ide-one
+
+At
+: 2026-12-03T11:22:43+01:00
+
+By
+: author
+
+Text
+: Yes, enable it
+
+About
+: rust-ide
+
+After
+: 2026-12-03-bridges-on-practise

@@ -1962,3 +1962,28 @@ About
 
 Scope
 : ideal-agent's tests/ide_rename.rs and write-code-by-the-canon
+
+
+<a id="2026-12-03-rust-ide-one-enabled-here"></a>
+### 2026-12-03-rust-ide-one-enabled-here
+
+Date
+: 2026-12-03
+
+Brief
+: ideal-agent's .claude/settings.json enables the rust-ide-one plugin for sessions working here, as in each Rust repository; bridge memory watched in practice
+
+Decision
+: .claude/settings.json, copied byte for byte from grenudi/rust-ide-one main's, names the rust-ide-one marketplace (github grenudi/rust-ide-one) and enables rust-ide-one@rust-ide-one; REUSE.toml covers .claude/**. Needs the composition installed (nix run github:grenudi/rust-ide-one#install), as it is on the lab.
+
+Why
+: The author, 2026-12-03, asked per Rust repository or for every session: 'do what best fits our ways' - the Top chose Rust repositories only, each in its own project settings; on memory (about 1.6 GB per bridge, no cap): 'about bridges we'll see on practise'; asked here directly: 'Yes, enable it' (turns 2026-12-03-rust-ide-one-what-fits-our-ways, -bridges-on-practise, -yes-enable-rust-ide-one).
+
+Rejected
+: Enabling it in user settings for every session: most sessions are not in Rust repositories and would start a bridge for nothing. A memory cap now: the author's word is to see in practice first.
+
+About
+: rust-ide
+
+Scope
+: sessions working in grenudi/ideal-agent
