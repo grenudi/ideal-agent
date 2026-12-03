@@ -13,7 +13,10 @@ place with `--project`).
 A base is kept by tad and follows grenudi/ideal-knowledge-base (ask-a-knowledge-base). Record with
 `ikb` (grenudi/ideal-knowledge-base; `sh bin/install-ikb.sh` in the base installs it): `ikb --help` lists the base's records
 (one line each), `ikb help RECORD` gives the one you need - its options, written from its `records/*.sql` - then
-`ikb RECORD --option value` (`ikb page` prints the whole on one page, for people). Long text goes in from a file or stdin (`--found @-`), the id is made from the
+`ikb RECORD --option value` (`ikb page` prints the whole on one page, for people). Text goes in from a file or stdin, never inside double quotes on the command line: there
+the shell runs a backtick or `$(...)` before ikb sees it (a recorded command once ran and changed the author's
+editor, 2026-12-03). `--found @- <<'EOF'`, its lines, `EOF` - the quoted `'EOF'` keeps the text as written - or
+`--found @FILE`; one `@-` per call, the other texts in files. A plain word or id may stay inline. The id is made from the
 brief, canon and render run after; never SQL, never by hand. What to say in each:
 
 - **Decisions** - always with what was rejected and why; a decision and a research carry a one-line `--brief`
@@ -61,7 +64,7 @@ follow its own AGENTS.md there.
 
 **The author's words** (practice 34): every turn of his, as said, with its moment, in the tad base of the
 project whose question it answers, tied (`--about`) to the decision, research or item it led to:
-`ikb turn --at "$(date -Is)" --text "HIS WORDS" --about ID [--after TURN]` (idealkb 0.28.0 lays it in every
+`ikb turn --at "$(date -Is)" --text @- --about ID [--after TURN] <<'EOF'`, his words, `EOF` (idealkb 0.28.0 lays it in every
 base; a base names what `turns.about` may point to in its `[[rules.references]]`). A turn spanning projects
 goes where its question is owned; the others point to it.
 marshall-oco/conversation is retired, kept as history (decision 2026-12-02-the-authors-words-live-with-the-work).
