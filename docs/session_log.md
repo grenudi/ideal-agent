@@ -745,3 +745,18 @@ Rejected
 
 About
 : practices
+
+---
+
+
+<a id="2026-12-03-ways-from-one-research"></a>
+### Six findings of one-research carried into practices, skills and the builder card
+
+Entry date
+: 2026-12-03
+
+Done
+: On the author's approval (Approve all, 2026-12-03): practices 47 and 48 added; 25, 28 and 12 amended; write-code-by-the-canon, look-around-first and the builder card changed as proposed in grenudi/one-research WAYS.md. Nothing else changed.
+
+About
+: ideal-agent
