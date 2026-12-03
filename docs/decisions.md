@@ -2012,3 +2012,31 @@ About
 
 Scope
 : every session recording or committing
+
+
+<a id="2026-12-03-cleanup-is-the-runs"></a>
+### 2026-12-03-cleanup-is-the-runs
+
+Date
+: 2026-12-03
+
+Brief
+: A run closes what it opened - processes, windows, units, mounts, worktrees, builds - or hands each on by name; the patrol shows what ended runs left running
+
+Decision
+: A run ends what it started: record-the-work's hand-over gains a step - close what you opened, as its owner: a process or background shell, a window (an editor such as rust-ide-zed, opened for a step, closed when the step ends), a timer or unit you installed, a loop device or mount, a tool version installed beside the pinned one, a worktree, $AGENT_BUILD but for what a record names; what must outlive the run is handed on by name in the how-it-stands row (what it is, who owns it now, when it ends). It holds for every role that starts something, not only builder and keeper, whose cards already list theirs. The patrol's 'Reads what ended runs left' also reads what they left running: processes naming a run's build dir or worktree (pgrep -af agent-build, agent-worktrees), user timers and services of ended runs, loop devices and mounts no session holds. Practice 48's words widened to things that keep running is proposed to the author, not changed here.
+
+Why
+: The author, 2026-12-03 (turn 2026-12-03-is-cleaning-up-baked-in): is cleaning up after themselves baked into agents, or will they keep spawning IDEs and leaving them; one-research found change is owned but cleaning up after a change isn't. one-research's answer (its session, 2026-12-03): the finding is notion limits-nobody-owns, ranked 'every limit and lifetime has an owner' (practice 48); its pains name stale loop devices, an old watcher unit, a stray installed lpoco version, unowned processes, 13.3 GB of ended scratchpads and 91 GB of build output; it asks for a place that shows leftovers, not only a promise on a card. Seen on the lab the same day: five zed-editor processes on a run's temporary folders (run 10ae7d), one an instant later. GUI windows are in no pain yet; they are named because rust-ide-zed now opens them.
+
+Rejected
+: A line on every role card: the hand-over step is read by every role when it ends, one place instead of eight (practice 45). A patrol that closes what it finds: it changes nothing (its card); removing another run's things waits on its owner or the author (decision 2026-12-02-a-run-leaves-nothing-of-its-own). Changing practice 48 here: its words are the author's.
+
+About
+: organising-agents
+
+Amends
+: 2026-12-02-a-run-leaves-nothing-of-its-own
+
+Scope
+: every role that starts something; the patrol
