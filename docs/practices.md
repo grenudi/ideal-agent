@@ -689,10 +689,13 @@ For
 ### 48-every-limit-has-an-owner
 
 Practice
-: Whatever is finite - disk, RAM disk, tokens, a lease, a worktree, a generated file - has an owner and an end, named in the change that creates it, and a measure that shows the limit; a retired route is removed or marked where it is found.
+: Whatever is finite or keeps running - disk, RAM disk, tokens, a lease, a worktree, a generated file, a process, a window, a unit or a mount - has an owner and an end, named in the change or the run that creates it: the run that starts a thing ends it, or hands it on by name; a measure shows the limit and what ended runs left; a retired route is removed or marked where it is found.
 
 Why
-: 6 of the 47 pains (grenudi/one-research, WAYS.md) were a limit or a lifetime nobody owned: builds filling the RAM disk, leftovers of ended runs, tokens running short, a retired route still followed.
+: 6 of the 47 pains (grenudi/one-research, WAYS.md) were a limit or a lifetime nobody owned: builds filling the RAM disk, leftovers of ended runs, tokens running short, a retired route still followed. Widened 2026-12-03 to what keeps running: the author, 'change is owned but cleaning up after a change isnt' - agents spawning IDEs and leaving them (five Zed windows of one run seen that day); approved as written, 'Approve it' (turns 2026-12-03-is-cleaning-up-baked-in, 2026-12-03-approve-practice-48; decision 2026-12-03-cleanup-is-the-runs).
 
 For
 : agents and people
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-03-cleanup-is-the-runs
