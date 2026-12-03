@@ -2040,3 +2040,28 @@ Amends
 
 Scope
 : every role that starts something; the patrol
+
+
+<a id="2026-12-03-know-the-thing"></a>
+### 2026-12-03-know-the-thing
+
+Date
+: 2026-12-03
+
+Brief
+: Skill know-the-thing: before a design or a new part, name the thing's kind and level and answer the eleven questions in order, pointing at one-research's lists
+
+Decision
+: A new skill, know-the-thing: before designing, building or changing a thing, name its kind (one of one-research's seven natures) and its level (the kind, a variant, this one), then answer the eleven questions in an order - q-which, q-what; q-whose before q-ask; in the change that makes it q-until, q-whence (read or typed?) and q-why; q-where, q-touch, q-may, q-proof when others use it. The skill names where the lists live (one-research's tad q notions --kind nature|question, its decision 2026-12-02-every-thing-answers-the-same-questions), never copies them, and records the answers through idealkb's coming ikb thing / ikb answer / tad q unanswered (idealkb item things-and-answers), until then in the design's decision. The research-lead loads it before the design it hands over, the builder before a new part, and the patrol's drift round reads the day's new things against it.
+
+Why
+: The author, 2026-12-03 (turn 2026-12-03-consult-rto-on-its-system): ideal-agent should consult research toward one on what of its findings is most relevant for roles, practices and instructions - its system of questions and how they interrelate. Read in one-research's OVERVIEW parts 2 and 4 and its notions; its session answered (2026-12-03): whose before ask, since 26 of 47 pains were those two left open; until, whence and why at creation; the rest when others use it; ask the level now; point at tad q notions and the decision rather than copying. idealkb's owner proposed generic records for a thing's kind and answers (kinds, things, thing_questions, thing_answers; shaped with this builder).
+
+Rejected
+: Copying the seven kinds and eleven questions into the skill: two lists that would drift (practice 47). All eleven before any design: four of them can wait until others use the thing, and asking everything first stalls small changes. A practice instead of a skill: the method is long and wanted only before a design; a practice line is proposed to the author to name it.
+
+About
+: skills
+
+Scope
+: research-leads, builders, the patrol's drift round
