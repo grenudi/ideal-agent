@@ -1987,3 +1987,28 @@ About
 
 Scope
 : sessions working in grenudi/ideal-agent
+
+
+<a id="2026-12-03-text-through-a-file-or-quoted-heredoc"></a>
+### 2026-12-03-text-through-a-file-or-quoted-heredoc
+
+Date
+: 2026-12-03
+
+Brief
+: Record text and commit messages go in from a file or a quoted heredoc (<<'EOF': ikb --opt @-, git commit -F -), never in double quotes on the command line
+
+Decision
+: record-the-work: text goes to ikb from a file or stdin (--found @- with a quoted heredoc <<'EOF', or @FILE), never inside double quotes, where the shell runs backticks and $(...); its turn example takes --text @-. land-a-change: a commit message from git commit -F - with a quoted heredoc, never -m holding a backtick or $(...). A plain word or id may stay inline.
+
+Why
+: The Top's sign, 2026-12-03: the rust-ide-one builder recorded a text holding a backtick command inline in double quotes; the shell ran it while the record was written and changed the author's live Zed interface font (the builder reset it). record-the-work's own example put the author's words inline in double quotes (`--text "HIS WORDS"`), and land-a-change said nothing about commit messages. ikb already reads every text option from @FILE or @- (ideal-knowledge-base ikb/src/text.rs), so nothing is missing in the tool.
+
+Rejected
+: A guard refusing double-quoted text with backticks on ikb and git commit lines: a countermeasure, where the way is to pass text as data (practice 27), and it would miss the next command. A new ikb input: ikb has @FILE and @- already. Single quotes inline: safe from the shell, but the author's words often hold an apostrophe, and the quoting rules are a trap of their own.
+
+About
+: skills
+
+Scope
+: every session recording or committing
