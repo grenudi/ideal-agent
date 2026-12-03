@@ -1067,3 +1067,22 @@ About
 
 Opened
 : 2026-12-03
+
+
+<a id="a-new-way-reaches-a-running-session"></a>
+### A way landed mid-run reaches a running session, not only its next start
+
+Status
+: open
+
+Note
+: Sign from the first drift round (2026-12-03, docs session-log 2026-12-03-drift-round): walleye-builder.5ecfe5 added two host tests with logic (#1777, #1782) about 1.5 h after practice 21's sharper way (0.3.75) was on main - a way reaches a session at its next start. Rejected: a builder-card line to re-read the practices at each piece (it costs every piece, practice 45, and is a habit to remember, not a fact). The way to look at: the guard, run on every tool call, compares the version the session started under with the newest installed (the link ~/.local/state/ideal-agent/agent-env names, 0.3.83) and says once, in a line, that the ways changed since its start and where to read what changed (the plugin's changelog or ideal-agent practices). Next: look at what the hook may print without blocking (PreToolUse additionalContext), then build.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-03
+
+Rank
+: 50

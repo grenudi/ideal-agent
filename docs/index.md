@@ -4,8 +4,8 @@
 
 How an agent works in the open commons, written once: the practices every session reads at its start, the decisions and research they rest on, and how others organise agents. The same know-how ships as a Claude Code plugin - skills, hooks and roles - so one install gives any machine, project or cloud session the same agent. What is one project's domain stays in that project's own data.
 
-- [Backlog](backlog.md): 60
-- [Decisions](decisions.md): 73
+- [Backlog](backlog.md): 61
+- [Decisions](decisions.md): 74
 - [Hardware](hardware.md): 0
 - [Landscape](landscape.md): 10
 - [Practices](practices.md): 48
