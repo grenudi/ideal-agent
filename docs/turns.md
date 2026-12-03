@@ -153,3 +153,22 @@ Text
 
 About
 : organising-agents
+
+
+<a id="2026-12-03-approve-practice-48"></a>
+### 2026-12-03-approve-practice-48
+
+At
+: 2026-12-03T14:06:37+01:00
+
+By
+: author
+
+Text
+: Approve it
+
+About
+: 2026-12-03-cleanup-is-the-runs
+
+After
+: 2026-12-03-is-cleaning-up-baked-in
