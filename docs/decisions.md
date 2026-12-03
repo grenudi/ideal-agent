@@ -1881,3 +1881,34 @@ Scope
 
 Tracked by
 : agent-env-through-a-stable-link
+
+
+<a id="2026-12-03-a-named-stop-ends-the-run"></a>
+### 2026-12-03-a-named-stop-ends-the-run
+
+Date
+: 2026-12-03
+
+Brief
+: A stop for review named in a brief or a later message ends the run there; the latest word outweighs the brief's list; a stop is put in the brief before the start
+
+Decision
+: The builder card says: a stop the brief or a later message names ends the run there, before any further row; the task list is redone to end at it; what was built past it stays unpushed, named in the report, never landed. lab-session-start says the same of any message that names a stop or a change of course. orchestrate-agents says a stop for review goes in the brief's first paragraph before the session starts, since a later message reaches a run only at its next pause.
+
+Why
+: The rust-ide-one builder (2026-12-03) built a row before a design-first stop reached it by message; it honoured the stop on arrival, but nothing in the ways said the latest word outweighs the brief's list, or that a stop belongs in the brief (research 2026-12-03-a-stop-for-review-met-late).
+
+Rejected
+: A head line (Stop at:) parsed by the start: a new key for what the brief's first paragraph already carries, read at every start. A guard refusing land after a stop: the stop lives in words, not in a state the guard can read, and practice 27 answers by refining the whole, not a guard. Dropping the built code at the stop: the author may keep it after his review.
+
+About
+: organising-agents
+
+Research
+: 2026-12-03-a-stop-for-review-met-late
+
+Scope
+: builders and every launched role; coordinators writing briefs
+
+Tracked by
+: a-named-stop-ends-the-run

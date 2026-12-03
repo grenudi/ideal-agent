@@ -940,3 +940,22 @@ About
 
 Material
 : research/rust-ide/2026-12-02/
+
+
+<a id="2026-12-03-a-stop-for-review-met-late"></a>
+### 2026-12-03-a-stop-for-review-met-late
+
+Date
+: 2026-12-03
+
+Brief
+: The rust-ide-one builder got 'land the design, stop for review' by message after it had built the first row; it parked that code unpushed and landed only the design
+
+Question
+: Why did the rust-ide-one builder build past 'land the design and stop for review', and what in the ways lets a named stop lose to a brief's row list?
+
+Found
+: Read off the rust-ide-one builder's transcript (session 10ae7dc4, 2026-12-03). Its brief listed rows to build (rust-ide-repository, then agent-bridge), no stop. It built and staged the first row and started the programmer's review; at 00:21:31 it said it would land after the review. The Top's message - the author's 'wait, before building, do we have the design, is it research is solid ?', with 'land the design note and stop for his review' - reached it at 00:21:37, at its next pause. It then changed course: left the code staged and uncommitted on builder/ide-repository (no push, no PR), wrote the design on a fresh branch, landed it (#9), and was reading main back when the Top stopped it at 00:23:40. So the stop was honoured; what failed is timing: a message sent later reaches a run only at a pause, after what it has built since. Missing in the ways: no card or skill said a named stop outweighs the brief's list, and orchestrate-agents did not say a stop for review belongs in the brief before the start.
+
+About
+: organising-agents
