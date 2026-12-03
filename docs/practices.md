@@ -699,3 +699,19 @@ For
 
 Shown in
 : grenudi/ideal-agent/decisions:2026-12-03-cleanup-is-the-runs
+
+
+<a id="49-know-the-thing"></a>
+### 49-know-the-thing
+
+Practice
+: Before making or changing a thing, know it: name its kind and whether you mean the kind, a variant or this one, and answer the questions every thing must answer - who answers for it before how it is asked; its end, its origin and its reason in the change that makes it; the rest when others come to use it. What nobody can answer is written as not known yet. How: the skill know-the-thing.
+
+Why
+: grenudi/one-research found that everything a machine holds is one of seven kinds and each must answer the same eleven questions, and that each root of our 47 pains of three weeks was one of those questions left open - 26 of them who answers for it and how to ask it. The author, 2026-12-03: ideal-agent should carry that system of questions into the roles, practices and instructions; approved as proposed, 'Approve it' (turns 2026-12-03-consult-rto-on-its-system, 2026-12-03-approve-practice-49; decision 2026-12-03-know-the-thing).
+
+For
+: agents
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-03-know-the-thing
