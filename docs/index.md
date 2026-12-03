@@ -7,6 +7,7 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Backlog](backlog.md): 61
 - [Decisions](decisions.md): 79
 - [Hardware](hardware.md): 0
+- [Kinds](kinds.md): 7
 - [Landscape](landscape.md): 10
 - [Practices](practices.md): 49
 - [Research](research.md): 39
@@ -15,6 +16,9 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Sources](sources.md): 105
 - [Subjects](subjects.md): 11
 - [Summaries](summaries.md): 2
+- [Thing Answers](thing_answers.md): 0
+- [Thing Questions](thing_questions.md): 11
+- [Things](things.md): 0
 - [Turns](turns.md): 12
 - [Upstream Items](upstream_items.md): 0
 - [Upstreams](upstreams.md): 0
