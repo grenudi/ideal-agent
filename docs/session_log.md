@@ -760,3 +760,24 @@ Done
 
 About
 : ideal-agent
+
+---
+
+
+<a id="2026-12-07-turn-stranded-in-clone"></a>
+### An author's turn stranded in a shared clone for four days
+
+Entry date
+: 2026-12-07
+
+Done
+: Found by the Top on 2026-12-07 while updating the rust-ide-one plugin: grenudi/rust-ide-one's shared clone held an uncommitted turn of 2026-12-03 11:40:41 ('why do we need to wait on anything ? ...'). The research session 'what makes rust-ide-one a proper IDE' ran 'branch research/zed-lsp-topic-plan && cd knowledge-base && ikb turn ...' in one command: branch moves the shell only for the next command, so ikb wrote into the shared clone's main checkout. The session landed its research from the worktree without the turn and ended; the clone could not be pulled since. Recovered byte-identical as grenudi/rust-ide-one#47 and the clone cleaned.
+
+Considered
+: The guard refuses git that writes in a shared clone (decision 2026-11-18-sessions-write-in-their-own-worktree) and reads behind origin/main (guard-refuses-stale-clone-reads), but a tool that writes files there - ikb, tad - passes, and so does branch X && more in one command.
+
+Rejected
+: Treating it as one session's slip: the same route is open to every session.
+
+About
+: hooks
