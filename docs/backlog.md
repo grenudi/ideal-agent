@@ -1171,3 +1171,19 @@ About
 
 Opened
 : 2026-12-07
+
+
+<a id="names-in-two-dashes"></a>
+### An agent's name is ABBR--ROLE--PURPOSE: practice 31, orchestrate-agents and the upstream item take it; standing owner names follow when their owners renew them
+
+Status
+: done
+
+Note
+: Landed in ideal-agent: practice 31, orchestrate-agents, land-a-change, a test of the Name line; ikb's side in upstream item ikb-makes-purpose-names; standing owner names change when their owners renew them
+
+About
+: organising-agents
+
+Opened
+: 2026-12-07

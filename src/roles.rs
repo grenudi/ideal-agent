@@ -480,6 +480,11 @@ mod tests {
             name_in("**Name:** `walleye-lane`").as_deref(),
             Some("walleye-lane")
         );
+        // ROLE--PURPOSE, decision 2026-12-07-abbr-role-purpose
+        assert_eq!(
+            name_in("Name: lane-coordinator--walleye").as_deref(),
+            Some("lane-coordinator--walleye")
+        );
         assert!(name_in("Name: Some Prose here").is_none());
         assert!(name_in("no name").is_none());
     }
