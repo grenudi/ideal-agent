@@ -283,3 +283,22 @@ About
 
 After
 : 2026-12-07-141102
+
+
+<a id="2026-12-07-142045"></a>
+### 2026-12-07-142045
+
+At
+: 2026-12-07T14:20:45Z
+
+By
+: author
+
+Text
+: i think abbrevation should also be a dash from the composision so that bikb-- becomes b-ikb or rl-ikb (research lead) . and we can enchance namings even more by adding domain of agents responsibility so that brio--builder--rust-ide-one becomes b-rio-xxx--builder--rust-ide-one--the-purpose where domain owners like line-coordinators or ikb agent get --domain-owner purpose or something
+
+About
+: 2026-12-07-one-name-per-purpose
+
+After
+: 2026-12-07-141435

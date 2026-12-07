@@ -42,12 +42,15 @@ decisions 2026-11-17-agents-organised-by-the-data and -experts-written-not-stand
    Every session you start gets a role: `Role: NAME` as its brief's first line (coordinator,
    lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward - the cards in the plugin's agents/),
    and a `Name:` line for who signs its work, started with the model and effort its card names; the brief adds only the domain's specifics and never
-   repeats the card. A session is named by its role and its purpose (decisions 2026-12-07-one-name-per-purpose,
-   2026-12-07-abbr-role-purpose): record the purpose first - a backlog item, a research, a subject - and take its
-   id, PURPOSE (two to four words in dashes, at most 24 characters). Its title is ABBR--ROLE--PURPOSE, ABBR the
-   initials of ROLE's then PURPOSE's words, an abbreviation in use kept (ikb, lpoco, rio, iar):
-   `briopp--builder--rust-ide-one-pacman-packages`. Its handle (`start_session` `name`) is PURPOSE, its `Name:`
-   ROLE--PURPOSE, its branch ROLE/PURPOSE, its brief ROLE--PURPOSE.md - never a second name typed for any of them.
+   repeats the card. A session is named by its role, its domain and its purpose (decisions
+   2026-12-07-one-name-per-purpose, 2026-12-07-abbr-role-domain-purpose): record the purpose first - a backlog
+   item, a research, a subject - in the base of the repository it answers in, and take its id, PURPOSE (two to
+   four words in dashes, at most 24 characters); a domain's standing owner has the purpose `owner`. Its title is
+   ABBR--ROLE--DOMAIN--PURPOSE, DOMAIN the repository or lane, ABBR one dashed part per name part - ROLE's
+   initials, DOMAIN's abbreviation in use (ikb, lpoco, rio) or initials, PURPOSE's initials:
+   `b-rio-pp--builder--rust-ide-one--pacman-packages`, `lc-w-o--lane-coordinator--walleye--owner`. Its handle
+   (`start_session` `name`) is ABBR, its `Name:` ROLE--DOMAIN--PURPOSE, its brief ROLE--DOMAIN--PURPOSE.md, its
+   branch ROLE/PURPOSE - never a second name typed for any of them.
    A stop for review - "land the design, then stop for his review" - goes in the brief's first paragraph, before
    the session starts: a message sent later reaches a run only at its next pause, after what it has built since
    (decision 2026-12-03-a-named-stop-ends-the-run).
@@ -85,7 +88,7 @@ Brief: ~/Projects/linux-phone-oco/docs/ideal-agent-linux-phone-oco/patrol.md
 Make the writes your brief names.
 ```
 
-A standing role's `Name:` is `<place>-<role>` - the same name an AGENTS.md gives as its owner (a run for one purpose is ROLE--PURPOSE, above); each run signs as
+A standing role's `Name:` is `<place>-<role>` - the same name an AGENTS.md gives as its owner (renewed, it becomes ROLE--DOMAIN--owner, above); each run signs as
 that name and its run id (scripts/agent-env), so the name outlives the session that holds it. The role hook gives the card, the role's practices and the brief itself; a change to the card or the brief
 reaches every start with no hand edit. The brief - in the domain's agent folder, or a device repository's -
 holds only what the domain adds: where the work is read, the writes it may make, its places and tools,

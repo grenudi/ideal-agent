@@ -1187,3 +1187,19 @@ About
 
 Opened
 : 2026-12-07
+
+
+<a id="names-with-a-domain"></a>
+### An agent's name is ABBR--ROLE--DOMAIN--PURPOSE, the abbreviation dashed per part; practice 31, orchestrate-agents and the ikb item take it
+
+Status
+: done
+
+Note
+: Landed in ideal-agent: practice 31, orchestrate-agents, land-a-change, the ikb finding; the Top renames the linked sessions; standing owner names change when their owners renew them
+
+About
+: organising-agents
+
+Opened
+: 2026-12-07
