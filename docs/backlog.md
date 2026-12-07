@@ -1203,3 +1203,25 @@ About
 
 Opened
 : 2026-12-07
+
+
+<a id="ikb-in-shared-clone"></a>
+### The guard refuses a record written in a shared clone's main checkout, and branch X && ... in one command
+
+Status
+: open
+
+Note
+: Seen: session-log 2026-12-07-turn-stranded-in-clone. Refuse ikb and tad record commands (and any write by a tool) whose working folder is a shared clone's main checkout, naming the worktree to use; and make branch say, or refuse, when more follows it in the same command, since that rest stays in the clone.
+
+About
+: hooks
+
+Opened
+: 2026-12-07
+
+Needs
+: build
+
+Proof
+: a guard test: 'cd SHARED/knowledge-base && ikb turn ...' is refused; 'branch X && cd knowledge-base && ikb turn ...' is refused or runs in the worktree
