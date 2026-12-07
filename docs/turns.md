@@ -302,3 +302,22 @@ About
 
 After
 : 2026-12-07-141435
+
+
+<a id="2026-12-07-142255"></a>
+### 2026-12-07-142255
+
+At
+: 2026-12-07T14:22:55Z
+
+By
+: author
+
+Text
+: "b-rio-xxx--builder--rust-ide-one--the-purpose" in that example xxx becomes tp "b-rio-tp--builder--rust-ide-one--the-purpose"
+
+About
+: 2026-12-07-abbr-role-domain-purpose
+
+After
+: 2026-12-07-142045
