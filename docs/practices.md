@@ -708,13 +708,13 @@ Shown in
 ### 31-ask-what-fits
 
 Practice
-: For a link, a value or an entry, look it up - tad q find, tad q about, tad q row - and take the id it gives; do not type an id from memory. A purpose - a piece of work, a research, a topic - has one name, its record's id: two to four words in dashes, at most 24 characters (a-programs-surface), made once and carried whole - the session's handle NAME, its Name: ROLE-NAME, its branch ROLE/NAME, its brief ROLE-NAME.md.
+: For a link, a value or an entry, look it up - tad q find, tad q about, tad q row - and take the id it gives; do not type an id from memory. A purpose - a piece of work, a research, a topic - has one name, its record's id: two to four words in dashes, at most 24 characters (a-programs-surface), made once and carried whole. An agent is ABBR--ROLE--PURPOSE, its parts split by two dashes, the abbreviation made from the words' initials (sonpp--steward--one-name-per-purpose): its title is that, its Name: ROLE--PURPOSE, its brief ROLE--PURPOSE.md, its branch ROLE/PURPOSE, its handle PURPOSE.
 
 Why
-: An id typed from memory drifts, and a purpose named again at each place it is carried becomes three or four names for one thing; one name, taken from its record, is easy to mention and to find (the author, 2026-12-07; decision 2026-12-07-one-name-per-purpose). Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools).
+: An id typed from memory drifts, and a purpose named again at each place it is carried becomes three or four names for one thing; one name, taken from its record, is easy to mention and to find (the author, 2026-12-07; decisions 2026-12-07-one-name-per-purpose, 2026-12-07-abbr-role-purpose). Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools).
 
 For
 : agents: every role that starts a session, opens a branch or records a purpose
 
 Shown in
-: 2026-12-07-one-name-per-purpose
+: 2026-12-07-abbr-role-purpose

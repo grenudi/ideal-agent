@@ -245,3 +245,41 @@ About
 
 After
 : 2026-12-07-140506
+
+
+<a id="2026-12-07-141300"></a>
+### 2026-12-07-141300
+
+At
+: 2026-12-07T14:13:00Z
+
+By
+: author
+
+Text
+: and can you already rename agents if you already see the point ? with abbrevation of the composed word at the start like ikb--ideal-knowledge-base(just an example)
+
+About
+: 2026-12-07-one-name-per-purpose
+
+After
+: 2026-12-07-140924
+
+
+<a id="2026-12-07-142500"></a>
+### 2026-12-07-142500
+
+At
+: 2026-12-07T14:25:00Z
+
+By
+: author
+
+Text
+: i think role should be also -- and a role can be a composed dashed word itself (currently we are satisfied with one words, but just  so we have a room in case we need it)
+
+About
+: 2026-12-07-one-name-per-purpose
+
+After
+: 2026-12-07-141300

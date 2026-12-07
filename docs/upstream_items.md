@@ -3,7 +3,7 @@
 # Upstream Items
 
 <a id="ikb-makes-purpose-names"></a>
-### ikb makes a purpose's name: an undated made id cut at 24 characters, and records' --id saying what the name is for
+### ikb makes a purpose's name and an agent's full name: undated ids cut at 24, --id says what it is for, ikb name gives ABBR--ROLE--PURPOSE
 
 Upstream
 : ideal-knowledge-base
@@ -24,7 +24,7 @@ File
 : upstream/ideal-knowledge-base/ikb-makes-purpose-names/
 
 Note
-: Proposed: (1) ikb/src/text.rs slug - an id made for a record without a date in front (backlog, research, subject, upstream, source, thing) is cut between words at 24 characters, not 48; dated ids keep 48. (2) the generic records' --id wording 'a-short-name' becomes 'the purpose's name: two to four words in dashes, at most 24 characters - the one name its session, branch and brief carry'. (3) ikb prints 'name NAME' for such a record, so the starting session takes it. Their owner decides; ideal-agent's rule stands without it (agents pass --id until then).
+: Proposed in finding.md: (1) undated made ids cut at 24; (2) records' --id wording; (3) ikb prints the made name; (4) ikb name --role R --purpose ID; (5) abbreviations in use as a field of the row naming the thing. Their owner decides; the rule stands without it.
 
 Last update
 : 2026-12-07
