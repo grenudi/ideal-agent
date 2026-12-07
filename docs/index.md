@@ -19,6 +19,6 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0
-- [Turns](turns.md): 17
+- [Turns](turns.md): 18
 - [Upstream Items](upstream_items.md): 1
 - [Upstreams](upstreams.md): 1
