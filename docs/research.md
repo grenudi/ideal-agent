@@ -959,3 +959,25 @@ Found
 
 About
 : organising-agents
+
+
+<a id="where-names-are-made"></a>
+### where-names-are-made
+
+Date
+: 2026-12-07
+
+Brief
+: One purpose carried three or four names: ikb makes record ids as composed words; Name, branch and brief file are retyped by hand; the app cuts the title to 24
+
+Question
+: Where are names made today and by whom - ikb, tad, ideal-agent's briefs, branches, the app - and where does one composed name per purpose fit best?
+
+Found
+: ikb's text::slug makes every record id from its brief (lowercase words in dashes, cut at 48); idealkb's generic records call it 'a-short-name' with no length or purpose. A one-purpose run's Name, its branch ROLE/WHAT and its brief file ROLE-brief-WHAT.md are typed again by hand; the app's session handle is [a-z0-9-] at most 24, cut from the title when not given (builder-rust-ide-one-as). Others carry one key made where the work is recorded (a ticket key in branch and commit, a kernel topic name, a Kubernetes object name). 24 characters, two to four words, is the tightest carrier and fits a-programs-surface.
+
+About
+: organising-agents
+
+Material
+: research/organising-agents/2026-12-07/

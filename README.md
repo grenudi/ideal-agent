@@ -27,6 +27,7 @@ project's own data; this place keeps only what is general.
 - `queries/` - the named queries `tad q` answers, one SQL file each
 - `docs/` - the pages rendered from `data/` by `tad render`; never edited by hand
 - `research/` - research material, one folder per subject and date, named by its research row
+- `upstream/` - what is headed to another project, one folder per upstream and item, named by its upstream-item row
 
 Never at the top: worktrees, build output, logs or notes - they live in the worktree home,
 `$AGENT_BUILD` and the research folders.
