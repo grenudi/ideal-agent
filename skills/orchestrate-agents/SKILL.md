@@ -41,8 +41,11 @@ decisions 2026-11-17-agents-organised-by-the-data and -experts-written-not-stand
    rows) and when a turning point needs the most capable one; check what the models are before saying so.
    Every session you start gets a role: `Role: NAME` as its brief's first line (coordinator,
    lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward - the cards in the plugin's agents/),
-   and a `Name: NAME` line for who signs its work, started with the model and effort its card names; the brief adds only the domain's specifics and never
-   repeats the card.
+   and a `Name:` line for who signs its work, started with the model and effort its card names; the brief adds only the domain's specifics and never
+   repeats the card. A session for one purpose is named by it (decision 2026-12-07-one-name-per-purpose): record
+   the purpose first - a backlog item, a research, a subject - and take its id, NAME (two to four words in dashes,
+   at most 24 characters); the session's handle (`start_session` `name`) is NAME, its `Name:` ROLE-NAME, its
+   branch ROLE/NAME and its brief ROLE-NAME.md - never a second name typed for any of them.
    A stop for review - "land the design, then stop for his review" - goes in the brief's first paragraph, before
    the session starts: a message sent later reaches a run only at its next pause, after what it has built since
    (decision 2026-12-03-a-named-stop-ends-the-run).
@@ -80,7 +83,7 @@ Brief: ~/Projects/linux-phone-oco/docs/ideal-agent-linux-phone-oco/patrol.md
 Make the writes your brief names.
 ```
 
-A `Name:` is the role name, `<place>-<role>` - the same name an AGENTS.md gives as its owner; each run signs as
+A standing role's `Name:` is `<place>-<role>` - the same name an AGENTS.md gives as its owner (a run for one purpose is ROLE-NAME, above); each run signs as
 that name and its run id (scripts/agent-env), so the name outlives the session that holds it. The role hook gives the card, the role's practices and the brief itself; a change to the card or the brief
 reaches every start with no hand edit. The brief - in the domain's agent folder, or a device repository's -
 holds only what the domain adds: where the work is read, the writes it may make, its places and tools,

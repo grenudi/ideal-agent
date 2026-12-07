@@ -1155,3 +1155,19 @@ Proof
 
 Rank
 : 30
+
+
+<a id="one-name-per-purpose"></a>
+### One name per purpose: the record's id, carried whole by Name, branch, brief and session handle
+
+Status
+: done
+
+Note
+: Landed in ideal-agent: practice 31, orchestrate-agents, land-a-change, four role cards; ikb's side is upstream item ikb-makes-purpose-names
+
+About
+: organising-agents
+
+Opened
+: 2026-12-07

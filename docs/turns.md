@@ -210,3 +210,38 @@ About
 
 After
 : 2026-12-03-consult-rto-on-its-system
+
+
+<a id="2026-12-07-140506"></a>
+### 2026-12-07-140506
+
+At
+: 2026-12-07T14:05:06.606Z
+
+By
+: author
+
+Text
+: can we consider naming conventions for agents, and for purposes ? for iar agent . so that we use composed-names with dashes like for the research same for agents that are spawn for one purpose its purpose is stated in a composed way with dashes so that it reads like a one-fine-detailed-word , and it would be easier to mention ,reference agents, purposes, researches, topics and so on. can you already grasp the point ?
+
+About
+: 2026-12-07-one-name-per-purpose
+
+
+<a id="2026-12-07-140924"></a>
+### 2026-12-07-140924
+
+At
+: 2026-12-07T14:09:24.774Z
+
+By
+: author
+
+Text
+: "The composition research landed in one-research #20 and is on main. It ran at low effort, not the high effort its brief asked for, because I didn't set it at start; the surface research is the same. The naming decision still waits on your word." medium is fine, why low ? and i think ikb should be aware of the naming to propagate this in ikb if needed, and iar agents could reference it from there (not to take my word, but look around how we have this all organized and where it fits best)
+
+About
+: 2026-12-07-one-name-per-purpose
+
+After
+: 2026-12-07-140506

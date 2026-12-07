@@ -466,19 +466,6 @@ For
 : null
 
 
-<a id="31-ask-what-fits"></a>
-### 31-ask-what-fits
-
-Practice
-: For a link, a value or an entry, look it up - tad q find, tad q about, tad q row - and take the id it gives; do not type an id from memory.
-
-Why
-: null Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools).
-
-For
-: null
-
-
 <a id="33-a-guard-where-it-is-not-yet-seen"></a>
 ### 33-a-guard-where-it-is-not-yet-seen
 
@@ -715,3 +702,19 @@ For
 
 Shown in
 : grenudi/ideal-agent/decisions:2026-12-03-know-the-thing
+
+
+<a id="31-ask-what-fits"></a>
+### 31-ask-what-fits
+
+Practice
+: For a link, a value or an entry, look it up - tad q find, tad q about, tad q row - and take the id it gives; do not type an id from memory. A purpose - a piece of work, a research, a topic - has one name, its record's id: two to four words in dashes, at most 24 characters (a-programs-surface), made once and carried whole - the session's handle NAME, its Name: ROLE-NAME, its branch ROLE/NAME, its brief ROLE-NAME.md.
+
+Why
+: An id typed from memory drifts, and a purpose named again at each place it is carried becomes three or four names for one thing; one name, taken from its record, is easy to mention and to find (the author, 2026-12-07; decision 2026-12-07-one-name-per-purpose). Reworded on 2026-11-17 without ocoeco's tools, the idea kept (decision 2026-11-17-practices-without-oco-tools).
+
+For
+: agents: every role that starts a session, opens a branch or records a purpose
+
+Shown in
+: 2026-12-07-one-name-per-purpose

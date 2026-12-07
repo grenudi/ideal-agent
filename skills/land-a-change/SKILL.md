@@ -5,13 +5,14 @@ description: How a change reaches main: its own branch, checks, a record, land, 
 
 # Landing a change
 
-- **Branch first, in a worktree of your own.** `branch ROLE/WHAT` (from the session's start, scripts/agent-env)
-  makes a worktree from origin/main in the worktree home (~/.local/share/agent-worktrees/REPO/ROLE/WHAT) and
+- **Branch first, in a worktree of your own.** `branch ROLE/NAME` (from the session's start, scripts/agent-env)
+  makes a worktree from origin/main in the worktree home (~/.local/share/agent-worktrees/REPO/ROLE/NAME) and
   moves you there; the clone under ~/Projects stays at main for everyone who reads it, and the guard refuses a
   commit, reset or checkout in it, and a worktree anywhere else. To read main without writing, `branch --read
   CLONE` (detached, same home). Remove your worktree after `land`. Work only in places your brief says you own.
-- **Name the branch `ROLE/WHAT`** - your role (`keeper/`, `builder/`, `research/`, `coord/`, `orch/`,
-  `steward/`) and what the one change does (`builder/structure-homes`). It holds one change and is deleted when it
+- **Name the branch `ROLE/NAME`** - your role (`keeper/`, `builder/`, `research/`, `coord/`, `orch/`,
+  `steward/`) and NAME, the name of the purpose the change serves - its record's id, as practice 31 and decision
+  2026-12-07-one-name-per-purpose say (`builder/structure-homes`). It holds one change and is deleted when it
   lands. A repository with a scheme of its own says so in its README (the kernel's `topic/`, `wip/`, `int/`).
 - **A git flow the project gave to git-rhizoid runs through it**, where the repository's README or your brief
   names its graph or lists - never the same flow by hand beside it. A test tree from topic branches is

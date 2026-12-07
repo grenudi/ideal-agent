@@ -2065,3 +2065,34 @@ About
 
 Scope
 : research-leads, builders, the patrol's drift round
+
+
+<a id="2026-12-07-one-name-per-purpose"></a>
+### 2026-12-07-one-name-per-purpose
+
+Date
+: 2026-12-07
+
+Brief
+: A purpose has one name - its record's id, two to four words in dashes, at most 24 characters - made once by ikb and carried whole by the session, Name, branch and brief
+
+Decision
+: A purpose - a piece of work, a research, a topic - has one name: the id of the record that holds it in the owning base (a backlog item, a research, a subject), lowercase words in dashes that read as one word, two to four words, at most 24 characters, no date (a-programs-surface). It is made once - by ikb from the title, or given with --id where the made one does not read well - and taken from the record ever after, never typed again (practices 31, 47). Its carriers take it whole: the app's session handle is NAME; the brief's Name: line is ROLE-NAME (a standing role keeps <place>-<role>); the branch is ROLE/NAME; the brief file is ROLE-NAME.md. A session's title stays prose, for people. A decision's id keeps its date and a practice its number: they name a moment and a way, not a purpose. The rule is ideal-agent's (this decision, practice 31, orchestrate-agents and land-a-change); the maker is ikb, whose made id for a purpose's record and whose records' wording of --id are ideal-knowledge-base's, sent there as an upstream item. The word is 'name' (practice 23): plain, already the Name: line's word.
+
+Why
+: The author, 2026-12-07 (turns 2026-12-07-140506, 2026-12-07-140924): composed names with dashes for agents spawned for one purpose, researches and topics, reading like one detailed word, easy to mention and reference; ikb aware of it, agents referring to it there; choose where it fits by looking at how things are organised. Measured (research where-names-are-made): ikb already makes record ids as composed words, but each carrier names the purpose again by hand, and the app cuts titles to 24 (builder-rust-ide-one-as).
+
+Rejected
+: An ikb rule alone (ikb makes ids but knows no sessions, branches or briefs: carrying a name is agent know-how, so the rule lives here and ikb makes the name); a tad check of id shape (tad stores and makes no names; a check guards what the maker can make right - practice 27); a new practice 50 (31 already says take the id; another practice weighs every start - 45); a purpose-name field or registry beside the id (a second name for one thing - 47); ikb's 48-character cut (the app cuts at 24, so the name would be carried in two forms); the role inside the name (the role is the carrier's prefix, so one name serves every role on the purpose); 'slug' (jargon), 'handle' (the app's word for one carrier), 'id' (dated or numbered ids name no purpose).
+
+About
+: organising-agents
+
+Research
+: where-names-are-made
+
+Scope
+: every role that starts a session, opens a branch or records a purpose; ikb (ideal-knowledge-base) as the maker; the app's session handle
+
+Tracked by
+: one-name-per-purpose

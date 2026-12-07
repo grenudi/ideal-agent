@@ -15,6 +15,6 @@ SPDX-FileCopyrightText = "2026 grenudi"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
 
 [[annotations]]
-path = ["data/**", "docs/**", "queries/**", "records/**", "research/**", "tables.toml", "idealkb.toml", "oco.toml"]
+path = ["data/**", "docs/**", "queries/**", "records/**", "research/**", "upstream/**", "tables.toml", "idealkb.toml", "oco.toml"]
 SPDX-FileCopyrightText = "2026 grenudi"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
