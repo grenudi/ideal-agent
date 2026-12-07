@@ -17,7 +17,7 @@ What would make ikb the maker of it, for the owner to decide:
 Until then the rule stands without it: agents give `--id` when the made one is longer or does not read well.
 Material: ideal-agent research where-names-are-made (research/organising-agents/2026-12-07/).
 
-Amended the same day (decision 2026-12-07-abbr-role-purpose, turns 2026-12-07-141300 and -142500): an agent's full
+Amended the same day (decision 2026-12-07-abbr-role-purpose, turns 2026-12-07-141102 and -141435): an agent's full
 name is ABBR--ROLE--PURPOSE, parts split by two dashes, ABBR the initials of the role's then the purpose's words with
 an abbreviation in use kept (ikb, lpoco, rio, iar). For ikb, should its owner take it:
 
