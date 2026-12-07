@@ -2130,3 +2130,37 @@ Scope
 
 Tracked by
 : names-in-two-dashes
+
+
+<a id="2026-12-07-abbr-role-domain-purpose"></a>
+### 2026-12-07-abbr-role-domain-purpose
+
+Date
+: 2026-12-07
+
+Brief
+: An agent's name is ABBR--ROLE--DOMAIN--PURPOSE; ABBR dashed per part (b-rio-pp); DOMAIN the repository or lane it answers in; a domain's standing owner has purpose owner
+
+Decision
+: Supersedes 2026-12-07-abbr-role-purpose; 2026-12-07-one-name-per-purpose stands for the purpose's name. An agent's full name has four parts split by two dashes, each part's words joined by one: ABBR--ROLE--DOMAIN--PURPOSE (b-rio-pp--builder--rust-ide-one--pacman-packages). ROLE is the card's name, one or more words (lane-coordinator). DOMAIN is the place the agent answers in: the repository whose base holds the purpose's record (rust-ide-one, one-research, ideal-agent), or a lane of one that has its own owner (walleye, upstreams); the top coordinator's is top. PURPOSE is the purpose's record id in that base, at most 24 characters, so DOMAIN--PURPOSE names one record everywhere. The standing owner of a domain - a lane-coordinator, a repository's builder (ikb's), the top coordinator - has the purpose owner: lc-w-o--lane-coordinator--walleye--owner, b-ikb-o--builder--ideal-knowledge-base--owner, c-t-o--coordinator--top--owner. ABBR is made, never chosen: one part per name part, joined by one dash - the initials of ROLE's words, DOMAIN's abbreviation in use or else its initials, the initials of PURPOSE's words; a run of words naming a thing with an abbreviation in use takes that abbreviation (ikb ideal-knowledge-base, lpoco linux-phone-oco, rio rust-ide-one); owner is o. iar is retired as an abbreviation: ideal-agent is ia by its initials, and its roles are ROLE. Said alone, ABBR must name one live session; on a clash the full name is said. Carriers: the session title is the full name; the app's handle (at most 24) is ABBR; the brief's Name: line, the signing name, is ROLE--DOMAIN--PURPOSE; the brief file ROLE--DOMAIN--PURPOSE.md; the branch ROLE/PURPOSE (the repository already says the domain). A standing name an AGENTS.md gives as owner (ideal-agent-builder) becomes ROLE--DOMAIN--owner when its owner renews it, by its own change.
+
+Why
+: The author, 2026-12-07T14:20:45Z (turn 2026-12-07-142045, after 141102 and 141435): the abbreviation dashed per part (b-ikb, rl-ikb), and the domain of the agent's responsibility added (b-rio-xxx--builder--rust-ide-one--the-purpose), domain owners taking an owner purpose. The Top relayed it and asked what DOMAIN is, the owner's purpose, and the 24-character handle.
+
+Rejected
+: DOMAIN as a subject of a base (a subject is a topic within a base; the agent answers to a repository's or lane's owner, and the base is found from the repository); DOMAIN as an organisation or the commons (one value for nearly all: says nothing); the owner's purpose being the domain repeated (walleye--walleye says it twice) or domain-owner (owner already follows the domain); PURPOSE still the handle (every owner would share the handle owner); ABBR undashed (bikb cannot be read back into its parts); DOMAIN in the branch (the repository is the domain already); keeping iar (it named the role cards, which ROLE now is; ideal-agent takes ia by the same initials rule as the rest).
+
+About
+: organising-agents
+
+Research
+: where-names-are-made
+
+Supersedes
+: 2026-12-07-abbr-role-purpose
+
+Scope
+: every role that starts or titles a session or writes a brief; the Top's session titles; ikb (ideal-knowledge-base) as the maker of ikb name
+
+Tracked by
+: names-with-a-domain

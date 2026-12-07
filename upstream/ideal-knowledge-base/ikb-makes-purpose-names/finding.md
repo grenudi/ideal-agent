@@ -17,11 +17,14 @@ What would make ikb the maker of it, for the owner to decide:
 Until then the rule stands without it: agents give `--id` when the made one is longer or does not read well.
 Material: ideal-agent research where-names-are-made (research/organising-agents/2026-12-07/).
 
-Amended the same day (decision 2026-12-07-abbr-role-purpose, turns 2026-12-07-141102 and -141435): an agent's full
-name is ABBR--ROLE--PURPOSE, parts split by two dashes, ABBR the initials of the role's then the purpose's words with
-an abbreviation in use kept (ikb, lpoco, rio, iar). For ikb, should its owner take it:
+Amended the same day (decision 2026-12-07-abbr-role-domain-purpose, superseding 2026-12-07-abbr-role-purpose; turns
+2026-12-07-141102, -141435, -142045): an agent's full name is ABBR--ROLE--DOMAIN--PURPOSE. Parts split by two
+dashes, words by one; DOMAIN the repository (or lane) whose base holds the purpose's record; a domain's standing
+owner has the purpose `owner`; ABBR one dashed part per name part - ROLE's initials, DOMAIN's abbreviation in use
+(ikb, lpoco, rio) or initials, PURPOSE's initials (`owner` is o): b-rio-pp--builder--rust-ide-one--pacman-packages,
+b-ikb-o--builder--ideal-knowledge-base--owner. For ikb, should its owner take it:
 
-4. A command that makes the full name from a role and a purpose id (`ikb name --role R --purpose ID` printing
-   `ABBR--R--ID`), so no session forms the abbreviation by hand.
+4. `ikb name --role R --purpose ID` printing `ABBR--R--DOMAIN--ID`, DOMAIN the base's own repository name, so no
+   session forms the abbreviation by hand; `--purpose owner` for a standing owner.
 5. A home for the abbreviations in use, as a field of the row that names the thing (a subject, an upstream, a
    thing), so (4) reads them rather than a list kept in a decision.
