@@ -2195,3 +2195,37 @@ Scope
 
 Tracked by
 : agents-use-the-ide
+
+
+<a id="2026-12-08-the-ide-at-the-moment"></a>
+### 2026-12-08-the-ide-at-the-moment
+
+Date
+: 2026-12-08
+
+Brief
+: The IDE is named at the moment a session searches Rust past it - a PostToolUse note with the call and how to load the deferred tools - and the cards map each question to its IDE call
+
+Decision
+: A PostToolUse hook, ideal-agent ide-hint, reads each Bash, Grep, LSP and bridge call as ide-use counts it. A text search on Rust, in a session that has called no IDE tool yet, gets added context - whole the first time, one line after: the ToolSearch line that loads the deferred tools, and which call answers which question - a file's outline by LSP documentSymbol, a workspace name by workspaceSymbol or references, a dependency's API by goToDefinition or hover at a use site, callers by incomingCalls, errors by diagnostics. Once the session has called the IDE (marks per session and subagent under XDG_RUNTIME_DIR) searches go without it; a .rs file changed by shell gets its note every time. It never refuses, and the plugin wrapper never builds for it. The builder, programmer and research-lead cards say the first Rust step, a read included, loads the tools by that ToolSearch line, and map the same questions; the researcher subagent gets LSP and the bridge's read tools, and the same line.
+
+Why
+: Research ide-skipped-why: of five sessions started after 0.3.98, every one that called the IDE had fetched the deferred tools first, none of the four that did not ever did, and none of them mentioned the IDE when it reached for grep - the rule read at the first prompt was not there at the search. Their searches were mostly a dependency's API and a file's outline, which the cards did not map to an IDE call. The author asked on 2026-12-08 whether agents at least use the IDE's engines (turn 2026-12-08-174952) and said to start it (turn 2026-12-08-175147).
+
+Rejected
+: A guard refusing grep on .rs: a text search is right for strings, comments and non-Rust text, and decision 2026-12-08-rust-through-the-ide already rejected a countermeasure on command text. Repeating the rule at every prompt or in the start: weight on every session, and the transcripts show the start's words are gone by the search. Making the IDE tools not deferred: Claude Code decides what is deferred, not a plugin (not known yet whether it can be asked). The bridge's readiness: no session made a call for it to fail, so it was not the cause here; it stays rust-ide-one's item rust-ide-bridge-gaps. Loading the rust-ide skill as the first step: the argenv builder did, and still fetched no tool - the skill names no load step.
+
+About
+: rust-ide
+
+Research
+: ide-skipped-why
+
+Amends
+: 2026-12-08-rust-through-the-ide
+
+Scope
+: the builder, programmer, research-lead and researcher cards; ideal-agent's hooks (PostToolUse ide-hint); every session that works on Rust
+
+Tracked by
+: ide-at-the-moment

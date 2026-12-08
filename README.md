@@ -18,7 +18,7 @@ project's own data; this place keeps only what is general.
 - `agents/` - the role cards, one per role, which Claude Code also offers as subagents (no README: every .md there loads as an agent)
 - `skills/` - the methods, one folder per skill (`NAME/SKILL.md`)
 - `hooks/` - `hooks.json`: which of the program's commands each Claude Code hook runs
-- `src/` - the program (Rust): guard, start and role, practices, prune, layout-check, shell-logic, ide-use
+- `src/` - the program (Rust): guard, start and role, practices, prune, layout-check, shell-logic, ide-use, ide-hint
 - `tests/` - tests of how agents work: a tool agents work through, asked as an agent asks it (the composed IDE's rename)
 - `scripts/` - `agent-env`, the shell every session starts from, and the checks run by hand or by patrol
 - `bin/` - idealkb's generic tools for a base (`install-ikb.sh`, `check-licences.sh`)

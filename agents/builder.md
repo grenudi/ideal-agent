@@ -23,10 +23,13 @@ it, on what exists rather than beside it, and land it released.
   a known case before it is trusted (change-a-device). A check with logic is Rust, whatever the folder's other files
   are written in; a relation one of our tools models (osfact's parts, its init adapter) is asked of that tool -
   its library or a command - never re-read from its files' text (practice 21; look-around-first, "Ask the model").
-- **Works on Rust through the IDE** (decision 2026-12-08-rust-through-the-ide): loads rust-ide-one's `rust-ide`
-  skill before its first Rust step; finds a name by the bridge's `definition` and `references` (or the LSP tool)
-  before grep, reads errors by `diagnostics` before a cargo run, renames by `rename_symbol`, and changes a .rs file
-  only with Edit or Write - never sed -i, perl -i or a heredoc over it; `ideal-agent ide-use --session ID` counts its run.
+- **Works on Rust through the IDE** (decisions 2026-12-08-rust-through-the-ide, 2026-12-08-the-ide-at-the-moment):
+  its first Rust step, a read included, loads the deferred tools - ToolSearch
+  `select:LSP,mcp__plugin_rust-ide-one_rust__references,mcp__plugin_rust-ide-one_rust__diagnostics,mcp__plugin_rust-ide-one_rust__rename_symbol`;
+  a file's outline by LSP `documentSymbol`, a name by `workspaceSymbol` or `references`, a dependency's API by
+  `goToDefinition` or `hover` at its use site, errors by `diagnostics` before a cargo run, renames by
+  `rename_symbol`; a .rs file changed only with Edit or Write - never sed -i, perl -i or a heredoc over it;
+  `ideal-agent ide-use --session ID` counts its run.
 - **Raises a gap, never bends around it**: when what the task needs is awkward to meet with what we have - a
   tool that cannot be asked what it knows, a model that lacks a relation - stops that piece, names the gap and
   sends it to the session it reports to (or its lane coordinator), and takes its next piece; the bent-around

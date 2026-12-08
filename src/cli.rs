@@ -3,7 +3,9 @@ use crate::contract::{Command, Contract};
 use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
-use ideal_agent::{guard, ide_use, layout, practices, prune, roles, shell_logic, start_env};
+use ideal_agent::{
+    guard, ide_hint, ide_use, layout, practices, prune, roles, shell_logic, start_env,
+};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -50,6 +52,7 @@ pub struct Given {
     check: bool,
     projects: Option<PathBuf>,
     home: Option<PathBuf>,
+    runtime_dir: Option<PathBuf>,
 }
 
 impl Given {
@@ -86,6 +89,7 @@ impl Given {
             check: get(&Contract::CHECK).is_some_and(|v| v == "true"),
             projects: get(&Contract::PROJECTS).map(PathBuf::from),
             home: get(&Contract::HOME).map(PathBuf::from),
+            runtime_dir: get(&Contract::RUNTIME_DIR).map(PathBuf::from),
         }
     }
 
@@ -378,6 +382,33 @@ pub fn ide_use(given: &Given) -> Result<()> {
             "ide-use: {by_shell} session(s) changed Rust by shell: Rust is changed with the file tools and renamed through rename_symbol (decision 2026-12-08-rust-through-the-ide)"
         );
         std::process::exit(1);
+    }
+    Ok(())
+}
+
+/// The PostToolUse hook: the IDE named at the moment a session reaches past it. It never fails the call: a
+/// mark that cannot be written only means the note may come again whole.
+pub fn ide_hint(given: &Given) -> Result<()> {
+    let event = read_event();
+    let marks = given
+        .runtime_dir
+        .as_ref()
+        .zip(ide_hint::key(&event))
+        .map(|(d, k)| d.join("ideal-agent/ide-hint").join(k));
+    let mark = |name: &str| marks.as_ref().map(|m| m.join(name));
+    let seen = ide_hint::Seen {
+        ide: mark("ide").is_some_and(|m| m.exists()),
+        noted: mark("noted").is_some_and(|m| m.exists()),
+    };
+    let o = ide_hint::outcome(&event, seen);
+    for (now, name) in [(o.used_ide && !seen.ide, "ide"), (o.noted, "noted")] {
+        if let (true, Some(m)) = (now, mark(name)) {
+            let _ = m.parent().map(std::fs::create_dir_all);
+            let _ = std::fs::write(m, "");
+        }
+    }
+    if let Some(note) = o.note {
+        println!("{}", ide_hint::render(&note));
     }
     Ok(())
 }
