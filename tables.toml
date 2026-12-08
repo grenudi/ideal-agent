@@ -1,3 +1,4 @@
+#:schema https://raw.githubusercontent.com/creation-guidelines/tad-engine/tad-v0.10.0/schema/tables.schema.json
 # The tables of ideal-agent, declared as data: the authority on what data/ may hold, checked by tad
 # (creation-guidelines/tad-engine) on every change. One database: the general know-how of agents in the
 # open commons. What is one project's domain stays in that project's own data.

@@ -6,14 +6,14 @@ How an agent works in the open commons, written once: the practices every sessio
 
 - [Backlog](backlog.md): 90
 - [Composed Pages](composed_pages.md): 0
-- [Decisions](decisions.md): 89
+- [Decisions](decisions.md): 90
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Landscape](landscape.md): 12
 - [Moments](moments.md): 4
 - [Practices](practices.md): 49
 - [Producers](producers.md): 3
-- [Research](research.md): 48
+- [Research](research.md): 49
 - [Routes](routes.md): 7
 - [Session Log](session_log.md): 41
 - [Sources](sources.md): 130
