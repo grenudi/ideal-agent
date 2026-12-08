@@ -4,7 +4,8 @@ use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
-    guard, hook_output, ide_hint, ide_use, layout, practices, prune, roles, shell_logic, start_env,
+    guard, hook_output, ide_hint, ide_use, layout, practices, precompact, prune, roles,
+    session_work, shell_logic, start_env,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -410,6 +411,25 @@ pub fn ide_hint(given: &Given) -> Result<()> {
     if let Some(note) = o.note {
         println!("{}", ide_hint::render(&note));
     }
+    Ok(())
+}
+
+/// The PreCompact hook: the summary told to keep the session's role and task. It never fails the compaction.
+pub fn precompact() -> Result<()> {
+    let event = read_event();
+    let session = event["session_id"].as_str().unwrap_or("");
+    let kept = roles::recall(session);
+    let places = session_work::worked_in(
+        event["transcript_path"].as_str().map(Path::new),
+        event["cwd"].as_str().map(Path::new),
+        session_work::Touched::Any,
+    );
+    let out = precompact::instructions(
+        precompact::Given::from_recall(&kept),
+        roles::brief_file(session).as_deref(),
+        &places,
+    );
+    say(out, session, "precompact");
     Ok(())
 }
 

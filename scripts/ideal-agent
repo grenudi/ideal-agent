@@ -11,8 +11,8 @@ bin="$data/$version/bin/ideal-agent"
 
 if [ ! -x "$bin" ]; then
     case "${1:-}" in
-    guard|ide-hint)
-        # not built yet: a tool call's hook never builds - nothing is refused or noted until the session start has built it
+    guard|ide-hint|precompact|stop|moment)
+        # not built yet: a tool call's, a compaction's or a turn end's hook never builds - nothing is refused or noted until the session start has built it
         cat > /dev/null
         echo "ideal-agent $version is not built yet: its $1 holds from the next session start" >&2
         exit 0

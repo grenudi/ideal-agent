@@ -32,9 +32,16 @@ fn state(what: &str) -> PathBuf {
 /// checkout, its own state. Its exit and its standard output.
 fn hook(command: &str, state: &PathBuf, event: &str) -> (bool, String) {
     let root = env!("CARGO_MANIFEST_DIR");
+    let from = format!("{root}/data/practices.json");
+    let reads_practices = ["start", "role"].contains(&command);
     let mut child = Command::new(env!("CARGO_BIN_EXE_ideal-agent"))
         .arg(command)
-        .args(["--from", &format!("{root}/data/practices.json")])
+        .args(
+            reads_practices
+                .then_some(["--from", from.as_str()])
+                .into_iter()
+                .flatten(),
+        )
         .env("CLAUDE_PLUGIN_ROOT", root)
         .env("XDG_RUNTIME_DIR", state)
         .env("XDG_STATE_HOME", state)
@@ -116,7 +123,6 @@ fn every_roles_first_prompt_fits_under_the_cut() {
 }
 
 #[test]
-#[ignore = "fails until backlog item precompact-keeps-task: no precompact command, no PreCompact hook (2026-12-08)"]
 fn a_compaction_is_told_to_keep_the_role_and_the_task() {
     let s = state("precompact");
     first_prompt(
