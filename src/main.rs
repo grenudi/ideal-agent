@@ -31,6 +31,7 @@ fn run() -> Result<()> {
         Command::IdeHint => cli::ide_hint(&given),
         Command::Precompact => cli::precompact(),
         Command::Stop => cli::stop(&given),
+        Command::Moment => cli::moment(&given),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }

@@ -35,6 +35,14 @@ pub fn read(from: Option<&Path>, plugin_root: Option<&Path>) -> (String, String)
     )
 }
 
+/// The practices as the plugin was installed with them, else built in - never the network: for a hook that
+/// answers a tool call at once.
+pub fn installed(plugin_root: Option<&Path>) -> String {
+    plugin_root
+        .and_then(|r| std::fs::read_to_string(r.join("data/practices.json")).ok())
+        .unwrap_or_else(|| BUILT_IN.to_string())
+}
+
 /// curl, where it is, with a short timeout: a session must not wait on the network to start.
 fn live() -> Option<String> {
     let out = Command::new("curl")

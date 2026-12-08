@@ -16,6 +16,7 @@ pub enum Command {
     IdeHint,
     Precompact,
     Stop,
+    Moment,
     Completions,
     Man,
 }
@@ -33,6 +34,7 @@ impl Command {
         Command::IdeHint,
         Command::Precompact,
         Command::Stop,
+        Command::Moment,
         Command::Completions,
         Command::Man,
     ];
@@ -51,6 +53,7 @@ impl Command {
             Command::IdeHint => "ide-hint",
             Command::Precompact => "precompact",
             Command::Stop => "stop",
+            Command::Moment => "moment",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -67,9 +70,10 @@ impl Command {
             Command::LayoutCheck => "Check the repository here against its README's ## Map: every tracked top-level folder (dot-folders and LICENSES aside) has a README.md and a Map line `NAME/`, and the Map names no folder that is gone; exit 1 naming each, for a CI step",
             Command::ShellLogic => "Measure logic in shell (practice 21) in the repository here: each tracked .sh with a loop, a function, sed, awk or jq is named, and the share printed; a script with the line `# shell-logic: phone-side` is counted apart. With --since REF, only the .sh files added since REF are read, and the run exits 1 when one carries logic and is not phone-side, for a CI step",
             Command::IdeUse => "Measure whether sessions work on Rust through the IDE, from their Claude Code transcripts (with their subagents): per session that worked on Rust, one line of key=value counts - calls to rust-ide-one's bridge and the LSP tool (ide, rename), Edit or Write on .rs (rust-edits), .rs changed by shell: sed or perl in place, a redirect or tee (rust-shell-edits), sed or perl in place on any file (in-place), grep, rg or Grep on Rust (rust-searches) - then a summary line. The sessions written to in the last --days (1), or the one --session names. With --check, exit 1 when a session changed Rust by shell",
-            Command::IdeHint => "PostToolUse hook (the event on standard input): after a text search on Rust in a session that has called no IDE tool yet, or a .rs file changed by shell, add a note naming the IDE call that answers it and how to load the deferred tools (decision 2026-12-08-the-ide-at-the-moment); never refuses",
+            Command::IdeHint => "ide-hint's note alone (the hooks call `moment`, whose built-in row it is; kept for a hand run and its tests): after a text search on Rust in a session that has called no IDE tool yet, or a .rs file changed by shell, add a note naming the IDE call that answers it and how to load the deferred tools (decision 2026-12-08-the-ide-at-the-moment); never refuses",
             Command::Precompact => "PreCompact hook (the event on standard input): tell the summary to keep the session's task - its role, the brief's Name and Brief path, the places it worked in with their branch and what is not landed there, the step in hand and what is owed to whom (backlog item precompact-keeps-task); its standard output becomes the summary's instructions",
             Command::Stop => "Stop hook (the event on standard input): when a place the session wrote in (Edit, Write, NotebookEdit) holds changes not committed or commits not on origin/main, keep the turn going once with a reason naming them - land, or say why they stay (backlog item guard-stop-unlanded); the same state is named once, and never while already continuing from a Stop hook",
+            Command::Moment => "PostToolUse hook (the event on standard input): each way bound to this act's moment in the plugin's data/moments.json said as added context - its words and its practice, once per session or at every such act; a row built in (ide-hint) by its own condition (backlog item ways-at-their-moment); never refuses",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -100,9 +104,9 @@ contract! {
     PLUGIN_ROOT: String, Command = Input {
         key:         "plugin_root",
         ty:          Type::Path,
-        subcommands: &[Command::Start, Command::Role, Command::Practices],
+        subcommands: &[Command::Start, Command::Role, Command::Practices, Command::Moment],
         env:         Some(Env { name: "CLAUDE_PLUGIN_ROOT", ..Env::EMPTY }),
-        summary:     "Where Claude Code installed the plugin: its data/practices.json is read when main cannot be reached",
+        summary:     "Where Claude Code installed the plugin: its data/practices.json is read when main cannot be reached, and its data/moments.json by moment",
         ..Input::EMPTY
     };
     /// Where Claude Code keeps what every Bash command of the session evaluates first.
@@ -194,7 +198,7 @@ contract! {
     RUNTIME_DIR: String, Command = Input {
         key:         "runtime_dir",
         ty:          Type::Path,
-        subcommands: &[Command::IdeHint, Command::Stop],
+        subcommands: &[Command::IdeHint, Command::Stop, Command::Moment],
         env:         Some(Env { name: "XDG_RUNTIME_DIR", ..Env::EMPTY }),
         summary:     "The user's runtime folder: ideal-agent/ide-hint/SESSION[--AGENT]/ marks what a session (or its subagent) has called and been told; without it the search note comes whole every time",
         ..Input::EMPTY

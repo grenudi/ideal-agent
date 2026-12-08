@@ -5,6 +5,7 @@ pub mod hook_output;
 pub mod ide_hint;
 pub mod ide_use;
 pub mod layout;
+pub mod moments;
 pub mod practices;
 pub mod precompact;
 pub mod prune;

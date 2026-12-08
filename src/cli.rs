@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
-    guard, hook_output, ide_hint, ide_use, layout, practices, precompact, prune, roles,
+    guard, hook_output, ide_hint, ide_use, layout, moments, practices, precompact, prune, roles,
     session_work, shell_logic, start_env, stop,
 };
 use std::io::Read;
@@ -391,24 +391,75 @@ pub fn ide_use(given: &Given) -> Result<()> {
 /// mark that cannot be written only means the note may come again whole.
 pub fn ide_hint(given: &Given) -> Result<()> {
     let event = read_event();
-    let marks = given
-        .runtime_dir
-        .as_ref()
-        .zip(ide_hint::key(&event))
+    if let Some(note) = ide_hint_note(given.runtime_dir.as_deref(), &event) {
+        println!("{}", ide_hint::render(&note));
+    }
+    Ok(())
+}
+
+/// ide-hint's note for one event, its marks kept under the runtime folder.
+fn ide_hint_note(runtime_dir: Option<&Path>, event: &serde_json::Value) -> Option<String> {
+    let marks = runtime_dir
+        .zip(ide_hint::key(event))
         .map(|(d, k)| d.join("ideal-agent/ide-hint").join(k));
     let mark = |name: &str| marks.as_ref().map(|m| m.join(name));
     let seen = ide_hint::Seen {
         ide: mark("ide").is_some_and(|m| m.exists()),
         noted: mark("noted").is_some_and(|m| m.exists()),
     };
-    let o = ide_hint::outcome(&event, seen);
+    let o = ide_hint::outcome(event, seen);
     for (now, name) in [(o.used_ide && !seen.ide, "ide"), (o.noted, "noted")] {
         if let (true, Some(m)) = (now, mark(name)) {
             let _ = m.parent().map(std::fs::create_dir_all);
             let _ = std::fs::write(m, "");
         }
     }
-    if let Some(note) = o.note {
+    o.note
+}
+
+/// The PostToolUse hook: each way bound to this act's moment said (data/moments.json), the built-in ones
+/// (ide-hint) by their own condition. It never fails the call.
+pub fn moment(given: &Given) -> Result<()> {
+    let event = read_event();
+    let root = given.root.as_deref();
+    let marks = given
+        .runtime_dir
+        .as_ref()
+        .zip(ide_hint::key(&event))
+        .map(|(d, k)| d.join("ideal-agent/moment").join(k));
+    // the practices are read only when a moment to say names one
+    let mut practices_text: Option<String> = None;
+    let mut notes = Vec::new();
+    for m in moments::read(root)
+        .iter()
+        .filter(|m| m.event == moments::Event::AfterTool)
+    {
+        if !m.is_for(&event) {
+            continue;
+        }
+        if m.built_in == Some(moments::BuiltIn::IdeHint) {
+            notes.extend(ide_hint_note(given.runtime_dir.as_deref(), &event));
+            continue;
+        }
+        let mark = marks.as_ref().map(|d| d.join(&m.id));
+        if m.once == moments::Once::Session {
+            match &mark {
+                Some(f) if f.exists() => continue,
+                Some(f) => {
+                    let _ = f.parent().map(std::fs::create_dir_all);
+                    let _ = std::fs::write(f, "");
+                }
+                // no folder to mark in: said every time rather than never
+                None => {}
+            }
+        }
+        if m.practice.is_some() && practices_text.is_none() {
+            practices_text = Some(practices::installed(root));
+        }
+        notes.push(m.said(practices_text.as_deref().unwrap_or("")));
+    }
+    if !notes.is_empty() {
+        let note = hook_output::head(&notes.join("\n\n"), hook_output::BUDGET).to_string();
         println!("{}", ide_hint::render(&note));
     }
     Ok(())

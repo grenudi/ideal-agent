@@ -19,8 +19,14 @@ fn runtime(what: &str) -> PathBuf {
 
 /// The hook run on one event: its exit and its standard output.
 fn hook(runtime: Option<&Path>, event: &str) -> (bool, String) {
+    hook_as("ide-hint", runtime, event)
+}
+
+/// The hook run as `command` (ide-hint, or moment whose built-in row it is) on one event.
+fn hook_as(command: &str, runtime: Option<&Path>, event: &str) -> (bool, String) {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_ideal-agent"));
-    cmd.arg("ide-hint")
+    cmd.arg(command)
+        .env("CLAUDE_PLUGIN_ROOT", env!("CARGO_MANIFEST_DIR"))
         .env_remove("XDG_RUNTIME_DIR")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());
@@ -62,6 +68,23 @@ fn whole_then_one_line_then_silent_once_the_ide_is_called() {
     let (ok, after) = hook(Some(&r), GREP);
     assert!(ok && after.is_empty(), "{after}");
     let _ = std::fs::remove_dir_all(&r);
+}
+
+#[test]
+fn the_moment_hook_gives_ide_hint_as_its_built_in_row() {
+    let (ide_hint, moment) = (runtime("as-ide-hint"), runtime("as-moment"));
+    for event in [GREP, GREP, LSP, GREP] {
+        let (ok, alone) = hook_as("ide-hint", Some(&ide_hint), event);
+        let (ok2, through) = hook_as("moment", Some(&moment), event);
+        assert!(ok && ok2);
+        assert_eq!(alone.is_empty(), through.is_empty(), "{event}");
+        if !alone.is_empty() {
+            assert_eq!(context(&alone), context(&through));
+        }
+    }
+    assert!(moment.join("ideal-agent/ide-hint/s1/ide").exists());
+    let _ = std::fs::remove_dir_all(&ide_hint);
+    let _ = std::fs::remove_dir_all(&moment);
 }
 
 #[test]

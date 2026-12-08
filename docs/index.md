@@ -9,6 +9,7 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Landscape](landscape.md): 12
+- [Moments](moments.md): 3
 - [Practices](practices.md): 49
 - [Research](research.md): 45
 - [Routes](routes.md): 7
