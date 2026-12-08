@@ -2353,3 +2353,34 @@ Scope
 
 Tracked by
 : data-schema-check
+
+
+<a id="2026-12-08-a-refused-schema-escalates-to-its-producer"></a>
+### 2026-12-08-a-refused-schema-escalates-to-its-producer
+
+Date
+: 2026-12-08
+
+Brief
+: The land schema check stays strict: a refused file names its producer and item, and the agent escalates to that producer's owner
+
+Decision
+: ideal-agent's land guard keeps refusing a data file its branch adds naming no schema, and one off its schema, whether or not its producer publishes one yet. The refusal names, for each file, its producer (the project whose types write it), the item that carries its schema there and who answers for it - read from this base's producers rows, never a list typed in the guard; a file whose producer is not recorded says so and how to record it. The refused agent escalates to that owner (a message, or an upstream item naming the producer), so the work goes where it belongs; LAND_SCHEMA_OK=1 stays for a deliberate landing. A small crate makes the producer's part two lines: derive JsonSchema, one test that holds the committed draft-07 schema to the types and writes the first line at the producer's tag.
+
+Why
+: The author, 2026-12-08 (turn 2026-12-08-213705): we don't need to soften it; as our practice says, agents escalate such cases so the work is directed where needed - to ikb, tad and so on - instead of postponing it. The Top measured that day no producer publishing a schema (tad-engine 16/16, ideal-knowledge-base 3/3 files naming none), so every refusal would otherwise leave the agent not knowing whom to ask.
+
+Rejected
+: Refusing only once the producer publishes its schema, warning before: rejected by the author - it postpones the producer's work instead of directing it there. A producer list typed in the guard: rejected - who produces a file is knowledge, kept as rows and read.
+
+About
+: data-schemas
+
+Amends
+: 2026-12-08-a-data-file-names-its-generated-schema
+
+Scope
+: every agent landing with ideal-agent's guard; producers' owners
+
+Tracked by
+: schema-refusal-names-producer

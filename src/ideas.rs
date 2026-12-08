@@ -630,10 +630,18 @@ pub const D_2026_12_08_SOFTWARE_PRACTICES_STATED_IN_THE_CANON: Idea = Idea {
 };
 
 /// A data file our program writes names, in its first line, the schema generated from its types (draft-07), committed in the producer and held equal by a test, at raw GitHub at the producer's tag
+/// Amended in part by 2026-12-08-a-refused-schema-escalates-to-its-producer.
 pub const D_2026_12_08_A_DATA_FILE_NAMES_ITS_GENERATED_SCHEMA: Idea = Idea {
     id: "2026-12-08-a-data-file-names-its-generated-schema",
     table: "decisions",
     stamp: "db4245059bee5e0c",
+};
+
+/// The land schema check stays strict: a refused file names its producer and item, and the agent escalates to that producer's owner
+pub const D_2026_12_08_A_REFUSED_SCHEMA_ESCALATES_TO_ITS_PRODUCER: Idea = Idea {
+    id: "2026-12-08-a-refused-schema-escalates-to-its-producer",
+    table: "decisions",
+    stamp: "39f8498fae9697b0",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

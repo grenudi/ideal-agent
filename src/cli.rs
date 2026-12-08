@@ -664,6 +664,7 @@ pub fn schemas(given: &Given) -> Result<()> {
         &given.repo(),
         given.changed_from.as_deref(),
         schemas::Reach::Network,
+        &ideal_agent::producers::known(),
     )?;
     print!("{}", schemas::report(asked, &findings));
     if given.check && findings.iter().any(|f| f.refused) {

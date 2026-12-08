@@ -1010,3 +1010,36 @@ required = true
 name = "why"
 type = "string"
 required = true
+
+# Who produces a data file: the project whose types write it, the item there that carries its schema, and who
+# answers for it - read by `ideal-agent schemas` and the land guard, so a refused file names where to escalate
+# (decision 2026-12-08-a-refused-schema-escalates-to-its-producer). Known here, never typed in the program.
+# data_file: its name (tables.toml) or the end of its path (oco/backlog.json); producer: OWNER/REPO; item: the item
+# in the producer's base carrying its schema; owner: who answers and how to reach them; observed: when read.
+[tables.producers]
+key = ["data_file"]
+
+[[tables.producers.fields]]
+name = "data_file"
+type = "string"
+required = true
+
+[[tables.producers.fields]]
+name = "producer"
+type = "string"
+required = true
+pattern = "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+
+[[tables.producers.fields]]
+name = "item"
+type = "string"
+
+[[tables.producers.fields]]
+name = "owner"
+type = "string"
+required = true
+
+[[tables.producers.fields]]
+name = "observed"
+type = "date"
+required = true

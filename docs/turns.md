@@ -548,3 +548,38 @@ About
 
 After
 : 2026-12-08-213154
+
+
+<a id="2026-12-08-213705"></a>
+### 2026-12-08-213705
+
+At
+: 2026-12-08T21:37:05+00:00
+
+By
+: author
+
+Text
+: i think we dont need to soften it. as we have in our practice agents should escalate such cases so we could direct the work where needed, like to ikb, tad and so on, instead of postponing it
+
+About
+: 2026-12-08-a-refused-schema-escalates-to-its-producer
+
+
+<a id="2026-12-08-213807"></a>
+### 2026-12-08-213807
+
+At
+: 2026-12-08T21:38:07+00:00
+
+By
+: author
+
+Text
+: yes
+
+About
+: 2026-12-08-a-refused-schema-escalates-to-its-producer
+
+After
+: 2026-12-08-213705

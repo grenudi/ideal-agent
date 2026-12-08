@@ -117,14 +117,20 @@ pub fn land_dirs(command: &str, cwd: &Path) -> Vec<PathBuf> {
     dirs
 }
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_A_REFUSED_SCHEMA_ESCALATES_TO_ITS_PRODUCER,
+    "39f8498fae9697b0"
+);
 /// Why a land there is refused: a data file its branch adds or changes since origin/main that names no schema
 /// or is off it (ideal-agent schemas; the canon's practice schema-from-the-types). Read offline, within the
-/// hook's time; a check that cannot run lets the land through and says so on standard error.
+/// hook's time; a check that cannot run lets the land through and says so on standard error. Each refused file
+/// names its producer, to escalate to (decision 2026-12-08-a-refused-schema-escalates-to-its-producer).
 fn off_schema(dir: &Path) -> Option<String> {
     let (asked, findings) = match crate::schemas::check(
         dir,
         Some("origin/main"),
         crate::schemas::Reach::Offline,
+        &crate::producers::known(),
     ) {
         Ok(found) => found,
         Err(e) => {
@@ -137,8 +143,10 @@ fn off_schema(dir: &Path) -> Option<String> {
     };
     findings.iter().any(|f| f.refused).then(|| {
         format!(
-            "`land` is refused: {}LAND_SCHEMA_OK=1 lands it anyway, for a file whose producer has no schema yet - \
-             name its item in the commit.",
+            "`land` is refused: {}Escalate each to its producer's owner as said - a message, or an upstream item \
+             naming the producer - so the work goes where it belongs, never postponed (decision \
+             2026-12-08-a-refused-schema-escalates-to-its-producer). LAND_SCHEMA_OK=1 lands it anyway, deliberately: \
+             name the producer's item in the commit.",
             crate::schemas::report(asked, &findings)
         )
     })
