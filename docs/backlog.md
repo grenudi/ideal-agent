@@ -1305,9 +1305,6 @@ Status
 Note
 : Every hook's output fitted under 9,500 B in code (src/hook_output.rs): a role's practices shortened at a word to the room left by its card and brief, anything over written whole to the session's state and pointed at. tests/claude_adapter.rs every_roles_first_prompt_fits_under_the_cut un-ignored, with patrol and a 1,500 B brief. The author's go: turn 2026-12-08-183739.
 
-Waits
-: the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)
-
 About
 : claude-code
 
@@ -1330,9 +1327,6 @@ Status
 Note
 : ideal-agent precompact (src/precompact.rs, src/session_work.rs) and hooks.json PreCompact: the summary told to keep Role, Name, Brief path, each place worked in with its branch and what is not landed, the step in hand and what is owed to whom. The test a_compaction_is_told_to_keep_the_role_and_the_task un-ignored and passing. Left: one real autocompaction whose summary holds the Name and Brief path.
 
-Waits
-: the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)
-
 About
 : claude-code
 
@@ -1354,9 +1348,6 @@ Status
 
 Note
 : The moments table (tables.toml, records/moment.sql, ikb moment) and one PostToolUse hook for every tool, ideal-agent moment (src/moments.rs): a row says its words and its practice when its tool, Bash command or path is the act, once per session or every time; ide-hint is its first row (built_in). Rows: ide-hint, committed-then-land, data-by-record. Proof: tests/claude_adapter.rs a_moment_row_added_to_the_data_reaches_its_event_without_a_code_change. Before a tool the guard holds the ways. Next rows come from the transcripts: where a session broke a practice, which tool call preceded it.
-
-Waits
-: the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)
 
 Blocked by
 : precompact-keeps-task
