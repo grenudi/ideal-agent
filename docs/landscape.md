@@ -190,3 +190,41 @@ Link
 
 Checked
 : 2026-12-02
+
+
+<a id="doorstop"></a>
+### Doorstop
+
+Project
+: doorstop-dev
+
+What
+: Requirements as YAML items; each link holds the parent's content stamp and goes suspect when the parent changes
+
+For us
+: Taken: the per-row stamp over the idea's own fields, and the person's re-stamp after reading. Not taken: YAML items and its Python tool (practice 21)
+
+Link
+: https://github.com/doorstop-dev/doorstop
+
+Checked
+: 2026-12-08
+
+
+<a id="rust-analyzer-codegen"></a>
+### rust-analyzer codegen check
+
+Project
+: rust-lang/rust-analyzer
+
+What
+: Generated sources checked in; a test regenerates them and fails if stale, naming the update command
+
+For us
+: Taken whole for src/ideas.rs and Claude's adapter files: committed, rendered by one command, a test that diffs
+
+Link
+: https://github.com/rust-lang/rust-analyzer/blob/master/xtask/src/codegen.rs
+
+Checked
+: 2026-12-08

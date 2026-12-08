@@ -1905,3 +1905,33 @@ By
 
 Takes
 : the cross-agent instruction file; Claude Code reads it natively since 2.1.277 when no CLAUDE.md is above
+
+
+<a id="doorstop-suspect-links"></a>
+### Doorstop: item stamps and suspect links (doorstop/core/item.py, types.py)
+
+Url
+: https://github.com/doorstop-dev/doorstop
+
+Takes
+: A link carries its parent's uid and a SHA-256 stamp of its text; a changed parent makes the link suspect until a person clears it
+
+
+<a id="ra-codegen-check"></a>
+### rust-analyzer xtask codegen: ensure_file_contents and cargo codegen --check
+
+Url
+: https://github.com/rust-lang/rust-analyzer/blob/master/xtask/src/codegen.rs
+
+Takes
+: Generated files checked in; a test and CI regenerate and diff, failing with the command that updates them
+
+
+<a id="claude-plugins-reference"></a>
+### Claude Code plugins reference, components and loading
+
+Url
+: https://code.claude.com/docs/en/plugins/manifest-reference
+
+Takes
+: A git marketplace is copied at install with no build step, cached by version: generated plugin files must be committed; hooks may be inline in plugin.json

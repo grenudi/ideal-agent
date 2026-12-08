@@ -45,3 +45,18 @@ Says
 
 Condenses
 : 2026-12-08-ways-bound-to-moments, claude-code-how-it-stands, claude-code-how-we-use-it, claude-code-skill-overrides, use-claude-fully
+
+
+### Row 4
+
+About
+: idea-to-code
+
+Date
+: 2026-12-08
+
+Says
+: How the base's ideas reach the program and its adapters. Research adapter-from-the-idea (2026-12-08, the author's turn): Claude's adapter is 28 hand-written files; 48 decision ids and 46 practice numbers are cited unchecked, one already superseded in src/roles.rs. Decision 2026-12-08-the-idea-pinned-in-the-code: realises!(IDEA, stamp) beside the item, stamps generated into src/ideas.rs and checked fresh (Doorstop's stamped links, rust-analyzer's codegen check); Claude's hooks.json and plugin.json rendered from a typed hook list and committed. Waits on the author's go: idea-pins, then claude-adapter-generated (after ways-at-their-moment); roles-as-rows to research. Failing tests: tests/idea_pins.rs.
+
+Condenses
+: 2026-12-08-the-idea-pinned-in-the-code, adapter-from-the-idea
