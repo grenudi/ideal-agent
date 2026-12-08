@@ -10,3 +10,6 @@ hook output, and a compaction told to keep the task - ignored until their items 
 decision 2026-12-08-ways-bound-to-moments); `cargo test --test claude_adapter -- --ignored` shows where they stand.
 `ide_hint_cli.rs`: the ide-hint PostToolUse hook run on captured events - its note, its marks, and that it never
 fails the call (decision 2026-12-08-the-ide-at-the-moment).
+`idea_pins.rs`: an idea pinned in the code by its stamp - a moved pin, a superseded citation and a stale
+`src/ideas.rs` named by `ideal-agent ideas --check`, and Claude's adapter generated fresh - ignored until items
+idea-pins and claude-adapter-generated land (decision 2026-12-08-the-idea-pinned-in-the-code).

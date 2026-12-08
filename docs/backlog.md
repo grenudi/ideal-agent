@@ -1444,3 +1444,78 @@ Needs
 
 Proof
 : a measurement over transcripts: practice-breaking calls by tokens since the last start or compaction
+
+
+<a id="idea-pins"></a>
+### Ideas pinned in the code: src/ideas.rs generated from data/ (a stamp per row over its idea fields, brief as doc, deprecated when superseded), realises!(IDEA, stamp) failing to compile when it moved, ideal-agent ideas --write/--check/--diff/--stamp/--realised
+
+Status
+: open
+
+Note
+: Design in research/idea-to-code/2026-12-08/README.md. First fix found: src/roles.rs:483 cites superseded 2026-12-07-abbr-role-purpose. Citations in Markdown (cards, skills, practice numbers) are checked by the same --check, not pinned. Not known yet: whether the const-eval error reaches the IDE on save through rust-ide-one, or only at build
+
+Waits
+: the author's go on decision 2026-12-08-the-idea-pinned-in-the-code
+
+About
+: idea-to-code
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: tests/idea_pins.rs: this_repositorys_ideas_are_pinned_and_fresh, a_moved_pin_is_named_with_both_stamps_and_the_way_to_read_the_change, a_citation_of_a_superseded_idea_names_its_successor, a_recorded_progress_does_not_move_a_pin pass un-ignored
+
+
+<a id="claude-adapter-generated"></a>
+### Claude's adapter rendered by ideal-agent adapter claude --write from a typed hook list (event, matcher, timeout, subcommand, the idea it realises) and Cargo's version: hooks/hooks.json, .claude-plugin/plugin.json and marketplace.json, committed, checked fresh
+
+Status
+: open
+
+Note
+: After the four hook builds (each hooks.json entry one line calling ideal-agent SUBCOMMAND). Files stay committed: a git marketplace is copied at install, no build step
+
+Waits
+: the author's go on decision 2026-12-08-the-idea-pinned-in-the-code
+
+Blocked by
+: idea-pins,ways-at-their-moment
+
+About
+: idea-to-code
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: tests/idea_pins.rs claudes_adapter_is_generated_and_fresh passes un-ignored; CI's jq/sed version step removed
+
+
+<a id="roles-as-rows"></a>
+### Whether a role's card is held as a row (name, one line, owns, never, loads, skills, model, effort) so agents/*.md frontmatter is rendered for Claude and another adapter alike, the card's prose kept as a file
+
+Status
+: open
+
+Note
+: From research adapter-from-the-idea: card frontmatter is adapter, card prose is the idea; no measure yet shows the cards drift
+
+Waits
+: the author's word
+
+About
+: idea-to-code
+
+Opened
+: 2026-12-08
+
+Needs
+: research

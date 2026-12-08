@@ -2260,3 +2260,34 @@ Scope
 
 Tracked by
 : ways-at-their-moment
+
+
+<a id="2026-12-08-the-idea-pinned-in-the-code"></a>
+### 2026-12-08-the-idea-pinned-in-the-code
+
+Date
+: 2026-12-08
+
+Brief
+: An idea is pinned where its code is: realises!(IDEA, stamp) beside the item, the stamps generated into src/ideas.rs and checked fresh; Claude's adapter is rendered from the program and committed
+
+Decision
+: 1. A pin is the idea row's id and its stamp: the first 16 hex of SHA-256 over the id and the fields that carry the idea (a decision's brief, decision, why, rejected, scope; a practice's text and why; a moment's event, condition and saying), never bookkeeping fields, so recording progress moves no pin. 2. src/ideas.rs is generated from data/ by ideal-agent ideas --write, one const per row with its brief as doc and #[deprecated] when superseded, a retired row's const removed; a test regenerates and diffs it, so a changed idea lands only with the moved stamp in the same diff. 3. Code cites an idea by realises!(ideas::X, stamp) beside the item: a moved stamp fails to compile, an unknown id does not resolve, a superseded one is deprecated - seen in the IDE and refused by the build and CI; ideal-agent ideas --check names old and new stamp and ideal-agent ideas --diff ID, and a person re-stamps after reading. 4. Citations in Markdown (cards, skills, practice numbers) are checked, not pinned. 5. The link is written once, in the code; the idea-to-code view is computed from realises! lines (rust-analyzer references). 6. Claude's hooks.json, plugin.json and marketplace.json are rendered by ideal-agent adapter claude --write from a typed hook list and Cargo's version, committed, checked fresh by a test. Skills and card bodies stay prose files.
+
+Why
+: The author's turn of 2026-12-08. Measured: 28 adapter files all hand-written; 48 decision ids and 46 practice numbers cited, unchecked, one already pointing at a superseded decision in the code. Doorstop's stamped links and rust-analyzer's checked-in codegen are the two proven halves; Claude installs from git without building, so generated files are committed.
+
+Rejected
+: A pin on the base's release or a git commit: moves on every landing, names no idea. A whole-file hash: as coarse. A hand-raised revision (OpenFastTrack): relies on memory. build.rs into OUT_DIR: nothing in git, so the moved idea does not show in the pull request that moved it. A proc-macro attribute reading data/: a second crate, and file reads in proc macros are untracked on stable, so stale expansions hide a move. A test grepping ids only: notices in cargo test, never while coding. The idea row naming its items (one-research's point 3): with the stamp in the code, it would be the link written twice. Generating at install or a command marketplace source: no build step at install, and the installed adapter would not be the reviewed one. Generating skills and card bodies: they are the idea's prose, not its implementation.
+
+About
+: idea-to-code
+
+Research
+: adapter-from-the-idea
+
+Scope
+: ideal-agent's program and its adapters (Claude's first); a proposal to one-research, whose decision 2026-12-07-an-idea-is-held-as-typed-rows-realised-by-code-checked holds the link on the idea's side
+
+Tracked by
+: idea-pins

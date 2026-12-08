@@ -77,3 +77,10 @@ What
 
 What
 : kept in grenudi/rust-ide-one's own base (its decisions, research, backlog and the author's words); here only what it changes in how agents work: how-agents-write-rust-now, rust-ide-cards-and-skills, tests/ide_rename.rs
+
+
+<a id="idea-to-code"></a>
+### The idea to its code
+
+What
+: How the base's ideas reach the program that realises them and its adapters (Claude's among them): pinned, generated, checked, never written twice.
