@@ -5,7 +5,7 @@
 //! in the hook's event. The role's card and only its practices are what the session reads at its start,
 //! instead of every practice (decision 2026-11-17-roles-as-agent-cards).
 
-use crate::practices;
+use crate::{hook_output, practices};
 use std::path::{Path, PathBuf};
 
 /// How many lines at a prompt's head may name the role, the name and the domain's practices.
@@ -218,6 +218,7 @@ fn brief_section(root: Option<&Path>, into: Option<PathBuf>, p: &str) -> String 
         return format!("\n## Your brief ({p})\n\nIt could not be read: tell whoever started you, and work from the card alone.\n");
     };
     let retired = root.map(|r| retired_named(r, &t)).unwrap_or_default();
+    let retired = hook_output::head(&retired, RETIRED_MOST);
     let written = into.filter(|f| {
         f.parent()
             .is_some_and(|d| std::fs::create_dir_all(d).is_ok())
@@ -230,9 +231,21 @@ fn brief_section(root: Option<&Path>, into: Option<PathBuf>, p: &str) -> String 
             f.display(),
             first_paragraph(&t)
         ),
-        None => format!("\n## Your brief ({p}, {from})\n\n{}\n{retired}", t.trim()),
+        None if t.trim().len() <= BRIEF_INLINE_MOST => {
+            format!("\n## Your brief ({p}, {from})\n\n{}\n{retired}", t.trim())
+        }
+        // no file to keep it whole in, and too long to say whole: its first paragraph, the rest at its path
+        None => format!(
+            "\n## Your brief ({p}, {from})\n\nIts first paragraph below; the rest from {p} when a step needs it:\n\n{}{retired}",
+            first_paragraph(&t)
+        ),
     }
 }
+
+/// The most of a brief said inline, when there is no session file to keep it whole in.
+const BRIEF_INLINE_MOST: usize = 3_000;
+/// The most the retired routes a brief names take of a start.
+const RETIRED_MOST: usize = 1_000;
 
 /// The retired routes a text still names - each with what does its work now - as a section to print after it,
 /// so a start sees the replacement where it would have followed the old route (decision
@@ -339,12 +352,28 @@ pub fn render(
         .brief
         .as_deref()
         .map_or_else(String::new, |p| brief_section(root, brief_file(session), p));
+    let head = format!(
+        "## Your role: {} (ideal-agent)\n\n{}\n\n## The practices of this role (ideal-agent)\n\n",
+        named.role, card.body
+    );
+    // the card and the brief's pointer come whole; the practices take the room left under the cut, with some
+    // kept for the line a start adds after them
+    let room = hook_output::BUDGET.saturating_sub(head.len() + brief.len() + CLOSING.len());
     format!(
-        "## Your role: {} (ideal-agent)\n\n{}\n\n## The practices of this role (ideal-agent)\n\n{}{brief}",
-        named.role,
-        card.body,
-        practices::render_short(text, source, Some(&keep))
+        "{head}{}{brief}",
+        practices::render_within(text, source, Some(&keep), room)
     )
+}
+
+/// The line a session start ends with; its room is kept below the budget wherever a role is rendered.
+pub const CLOSING: &str = "\nThe ideal agent's hooks refuse git push to main, python/pip, and reads in a shared clone behind its origin/main (ideal-agent guard); its skills say how to start, land, record and change shared hardware.\n";
+
+/// Where a hook's whole output for a session is written when it would pass the cut: one file per hook, so that
+/// one never overwrites another's.
+pub fn whole_file(session: &str, hook: &str) -> Option<PathBuf> {
+    state_dir()
+        .filter(|_| safe(session))
+        .map(|d| d.join(format!("{session}.{hook}.md")))
 }
 
 /// The start's state home: ~/.local/state/ideal-agent (XDG_STATE_HOME when given).

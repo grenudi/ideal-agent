@@ -80,17 +80,71 @@ pub fn first_sentence(practice: &str) -> &str {
 /// words, its reason and whom it is for are one command away (`ideal-agent practices`), so the start stays
 /// light (practice 45-keep-the-start-light; the author chose first sentences on 2026-11-17).
 pub fn render_short(text: &str, source: &str, only: Option<&[String]>) -> String {
-    let mut out = format!("How to work in the open-commons ecosystem ({source})\n\n");
-    for (n, v) in in_order(text) {
-        let id = v["id"].as_str().unwrap_or("");
-        if only.is_some_and(|keep| !keep.iter().any(|k| id.starts_with(k.as_str()))) {
-            continue;
-        }
-        let practice = v["practice"].as_str().unwrap_or("");
-        out.push_str(&format!("{n}. {}\n", first_sentence(practice)));
+    render_within(text, source, only, usize::MAX)
+}
+
+/// The practices as `render_short` gives them, within `room` bytes: when the first sentences do not fit, each is
+/// cut at a word to the same length, so that every practice is still named at the start and the whole is one
+/// command away (backlog item hook-output-under-cut).
+pub fn render_within(text: &str, source: &str, only: Option<&[String]>, room: usize) -> String {
+    let chosen: Vec<(String, String)> = in_order(text)
+        .into_iter()
+        .filter(|(_, v)| {
+            let id = v["id"].as_str().unwrap_or("");
+            only.is_none_or(|keep| keep.iter().any(|k| id.starts_with(k.as_str())))
+        })
+        .map(|(n, v)| {
+            let first = first_sentence(v["practice"].as_str().unwrap_or("")).to_string();
+            (n, first)
+        })
+        .collect();
+    let longest = chosen.iter().map(|(_, s)| s.len()).max().unwrap_or(0);
+    let mut out = listed(&chosen, source, longest);
+    // the longest kept shrinks until the list fits; never below a few words
+    let mut most = longest;
+    while out.len() > room && most > 60 {
+        most = most * 9 / 10;
+        out = listed(&chosen, source, most);
     }
-    out.push_str("\nEach practice whole, with why it holds and for whom: the plugin's `scripts/ideal-agent practices`.\n");
     out
+}
+
+/// The listed practices, each its first sentence cut at a word to at most `most` bytes.
+fn listed(chosen: &[(String, String)], source: &str, most: usize) -> String {
+    let mut out = format!("How to work in the open-commons ecosystem ({source})\n\n");
+    let mut cut = false;
+    for (n, sentence) in chosen {
+        let s = shortened(sentence, most);
+        cut |= s.len() < sentence.len();
+        out.push_str(&format!("{n}. {s}\n"));
+    }
+    out.push_str(if cut {
+        "\nShortened to fit the hook's output under the app's cut (... marks a cut): each practice whole, with why it holds and for whom - the plugin's `scripts/ideal-agent practices`.\n"
+    } else {
+        "\nEach practice whole, with why it holds and for whom: the plugin's `scripts/ideal-agent practices`.\n"
+    });
+    out
+}
+
+/// A sentence whole when it is at most `most` bytes; else its words that fit, and `...`.
+fn shortened(sentence: &str, most: usize) -> String {
+    if sentence.len() <= most {
+        return sentence.to_string();
+    }
+    let mut end = most.saturating_sub(4).min(sentence.len());
+    while !sentence.is_char_boundary(end) {
+        end -= 1;
+    }
+    // back to the last whole word, unless the cut already falls between words
+    let ends_a_word = sentence[end..].starts_with(char::is_whitespace);
+    let head = &sentence[..end];
+    let head = if ends_a_word {
+        head
+    } else {
+        head.rsplit_once(char::is_whitespace)
+            .map_or(head, |(h, _)| h)
+    };
+    format!("{} ...", head.trim_end_matches([',', ';', ':', ' ', '\n']))
 }
 
 /// The practices, numbered, each whole with why and for whom; lines that are not practices are skipped.
@@ -113,6 +167,32 @@ pub fn render(text: &str, source: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shortened_sentence_ends_at_a_whole_word() {
+        assert_eq!(shortened("one two three", 20), "one two three");
+        assert_eq!(shortened("one two three four", 12), "one two ...");
+        assert_eq!(shortened("one two\nthree four", 11), "one two ...");
+        assert_eq!(shortened("éé éé éé", 9), "éé ...");
+    }
+
+    #[test]
+    fn practices_within_a_room_are_all_named_and_fit() {
+        let line = |id: &str| {
+            format!(
+                "{{\"id\":\"{id}\",\"practice\":\"{}. More.\",\"why\":\"w\",\"for\":\"f\"}}\n",
+                "word ".repeat(40).trim()
+            )
+        };
+        let t = format!("{}{}{}", line("01-a"), line("02-b"), line("03-c"));
+        let out = render_within(&t, "test", None, 600);
+        assert!(out.len() <= 600, "{} B", out.len());
+        for n in ["1. ", "2. ", "3. "] {
+            assert!(out.contains(n), "{n} in\n{out}");
+        }
+        assert!(out.contains("Shortened"));
+        assert!(!render_short(&t, "test", None).contains("Shortened"));
+    }
 
     #[test]
     fn practices_are_numbered_with_their_reasons() {

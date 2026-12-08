@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
-    guard, ide_hint, ide_use, layout, practices, prune, roles, shell_logic, start_env,
+    guard, hook_output, ide_hint, ide_use, layout, practices, prune, roles, shell_logic, start_env,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -132,7 +132,7 @@ pub fn start(given: &Given) -> Result<()> {
         .map(|a| a.trim_start_matches("ideal-agent:"));
     let card = |r: &str| root.is_some_and(|p| roles::card_path(p, r).is_file());
     let (text, from_where) = given.practices();
-    if let Some(a) = agent.filter(|a| card(a)) {
+    let mut out = if let Some(a) = agent.filter(|a| card(a)) {
         // started as a role (claude --agent ideal-agent:ROLE): its card is the system prompt already
         let named = roles::Named {
             role: a.to_string(),
@@ -141,38 +141,40 @@ pub fn start(given: &Given) -> Result<()> {
             brief: None,
         };
         roles::remember(session, Some(&named));
-        print!(
-            "{}",
-            roles::render(root, session, &named, &text, &from_where)
-        );
+        roles::render(root, session, &named, &text, &from_where)
     } else if let Some(kept) = (source != "startup")
         .then(|| roles::recall(session))
         .flatten()
     {
         // a resume, a compaction or a clear reads again what this session was given
         match kept {
-            Some(named) => print!(
-                "{}",
-                roles::render(root, session, &named, &text, &from_where)
-            ),
-            None => print_all(&text, &from_where),
+            Some(named) => roles::render(root, session, &named, &text, &from_where),
+            None => all_practices(&text, &from_where),
         }
     } else if session.is_empty() {
-        print_all(&text, &from_where);
+        all_practices(&text, &from_where)
     } else if source != "startup" && !roles::awaiting(session) {
         // a resumed session with no state kept under the first-prompt rule - started before roles, or
         // re-roled by a message under 0.3.1: every practice, and no later prompt names its role
         roles::remember(session, None);
-        print_all(&text, &from_where);
+        all_practices(&text, &from_where)
     } else {
         roles::await_first(session);
-        println!("## The practices (ideal-agent)\n");
-        println!("They come with your first prompt: your role's card and only its practices when the brief names a role (`Role: NAME` - coordinator, lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward), else every practice.");
-    }
-    println!(
-        "\nThe ideal agent's hooks refuse git push to main, python/pip, and reads in a shared clone behind its origin/main (ideal-agent guard); its skills say how to start, land, record and change shared hardware."
-    );
+        "## The practices (ideal-agent)\n\nThey come with your first prompt: your role's card and only its practices when the brief names a role (`Role: NAME` - coordinator, lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward), else every practice.\n".to_string()
+    };
+    out.push_str(roles::CLOSING);
+    say(out, session, "start");
     Ok(())
+}
+
+/// What a hook says on standard output, fitted under the app's cut (hook_output); whole, when cut, in the
+/// session's file for that hook. The guard's refusals and ide-hint's notes are a few lines each and are printed
+/// as they are.
+fn say(out: String, session: &str, hook: &str) {
+    print!(
+        "{}",
+        hook_output::fit(out, roles::whole_file(session, hook).as_deref())
+    );
 }
 
 /// The UserPromptSubmit hook: on a session's first prompt only, the role it names - or every practice.
@@ -184,19 +186,17 @@ pub fn role(given: &Given) -> Result<()> {
         return Ok(());
     }
     let (text, from_where) = given.practices();
-    match roles::named_in(event["prompt"].as_str().unwrap_or("")) {
+    let out = match roles::named_in(event["prompt"].as_str().unwrap_or("")) {
         Some(named) => {
             roles::remember(session, Some(&named));
-            print!(
-                "{}",
-                roles::render(given.root.as_deref(), session, &named, &text, &from_where)
-            );
+            roles::render(given.root.as_deref(), session, &named, &text, &from_where)
         }
         None => {
             roles::remember(session, None);
-            print_all(&text, &from_where);
+            all_practices(&text, &from_where)
         }
-    }
+    };
+    say(out, session, "role");
     Ok(())
 }
 
@@ -565,7 +565,12 @@ fn agent_env(file: &Path, root: &Path) {
     }
 }
 
-fn print_all(text: &str, source: &str) {
-    println!("## The practices (ideal-agent)\n");
-    print!("{}", practices::render_short(text, source, None));
+/// Every practice, each its first sentence, within the room a hook has.
+fn all_practices(text: &str, source: &str) -> String {
+    let title = "## The practices (ideal-agent)\n\n";
+    let room = hook_output::BUDGET.saturating_sub(title.len() + roles::CLOSING.len());
+    format!(
+        "{title}{}",
+        practices::render_within(text, source, None, room)
+    )
 }
