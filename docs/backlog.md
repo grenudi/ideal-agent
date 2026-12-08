@@ -1635,7 +1635,7 @@ Status
 : in-progress
 
 Note
-: Filed 2026-12-08, each by id, the practice not copied: tad-engine schema-of-the-declaration (creation-guidelines/tad-engine#99, landed); lab-tools lab-tools-files-name-their-schema (linux-phone-oco/docs#1297, landed); snapall backlog G (grenudi/snapall#199, open: held by cargo-deny on serde_json advisories, whose bump grenudi/snapall#200 is itself held by snapall backlog 8, the rpm repository test reading zstd metadata as gzip). idealkb's and rhizoid's are their owners', told by the Top; rust-ide-one's rust-ide-schema-tad, -idealkb and -pins-missing carry three. Done when each producer's freshness test is on its main.
+: Filed 2026-12-08 with each producer. Landed: tad-engine schema-of-the-declaration in tad 0.10.0 (schema/tables.schema.json, tad.schema.json; tad init names it), and ideal-agent's tables.toml names it. The refusal names each file's producer (producers rows, ideal-agent 0.3.107). idealkb.toml: its owner (ikb) given grenudi/schema-from-types v0.1.1 for schema-idealkb-toml. lab-tools lab-tools-files-name-their-schema (linux-phone-oco/docs#1297, landed); snapall backlog G (grenudi/snapall#199, held by cargo-deny); rhizoid's is its owner's; rust-ide-one's rust-ide-schema-tad, -idealkb, -pins-missing. Every other base's tables.toml names tad's schema at its next change (the guard says so). Done when each producer's freshness test is on its main.
 
 Waits
 : each producer's owner, messages from the Top

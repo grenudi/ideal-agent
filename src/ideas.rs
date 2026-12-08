@@ -644,6 +644,13 @@ pub const D_2026_12_08_A_REFUSED_SCHEMA_ESCALATES_TO_ITS_PRODUCER: Idea = Idea {
     stamp: "39f8498fae9697b0",
 };
 
+/// The producer's part is the crate grenudi/schema-from-types, in a repository of its own, released by git tag; EDN names its schema ;; #:schema URL
+pub const D_2026_12_08_SCHEMA_FROM_TYPES_ITS_OWN_CRATE: Idea = Idea {
+    id: "2026-12-08-schema-from-types-its-own-crate",
+    table: "decisions",
+    stamp: "a5b8413f364ff48d",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

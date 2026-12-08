@@ -14,25 +14,20 @@ The type that writes or reads the file derives the schema beside serde, and refu
 pub struct Conf { pub name: String }
 ```
 
-The schema is committed at `schema/NAME.schema.json`, and a test regenerates it and compares (Cargo's
-cargo-util-schemas and osfact keep theirs this way). `SCHEMA_WRITE=1 cargo test` renews it:
+The schema is committed at `schema/NAME.schema.json`, and one test holds it to the types through
+[grenudi/schema-from-types](https://github.com/grenudi/schema-from-types) (draft-07; `UPDATE_SCHEMAS=1 cargo
+test` renews it). Its dependency, `schema-from-types = { git = "https://github.com/grenudi/schema-from-types",
+tag = "v0.1.1" }` beside `schemars = "1"`, and the test:
 
 ```rust
 #[test]
-fn the_committed_schema_is_the_types() {
-    let schema = schemars::generate::SchemaSettings::draft07()
-        .into_generator()
-        .into_root_schema_for::<Conf>();
-    let text = serde_json::to_string_pretty(&schema).unwrap() + "\n";
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/schema/conf.schema.json");
-    if std::env::var_os("SCHEMA_WRITE").is_some() {
-        std::fs::write(path, &text).unwrap();
-    }
-    assert_eq!(std::fs::read_to_string(path).unwrap(), text, "SCHEMA_WRITE=1 cargo test renews it");
+fn the_schema_is_fresh() {
+    schema_from_types::hold::<Conf>("schema/conf.schema.json"); // relative to the package
 }
 ```
 
-A tool that prints its schema (`osfact schema --kind K`, `argenv schema`) prints this same text.
+A tool that prints its schema (`osfact schema --kind K`, `argenv schema`) prints `schema_from_types::generate::<T>()`,
+the same text. tad-engine's `tad/src/lib.rs` and `base.rs` (tad 0.10.0) show it whole.
 
 ## In each file it writes
 The first line names the schema at raw GitHub at the release tag of the producer that reads the file - never
@@ -46,7 +41,10 @@ The first line names the schema at raw GitHub at the release tag of the producer
 | EDN | `;; #:schema https://raw.githubusercontent.com/OWNER/REPO/TAG/schema/NAME.schema.json` |
 
 In the producer's own repository a file may name `./schema/NAME.schema.json`. A program that writes the file
-writes the line too, with its own tag (`env!("CARGO_PKG_VERSION")`).
+writes the line too, with its own tag: `schema_from_types::named(Format::Toml, &text, &schema_from_types::raw_url(
+env!("CARGO_PKG_REPOSITORY"), &format!("v{}", env!("CARGO_PKG_VERSION")), "schema/NAME.schema.json"))` - the
+tag as the producer's releases spell it (tad's is `tad-v0.10.0`); it keeps the rest of the text, and naming
+twice changes nothing.
 
 ## The check
 `ideal-agent schemas` lists each data file that names no schema or is off it; `--changed-from origin/main` asks

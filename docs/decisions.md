@@ -2384,3 +2384,34 @@ Scope
 
 Tracked by
 : schema-refusal-names-producer
+
+
+<a id="2026-12-08-schema-from-types-its-own-crate"></a>
+### 2026-12-08-schema-from-types-its-own-crate
+
+Date
+: 2026-12-08
+
+Brief
+: The producer's part is the crate grenudi/schema-from-types, in a repository of its own, released by git tag; EDN names its schema ;; #:schema URL
+
+Decision
+: A producer keeps the practice schema-from-the-types with grenudi/schema-from-types: schemars = "1", the crate by git tag, derive JsonSchema, one test schema_from_types::hold::<T>("schema/NAME.schema.json"); a writer puts the line with named() and raw_url() at its own tag. The crate lives in its own small repository, released by a GitHub release tag (v0.1.1 now), not on crates.io. EDN's line is ;; #:schema URL - TOML's convention behind EDN's comment, as ideal-agent schemas already reads it.
+
+Why
+: The brief (Top, 2026-12-08, the author's yes 2026-12-08-213807): make the practice two lines in a producer; research schema-crate found only the glue missing. A git tag needs no registry account (none is set up here) and can be moved past; producers already pin git tags.
+
+Rejected
+: A crate in ideal-agent's workspace: a producer would depend on the plugin's repository and its version cadence. crates.io: no account here, and a publish cannot be taken back. expect-test or insta underneath: see research schema-crate. EDN #_ discard form (#_{:schema URL}): readers keep it as data in some tools; a comment is read by none.
+
+About
+: data-schemas
+
+Research
+: schema-crate
+
+Scope
+: producers of data files; ideal-agent's skill write-code-by-the-canon
+
+Tracked by
+: data-schemas-owners

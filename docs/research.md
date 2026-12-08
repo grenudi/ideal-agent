@@ -1160,3 +1160,22 @@ Found
 
 About
 : data-schemas
+
+
+<a id="schema-crate"></a>
+### schema-crate
+
+Date
+: 2026-12-08
+
+Brief
+: Nothing does schema, freshness test and first line together: expect-test binds the file to the caller, insta keeps .snap files, rmcp and pathlint each hand-roll it
+
+Question
+: What already generates a data file's schema from Rust types, holds the committed file to them in a test, and writes the line naming it - so producers need not each write it?
+
+Found
+: schemars 1.x generates draft-07 (SchemaSettings::draft07). expect-test 1.5's expect_file! compares and rewrites (UPDATE_EXPECT=1), but its path is bound to the source file calling the macro, so a library cannot hold a file for its caller; it knows no schema. insta keeps its own .snap files, not the file the data names. rmcp (UPDATE_SCHEMA env) and pathlint (a gen_schema binary) each hand-roll the same ten lines with their own draft and variable. No crate writes the #:schema / $schema / yaml-language-server line at a tag. So the missing part is small: hold::<T>(path) under CARGO_MANIFEST_DIR with UPDATE_SCHEMAS=1, named() for the line in TOML, JSON, YAML and EDN, raw_url() at the tag - built as grenudi/schema-from-types (v0.1.0, v0.1.1 after review: CRLF, BOM, naming twice the same). Proven in tad-engine 0.10.0: tables.schema.json and tad.schema.json held by one test each; the 14 tables.toml under ~/Projects keep to it, a table without fields is refused.
+
+About
+: data-schemas
