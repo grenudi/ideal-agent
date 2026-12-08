@@ -1406,10 +1406,10 @@ Status
 : open
 
 Note
-: one-research's composed pages are its own table, record, query and a compose script whose loop ideal-agent's shell-logic check refuses in a new .sh; asked ikb's owner (2026-12-08) whether they belong in idealkb. Until then the page is research/claude-code/2026-12-08/README.md.
+: Blocked: no composing in ikb or idealkb (ikb's owner via the Top, 2026-12-08). Until it moves there, the page is research/claude-code/2026-12-08/README.md.
 
 Waits
-: ikb's owner: whether composed pages become idealkb's generic part; a structure review (the steward's way)
+: composing moving into ikb (ikb's owner's work, raised by the Top): ikb and idealkb have no composed-page command or compose script - one-research's is its own (ikb's owner, 2026-12-08); then a structure review (the steward's way)
 
 About
 : ideal-agent
