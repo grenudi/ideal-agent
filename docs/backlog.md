@@ -1504,3 +1504,22 @@ Opened
 
 Needs
 : research
+
+
+<a id="card-builders-home"></a>
+### A builder started from a card works in the worktree home: owners propose with use_worktree false, the builder makes its own worktree with branch ROLE/PURPOSE
+
+Status
+: open
+
+Note
+: Seen 2026-12-08: argenv's builders, started from lc-a-o's cards, got the app's own worktrees inside the repository (argenv/.claude/worktrees/eloquent-morse-79ec31, branch claude/loving-williams-55c123), outside ${AGENT_WORKTREES:-~/.local/share/agent-worktrees} and off the ROLE/PURPOSE branch rule. The Top removed the leftover. The lane-coordinator card and orchestrate-agents say: a proposed session for a builder passes use_worktree false (a session in the main clone), and the builder's first step is branch ROLE/PURPOSE.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-08
+
+Needs
+: build
