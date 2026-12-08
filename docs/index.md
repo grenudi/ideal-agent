@@ -10,7 +10,7 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Landscape](landscape.md): 12
-- [Moments](moments.md): 3
+- [Moments](moments.md): 4
 - [Practices](practices.md): 49
 - [Research](research.md): 48
 - [Routes](routes.md): 7
@@ -21,6 +21,6 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0
-- [Turns](turns.md): 30
+- [Turns](turns.md): 31
 - [Upstream Items](upstream_items.md): 1
 - [Upstreams](upstreams.md): 1

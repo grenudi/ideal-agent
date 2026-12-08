@@ -5,7 +5,7 @@ use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
     adapter, guard, hook_output, ide_hint, ide_use, idea, layout, moments, practices, precompact,
-    prune, roles, session_work, shell_logic, start_env, stop,
+    prune, roles, schemas, session_work, shell_logic, start_env, stop,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -59,6 +59,7 @@ pub struct Given {
     realised: bool,
     diff: Option<String>,
     repo: Option<PathBuf>,
+    changed_from: Option<String>,
 }
 
 impl Given {
@@ -101,6 +102,7 @@ impl Given {
             realised: get(&Contract::REALISED).is_some_and(|v| v == "true"),
             diff: get(&Contract::DIFF),
             repo: get(&Contract::REPO).map(PathBuf::from),
+            changed_from: get(&Contract::CHANGED_FROM),
         }
     }
 
@@ -653,6 +655,21 @@ pub fn adapter(given: &Given) -> Result<()> {
         (false, true) => refuse_any(adapter::check(&root, version)?, "adapter"),
         _ => anyhow::bail!("say one: --write or --check"),
     }
+}
+
+/// The data files and their schemas: each one that does not keep the practice, and with --check exit 1 on a
+/// refusal.
+pub fn schemas(given: &Given) -> Result<()> {
+    let (asked, findings) = schemas::check(
+        &given.repo(),
+        given.changed_from.as_deref(),
+        schemas::Reach::Network,
+    )?;
+    print!("{}", schemas::report(asked, &findings));
+    if given.check && findings.iter().any(|f| f.refused) {
+        std::process::exit(1);
+    }
+    Ok(())
 }
 
 /// Print each problem and exit 1 when there is one.

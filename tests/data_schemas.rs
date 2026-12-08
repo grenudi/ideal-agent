@@ -1,9 +1,8 @@
 //! What the practice "a data file names the schema generated from its types" must hold, from research
 //! data-schemas (2026-12-08): a data file of our own format that names no schema is refused, one that names its
 //! schema and keeps to it is allowed, one off its schema is refused, a tool-owned file is not asked, and the
-//! moment that says the practice reaches every data-file extension. All fail today and are ignored until items
-//! data-schema-check and moment-path-alternatives land: `cargo test --test data_schemas -- --ignored` shows
-//! where they stand.
+//! moment that says the practice reaches every data-file extension. Written failing before items
+//! data-schema-check and moment-path-alternatives were built; they hold them now.
 use ideal_agent::moments;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -54,7 +53,6 @@ const SCHEMA: &str = r#"{
 "#;
 
 #[test]
-#[ignore = "item data-schema-check: ideal-agent has no schemas command yet"]
 fn a_data_file_without_its_schema_is_refused() {
     let dir = repo("none", &[("conf.toml", "name = \"x\"\n")]);
     let (passed, said) = check(&dir);
@@ -66,7 +64,6 @@ fn a_data_file_without_its_schema_is_refused() {
 }
 
 #[test]
-#[ignore = "item data-schema-check: ideal-agent has no schemas command yet"]
 fn a_data_file_naming_its_schema_and_keeping_to_it_is_allowed() {
     let dir = repo(
         "kept",
@@ -93,7 +90,6 @@ fn a_data_file_naming_its_schema_and_keeping_to_it_is_allowed() {
 }
 
 #[test]
-#[ignore = "item data-schema-check: ideal-agent has no schemas command yet"]
 fn a_data_file_off_its_schema_is_refused() {
     let dir = repo(
         "off",
@@ -111,7 +107,6 @@ fn a_data_file_off_its_schema_is_refused() {
 }
 
 #[test]
-#[ignore = "item data-schema-check: a URL into this repository at any ref is read from the working tree, offline"]
 fn a_url_into_this_repository_is_read_from_its_own_file() {
     // the line other repositories copy: raw.githubusercontent.com at a tag; here, in the producer, it resolves to
     // the committed file (the local backup), so the check runs offline against the types of this commit
@@ -140,7 +135,6 @@ fn a_url_into_this_repository_is_read_from_its_own_file() {
 }
 
 #[test]
-#[ignore = "item moment-path-alternatives: a moment's path is one substring today"]
 fn the_moment_reaches_every_data_file_extension() {
     let (rows, skipped) = moments::parse(
         r#"{"id":"data-file-names-its-schema","event":"after-tool","tools":"Edit|Write","path":".toml|.json|.yaml|.yml|.edn","says":"x","once":"session","why":"x"}"#,
@@ -157,4 +151,73 @@ fn the_moment_reaches_every_data_file_extension() {
         assert!(rows[0].is_for(&event(path)), "not said for {path}");
     }
     assert!(!rows[0].is_for(&event("/r/src/a.rs")));
+}
+
+#[test]
+fn the_guard_refuses_a_land_adding_a_file_that_names_no_schema() {
+    let dir = repo("guard", &[("schema/conf.schema.json", SCHEMA)]);
+    let git = |args: &[&str]| {
+        assert!(Command::new("git")
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .current_dir(&dir)
+            .status()
+            .unwrap()
+            .success())
+    };
+    git(&["commit", "-q", "-m", "base"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let land = |command: &str| {
+        ideal_agent::guard::hook(
+            &json!({"tool_name": "Bash", "cwd": dir, "tool_input": {"command": command}})
+                .to_string(),
+        )
+    };
+    std::fs::write(dir.join("conf.toml"), "name = \"x\"\n").unwrap();
+    let why = land("land").expect("a land adding conf.toml with no schema line was let through");
+    assert!(why.contains("conf.toml"), "{why}");
+    assert!(land("LAND_SCHEMA_OK=1 land").is_none());
+    assert!(land("git status").is_none());
+    std::fs::write(
+        dir.join("conf.toml"),
+        "#:schema ./schema/conf.schema.json\nname = \"x\"\n",
+    )
+    .unwrap();
+    assert_eq!(land("land"), None, "a file naming its schema was refused");
+}
+
+#[test]
+fn since_a_ref_only_a_file_the_change_adds_is_refused_for_naming_none() {
+    // debts only shrink: an old file naming no schema, changed, is said and let through; a new one is refused
+    let dir = repo("changed", &[("old.toml", "a = 1\n")]);
+    let git = |args: &[&str]| {
+        assert!(Command::new("git")
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .current_dir(&dir)
+            .status()
+            .unwrap()
+            .success())
+    };
+    git(&["commit", "-q", "-m", "base"]);
+    git(&["tag", "base"]);
+    std::fs::write(dir.join("old.toml"), "a = 2\n").unwrap();
+    let run = || {
+        let out = Command::new(env!("CARGO_BIN_EXE_ideal-agent"))
+            .args(["schemas", "--check", "--changed-from", "base"])
+            .current_dir(&dir)
+            .output()
+            .unwrap();
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&out.stdout).to_string(),
+        )
+    };
+    let (passed, said) = run();
+    assert!(passed, "an old debt stopped the change: {said}");
+    assert!(said.contains("old.toml"), "the debt is not said: {said}");
+    std::fs::write(dir.join("new.toml"), "b = 1\n").unwrap();
+    let (passed, said) = run();
+    assert!(!passed, "a new file naming no schema passed: {said}");
+    assert!(said.contains("new.toml"), "{said}");
 }

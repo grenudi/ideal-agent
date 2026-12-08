@@ -89,7 +89,7 @@ pub fn parse(text: &str) -> (Vec<Moment>, Vec<(usize, String)>) {
 impl Moment {
     /// Whether a tool call's event is this moment's act: its tool among `tools` (a name ending in `*` a
     /// prefix), a simple command of its Bash line beginning with `command`, the path its file tool names
-    /// holding `path`.
+    /// holding `path` (`|`-separated alternatives, as `tools` takes: `.toml|.json`).
     pub fn is_for(&self, event: &Value) -> bool {
         let tool = event["tool_name"].as_str().unwrap_or("");
         let named = self
@@ -110,7 +110,7 @@ impl Moment {
                 ["file_path", "notebook_path", "path"]
                     .iter()
                     .filter_map(|k| input[k].as_str())
-                    .any(|f| f.contains(p))
+                    .any(|f| p.split('|').map(str::trim).any(|alt| f.contains(alt)))
             })
     }
 

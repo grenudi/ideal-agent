@@ -15,6 +15,9 @@
 //!     (or naming a path there) other than git, `branch` and a few that only look around, and Read, Grep and Glob
 //!     of its paths: what a role acts on is origin/main, read in a worktree of its own or with `git show`
 //!     (decision 2026-11-19-roles-act-on-origin-main); `SHARED_CLONE_OK=1` lets a deliberate one through
+//!   - `land` of a branch adding a data file that names no schema, or changing one off its schema
+//!     (`ideal-agent schemas --changed-from origin/main`; the canon's practice schema-from-the-types);
+//!     `LAND_SCHEMA_OK=1` lets a deliberate one through
 //!
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
@@ -47,6 +50,7 @@ pub fn hook(input: &str) -> Option<String> {
                 &behind,
                 &loose_in_projects,
             )
+            .or_else(|| land_dirs(command, &cwd).iter().find_map(|d| off_schema(d)))
         }
         Some("Write" | "Edit" | "MultiEdit" | "NotebookEdit") => {
             let input = &event["tool_input"];
@@ -66,6 +70,78 @@ pub fn hook(input: &str) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// Where each `land` of a shell line runs (a `cd` before it moved there, or the DIR it names), unless it runs
+/// with LAND_SCHEMA_OK=1 (assigned on its command or exported before it) or only prints its help or lands a
+/// waiting release PR.
+pub fn land_dirs(command: &str, cwd: &Path) -> Vec<PathBuf> {
+    const DELIBERATE: &str = "LAND_SCHEMA_OK=1";
+    let mut here = cwd.to_path_buf();
+    let mut exported = false;
+    let mut dirs = Vec::new();
+    for raw in simple_commands(command) {
+        if raw.first().is_some_and(|w| w == "export") && raw.iter().any(|w| w == DELIBERATE) {
+            exported = true;
+        }
+        let deliberate = exported || raw.iter().any(|w| w == DELIBERATE);
+        let words = unwrapped(&raw);
+        let Some(first) = words.first() else { continue };
+        let program = first.rsplit('/').next().unwrap_or(first);
+        let args = &words[1..];
+        if program == "cd" {
+            here = expand_path(args.first().map_or("~", String::as_str), &here);
+            continue;
+        }
+        if program != "land"
+            || deliberate
+            || args
+                .iter()
+                .any(|a| matches!(a.as_str(), "-h" | "--help" | "--release"))
+        {
+            continue;
+        }
+        let mut dir = here.clone();
+        let mut rest = args.iter();
+        while let Some(a) = rest.next() {
+            match a.as_str() {
+                "--manual" | "--tag" | "--move" => {
+                    rest.next();
+                }
+                a if a.starts_with('-') => {}
+                a => dir = expand_path(a, &here),
+            }
+        }
+        dirs.push(dir);
+    }
+    dirs
+}
+
+/// Why a land there is refused: a data file its branch adds or changes since origin/main that names no schema
+/// or is off it (ideal-agent schemas; the canon's practice schema-from-the-types). Read offline, within the
+/// hook's time; a check that cannot run lets the land through and says so on standard error.
+fn off_schema(dir: &Path) -> Option<String> {
+    let (asked, findings) = match crate::schemas::check(
+        dir,
+        Some("origin/main"),
+        crate::schemas::Reach::Offline,
+    ) {
+        Ok(found) => found,
+        Err(e) => {
+            eprintln!(
+                    "ideal-agent guard: the schema check before land did not run in {}: {e:#} - land goes on unchecked",
+                    dir.display()
+                );
+            return None;
+        }
+    };
+    findings.iter().any(|f| f.refused).then(|| {
+        format!(
+            "`land` is refused: {}LAND_SCHEMA_OK=1 lands it anyway, for a file whose producer has no schema yet - \
+             name its item in the commit.",
+            crate::schemas::report(asked, &findings)
+        )
+    })
 }
 
 /// The clone a path is in and how many commits its HEAD is behind its local origin/main, when the path is in a
@@ -798,6 +874,35 @@ mod tests {
             "land",
         ] {
             assert!(says(c, "feat").is_none(), "allowed: {c}");
+        }
+    }
+
+    #[test]
+    fn a_land_is_checked_where_it_runs() {
+        let at = |c: &str| land_dirs(c, Path::new("/w"));
+        assert_eq!(at("land"), vec![PathBuf::from("/w")]);
+        assert_eq!(
+            at("git commit -m 'no LAND_SCHEMA_OK=1 here' && land"),
+            vec![PathBuf::from("/w")],
+            "a message naming the escape is not the escape"
+        );
+        assert_eq!(
+            at("cd /r/x && land --no-manual"),
+            vec![PathBuf::from("/r/x")]
+        );
+        assert_eq!(
+            at("land --manual \"by hand\" --tag v1 sub"),
+            vec![PathBuf::from("/w/sub")]
+        );
+        for c in [
+            "land --help",
+            "land --release",
+            "LAND_SCHEMA_OK=1 land",
+            "export LAND_SCHEMA_OK=1 && cd /r && land",
+            "git log --grep land",
+            "echo land",
+        ] {
+            assert!(at(c).is_empty(), "{c}");
         }
     }
 
