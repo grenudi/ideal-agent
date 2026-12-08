@@ -6,6 +6,11 @@
 
 use std::path::Path;
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_WAYS_BOUND_TO_MOMENTS,
+    "6714d77c8012b2ea"
+);
+
 /// The most a hook says, in bytes: below the cut, with room to spare (research use-claude-fully).
 pub const BUDGET: usize = 9_500;
 

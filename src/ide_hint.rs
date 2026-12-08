@@ -8,6 +8,15 @@
 use crate::ide_use::{self, BRIDGE};
 use serde_json::Value;
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_THE_IDE_AT_THE_MOMENT,
+    "1f4d1b701081e009"
+);
+crate::realises!(
+    crate::ideas::D_2026_12_08_RUST_THROUGH_THE_IDE,
+    "3198e64a0687a5ba"
+);
+
 /// The IDE tools a session loads before its first Rust step, in the order the cards name them.
 const TOOLS: [&str; 3] = ["references", "diagnostics", "rename_symbol"];
 

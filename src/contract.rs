@@ -2,6 +2,20 @@
 //! parsing, the help, the shell completions and the man page all come from these declarations.
 use argenv_resolve::*;
 
+// the commands' and inputs' summaries say the ideas their commands realise
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_08_THE_IDE_AT_THE_MOMENT,
+    "1f4d1b701081e009"
+);
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_08_RUST_THROUGH_THE_IDE,
+    "3198e64a0687a5ba"
+);
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_08_THE_IDEA_PINNED_IN_THE_CODE,
+    "2a396822aab992e3"
+);
+
 /// Every command.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Command {
@@ -17,6 +31,8 @@ pub enum Command {
     Precompact,
     Stop,
     Moment,
+    Ideas,
+    Adapter,
     Completions,
     Man,
 }
@@ -35,6 +51,8 @@ impl Command {
         Command::Precompact,
         Command::Stop,
         Command::Moment,
+        Command::Ideas,
+        Command::Adapter,
         Command::Completions,
         Command::Man,
     ];
@@ -54,6 +72,8 @@ impl Command {
             Command::Precompact => "precompact",
             Command::Stop => "stop",
             Command::Moment => "moment",
+            Command::Ideas => "ideas",
+            Command::Adapter => "adapter",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -74,6 +94,8 @@ impl Command {
             Command::Precompact => "PreCompact hook (the event on standard input): tell the summary to keep the session's task - its role, the brief's Name and Brief path, the places it worked in with their branch and what is not landed there, the step in hand and what is owed to whom (backlog item precompact-keeps-task); its standard output becomes the summary's instructions",
             Command::Stop => "Stop hook (the event on standard input): when a place the session wrote in (Edit, Write, NotebookEdit) holds changes not committed or commits not on origin/main, keep the turn going once with a reason naming them - land, or say why they stay (backlog item guard-stop-unlanded); the same state is named once, and never while already continuing from a Stop hook",
             Command::Moment => "PostToolUse hook (the event on standard input): each way bound to this act's moment in the plugin's data/moments.json said as added context - its words and its practice, once per session or at every such act; a row built in (ide-hint) by its own condition (backlog item ways-at-their-moment); never refuses",
+            Command::Ideas => "The ideas of the base pinned in its code (decision 2026-12-08-the-idea-pinned-in-the-code): --write writes src/ideas.rs, a stamp per decision, practice and moment; --check names each realises! pin whose idea moved (both stamps and how to read the change), each citation of a superseded, retired or unknown idea, and a stale src/ideas.rs, exit 1; --diff ID shows the idea as pinned beside the idea now; --stamp prints each idea's stamp; --realised each idea's pins",
+            Command::Adapter => "Claude Code's adapter rendered from the program: hooks/hooks.json from its typed hook list, .claude-plugin/plugin.json and marketplace.json with its version; --write writes them, --check exits 1 naming each that differs",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -171,9 +193,65 @@ contract! {
     CHECK: String, Command = Input {
         key:         "check",
         ty:          Type::Bool,
-        subcommands: &[Command::IdeUse],
+        subcommands: &[Command::IdeUse, Command::Ideas, Command::Adapter],
         arg:         Some(Arg::long("check")),
-        summary:     "Exit 1 when a session read changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide)",
+        summary:     "Check, exit 1 on what fails: ide-use, a session read that changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide); ideas, a moved pin, a gone or unknown idea cited, a stale src/ideas.rs; adapter, a file not as rendered",
+        ..Input::EMPTY
+    };
+    /// Whether ideas and adapter write what they generate.
+    WRITE: String, Command = Input {
+        key:         "write",
+        ty:          Type::Bool,
+        subcommands: &[Command::Ideas, Command::Adapter],
+        arg:         Some(Arg::long("write")),
+        summary:     "Write the generated files: src/ideas.rs (ideas), or Claude's hooks.json, plugin.json and marketplace.json (adapter)",
+        ..Input::EMPTY
+    };
+    /// Whether ideas prints the stamps.
+    STAMP: String, Command = Input {
+        key:         "stamp",
+        ty:          Type::Bool,
+        subcommands: &[Command::Ideas],
+        arg:         Some(Arg::long("stamp")),
+        summary:     "Print each idea's id and stamp, one per line",
+        ..Input::EMPTY
+    };
+    /// Whether ideas lists the pins per idea.
+    REALISED: String, Command = Input {
+        key:         "realised",
+        ty:          Type::Bool,
+        subcommands: &[Command::Ideas],
+        arg:         Some(Arg::long("realised")),
+        summary:     "Print each pinned idea with the places that realise it (its realises! lines)",
+        ..Input::EMPTY
+    };
+    /// The idea whose change ideas shows.
+    DIFF: String, Command = Input {
+        key:         "diff",
+        ty:          Type::String,
+        subcommands: &[Command::Ideas],
+        arg:         Some(Arg { value_name: "ID", ..Arg::long("diff") }),
+        summary:     "Show the idea ID as pinned in the code (found in git history by its stamp) beside the idea now, field by field",
+        ..Input::EMPTY
+    };
+    /// The repository ideas and adapter work on.
+    REPO: String, Command = Input {
+        key:         "repo",
+        ty:          Type::Path,
+        subcommands: &[Command::Ideas, Command::Adapter],
+        arg:         Some(Arg { value_name: "DIR", ..Arg::long("root") }),
+        summary:     "The repository to read and write (default: here)",
+        ..Input::EMPTY
+    };
+    /// Which agent's adapter.
+    TARGET: String, Command = Input {
+        key:         "target",
+        ty:          Type::Enum,
+        required:    true,
+        allowed:     &["claude"],
+        subcommands: &[Command::Adapter],
+        arg:         Some(Arg { value_name: "AGENT", ..Arg::positional(0) }),
+        summary:     "The agent whose adapter is rendered: claude",
         ..Input::EMPTY
     };
     /// Where Claude Code keeps the transcripts.

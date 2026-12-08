@@ -4,8 +4,8 @@ use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
-    guard, hook_output, ide_hint, ide_use, layout, moments, practices, precompact, prune, roles,
-    session_work, shell_logic, start_env, stop,
+    adapter, guard, hook_output, ide_hint, ide_use, idea, layout, moments, practices, precompact,
+    prune, roles, session_work, shell_logic, start_env, stop,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -54,6 +54,11 @@ pub struct Given {
     projects: Option<PathBuf>,
     home: Option<PathBuf>,
     runtime_dir: Option<PathBuf>,
+    write: bool,
+    stamp: bool,
+    realised: bool,
+    diff: Option<String>,
+    repo: Option<PathBuf>,
 }
 
 impl Given {
@@ -91,7 +96,17 @@ impl Given {
             projects: get(&Contract::PROJECTS).map(PathBuf::from),
             home: get(&Contract::HOME).map(PathBuf::from),
             runtime_dir: get(&Contract::RUNTIME_DIR).map(PathBuf::from),
+            write: get(&Contract::WRITE).is_some_and(|v| v == "true"),
+            stamp: get(&Contract::STAMP).is_some_and(|v| v == "true"),
+            realised: get(&Contract::REALISED).is_some_and(|v| v == "true"),
+            diff: get(&Contract::DIFF),
+            repo: get(&Contract::REPO).map(PathBuf::from),
         }
+    }
+
+    /// The repository ideas and adapter work on: --root, else here.
+    fn repo(&self) -> PathBuf {
+        self.repo.clone().unwrap_or_else(|| PathBuf::from("."))
     }
 
     fn practices(&self) -> (String, String) {
@@ -354,6 +369,10 @@ pub fn shell_logic(given: &Given) -> Result<()> {
     Ok(())
 }
 
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_08_RUST_THROUGH_THE_IDE,
+    "3198e64a0687a5ba"
+);
 /// Whether sessions worked on Rust through the IDE: the transcripts asked for, each session's line, the summary,
 /// and with --check a failure when one changed Rust by shell.
 pub fn ide_use(given: &Given) -> Result<()> {
@@ -593,6 +612,61 @@ fn session_name(transcript: &Path) -> String {
     }
 }
 
+/// The ideas pinned in the code: write the module, check the pins and citations, or show a stamp, a change or
+/// the realisations - one of them, asked by its flag.
+pub fn ideas(given: &Given) -> Result<()> {
+    let root = given.repo();
+    let asked = [
+        given.write,
+        given.check,
+        given.diff.is_some(),
+        given.stamp,
+        given.realised,
+    ];
+    if asked.iter().filter(|a| **a).count() != 1 {
+        anyhow::bail!("say one: --write, --check, --diff ID, --stamp or --realised");
+    }
+    if given.write {
+        return idea::write(&root);
+    }
+    if given.check {
+        return refuse_any(idea::check(&root)?, "ideas");
+    }
+    if let Some(id) = &given.diff {
+        print!("{}", idea::diff(&root, id)?);
+        return Ok(());
+    }
+    if given.stamp {
+        print!("{}", idea::stamps(&root)?);
+        return Ok(());
+    }
+    print!("{}", idea::realised(&root)?);
+    Ok(())
+}
+
+/// Claude's adapter, rendered from the program: written, or checked against what is committed.
+pub fn adapter(given: &Given) -> Result<()> {
+    let root = given.repo();
+    let version = env!("CARGO_PKG_VERSION");
+    match (given.write, given.check) {
+        (true, false) => adapter::write(&root, version),
+        (false, true) => refuse_any(adapter::check(&root, version)?, "adapter"),
+        _ => anyhow::bail!("say one: --write or --check"),
+    }
+}
+
+/// Print each problem and exit 1 when there is one.
+fn refuse_any(problems: Vec<String>, what: &str) -> Result<()> {
+    if problems.is_empty() {
+        return Ok(());
+    }
+    for p in &problems {
+        println!("{p}");
+    }
+    eprintln!("ideal-agent {what}: {} to fix", problems.len());
+    std::process::exit(1);
+}
+
 /// Shell completions, from the contract.
 pub fn completions(given: &Given) -> Result<()> {
     let shell = given
@@ -667,6 +741,10 @@ fn read_event() -> serde_json::Value {
     serde_json::from_str(&input).unwrap_or(serde_json::Value::Null)
 }
 
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_02_AGENT_ENV_THROUGH_A_STABLE_LINK,
+    "d29a589d2eb151d9"
+);
 /// Name the neutral start (scripts/agent-env) in the session's environment file, once, through the link that
 /// outlives the plugin's versions (start_env; decision 2026-12-02-agent-env-through-a-stable-link).
 fn agent_env(file: &Path, root: &Path) {

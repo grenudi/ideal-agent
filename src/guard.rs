@@ -22,6 +22,10 @@ use crate::shell::{simple_commands, unwrapped};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+crate::realises!(
+    crate::ideas::D_2026_11_19_ROLES_ACT_ON_ORIGIN_MAIN,
+    "d763f4e7e64b0eb1"
+);
 /// Reads the hook's event on standard input; refuses with exit 2, or lets the command run.
 pub fn hook(input: &str) -> Option<String> {
     let event: serde_json::Value = serde_json::from_str(input).unwrap_or_default();
@@ -443,6 +447,7 @@ fn b4_sends(args: &[String]) -> bool {
     }
 }
 
+crate::realises!(crate::ideas::P_21_NO_NEW_PYTHON, "41bc56ebfc3a5990");
 /// The Python tools the author approved for agents to install, each a narrow, named exception to practice 21:
 /// dtschema and yamllint for the kernel's dt_binding_check and dtbs_check (the author, 2026-11-19: "its ok to
 /// run python if its required"; approved by name 2026-11-30, "its basically a gate keeper for upstreaming"). b4 and patatt (2026-11-30) come from the distribution's packages and are run,
@@ -454,6 +459,10 @@ fn is_python(program: &str) -> bool {
     matches!(bare, "python" | "pip" | "pipx" | "ipython" | "pypy")
 }
 
+crate::realises!(
+    crate::ideas::D_2026_11_19_PYTHON_TOOLS_RUN_NOT_WRITTEN,
+    "7fe4765e37238826"
+);
 /// Installing a third-party tool a step requires, in an environment of its own under ~/.local: `pipx`
 /// managing packages by name, `python -m venv` making one under ~/.local, or such a venv's own `bin/pip`
 /// installing packages by name (decision 2026-11-19-python-tools-run-not-written). A path, a requirements file

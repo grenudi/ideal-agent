@@ -1,6 +1,6 @@
 #!/bin/sh
-# The workarounds, read as one (decision 2026-11-18-workarounds-read-as-one, after 2026-11-18-fork-first-workarounds-named
-# and 2026-11-18-our-fork-ships-the-fix): every `WORKAROUND(ITEM)` marker where a workaround stands - a script's
+# The workarounds, read as one (decision 2026-11-18-workarounds-read-as-one, after 2026-11-18-our-fork-ships-the-fix
+# and 2026-11-18-workarounds-reads-sites-items-and-way-out): every `WORKAROUND(ITEM)` marker where a workaround stands - a script's
 # line, a lane's rule, a kernel command line - with its item, the item's state and its way out. ITEM is an upstream
 # item (BASE's upstream_items) or a backlog item (BASE's backlog: our own work). Records and pages are not sites:
 # lines under data/, docs/ or research/ of a PATH are skipped, and so is the placeholder `item-id`.

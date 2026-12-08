@@ -11,6 +11,11 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::path::Path;
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_WAYS_BOUND_TO_MOMENTS,
+    "6714d77c8012b2ea"
+);
+
 pub const BUILT_IN: &str = include_str!("../data/moments.json");
 
 /// One way bound to its moment: a row of data/moments.json.

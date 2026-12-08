@@ -8,6 +8,16 @@
 use crate::{hook_output, practices};
 use std::path::{Path, PathBuf};
 
+crate::realises!(
+    crate::ideas::D_2026_11_17_ROLES_AS_AGENT_CARDS,
+    "03c67db4579d8a0e"
+);
+// the name a brief gives is read in its form ABBR--ROLE--DOMAIN--PURPOSE, and in older ones (name_in)
+crate::realises!(
+    crate::ideas::D_2026_12_07_ABBR_ROLE_DOMAIN_PURPOSE,
+    "002ce9a32c97ee5d"
+);
+
 /// How many lines at a prompt's head may name the role, the name and the domain's practices.
 const HEAD: usize = 8;
 
@@ -260,6 +270,10 @@ const BRIEF_INLINE_MOST: usize = 3_000;
 /// The most the retired routes a brief names take of a start.
 const RETIRED_MOST: usize = 1_000;
 
+crate::realises!(
+    crate::ideas::D_2026_11_18_INSTRUCTIONS_NAME_INTENTS,
+    "092203be7e394fe8"
+);
 /// The retired routes a text still names - each with what does its work now - as a section to print after it,
 /// so a start sees the replacement where it would have followed the old route (decision
 /// 2026-11-18-instructions-name-intents). A line that says the route is retired or forbids it is not counted.
@@ -542,7 +556,8 @@ mod tests {
             name_in("**Name:** `walleye-lane`").as_deref(),
             Some("walleye-lane")
         );
-        // ROLE--PURPOSE, decision 2026-12-07-abbr-role-purpose
+        // a name of the older form ROLE--PURPOSE is still read (ABBR--ROLE--DOMAIN--PURPOSE now, decision
+        // 2026-12-07-abbr-role-domain-purpose)
         assert_eq!(
             name_in("Name: lane-coordinator--walleye").as_deref(),
             Some("lane-coordinator--walleye")

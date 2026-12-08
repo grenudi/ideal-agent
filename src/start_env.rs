@@ -2,6 +2,15 @@
 //! outlives the plugin's versions (decisions 2026-11-17-a-neutral-start, 2026-12-02-agent-env-through-a-stable-link).
 use std::path::{Path, PathBuf};
 
+crate::realises!(
+    crate::ideas::D_2026_11_17_A_NEUTRAL_START,
+    "c2e6c1996e8d268f"
+);
+crate::realises!(
+    crate::ideas::D_2026_12_02_AGENT_ENV_THROUGH_A_STABLE_LINK,
+    "d29a589d2eb151d9"
+);
+
 /// The start's name: the script in the plugin (scripts/agent-env), and the link in the state home.
 pub const NAME: &str = "agent-env";
 

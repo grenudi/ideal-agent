@@ -9,6 +9,11 @@ use crate::roles::Named;
 use crate::session_work::Place;
 use std::path::Path;
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_WAYS_BOUND_TO_MOMENTS,
+    "6714d77c8012b2ea"
+);
+
 /// What a session was given at its start, as the start kept it.
 #[derive(Debug, Clone, Copy)]
 pub enum Given<'a> {
