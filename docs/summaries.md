@@ -86,7 +86,7 @@ Date
 : 2026-12-08
 
 Says
-: Proposed, for the author: a software practice is stated once in the canon and applied by ideal-agent at the act (decision 2026-12-08-software-practices-stated-in-the-canon); a data file names the draft-07 schema generated from its types, committed in the producer with a freshness test, at raw GitHub at the producer's tag (decision 2026-12-08-a-data-file-names-its-generated-schema). 35 of 772 own data files name one today (research data-schemas). Next: data-schema-check, its failing tests in tests/data_schemas.rs; handed over in data-schemas-how-it-stands.
+: Taken by the author 2026-12-08 (turn 2026-12-08-214820): a software practice is stated once in the canon and applied by ideal-agent (decision 2026-12-08-software-practices-stated-in-the-canon); a data file names the draft-07 schema generated from its types at raw GitHub at the producer's tag (decision 2026-12-08-a-data-file-names-its-generated-schema). The canon holds schema-from-the-types (software-engineering-canon#56). ideal-agent 0.3.106 applies it: ideal-agent schemas, the guard before land (a new data file naming none, or one off its schema), moment data-file-names-its-schema, skill write-code-by-the-canon with schema.md. Producers' items in data-schemas-owners; data-schema-editor-probe is rust-ide-one's.
 
 Condenses
 : 2026-12-08-a-data-file-names-its-generated-schema, 2026-12-08-software-practices-stated-in-the-canon, data-schemas, data-schemas-how-it-stands, practices-home

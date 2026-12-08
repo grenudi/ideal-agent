@@ -1632,10 +1632,10 @@ Proof
 ### Each producer publishes the schema of its format and its files name it
 
 Status
-: open
+: in-progress
 
 Note
-: tad-engine: tables.toml, tad.toml (rust-ide-one item rust-ide-schema-tad); ideal-knowledge-base: idealkb.toml (rust-ide-schema-idealkb; its owner agreed it owns the format); lab-tools: install plans and composition JSON unpinned, 31 pins at main moved to tags (rust-ide-schema-pins-missing); rhizoid: commit the schema it derives for *.graph.toml; snapall: $schema in snapall.argenv.json; conveyor and oco.toml: writer not known yet. Measured in research/data-schemas/2026-12-08/measured.md.
+: Filed 2026-12-08, each by id, the practice not copied: tad-engine schema-of-the-declaration (creation-guidelines/tad-engine#99, landed); lab-tools lab-tools-files-name-their-schema (linux-phone-oco/docs#1297, landed); snapall backlog G (grenudi/snapall#199, open: held by cargo-deny on serde_json advisories, whose bump grenudi/snapall#200 is itself held by snapall backlog 8, the rpm repository test reading zstd metadata as gzip). idealkb's and rhizoid's are their owners', told by the Top; rust-ide-one's rust-ide-schema-tad, -idealkb and -pins-missing carry three. Done when each producer's freshness test is on its main.
 
 Waits
 : each producer's owner, messages from the Top
