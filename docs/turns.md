@@ -465,3 +465,19 @@ Text
 
 About
 : use-claude-fully
+
+
+<a id="2026-12-08-183739"></a>
+### 2026-12-08-183739
+
+At
+: 2026-12-08T18:37:39+00:00
+
+By
+: author
+
+Text
+: yes, lets start it, and lets look , research design, how these tools, like plugins, configs, hooks, levers and so on can be generated so to speak, from a rust program, made in a way we were researching, where what we currently have in ideal-agents is an idea, concepts and the program implements them, and claude is one of adapters. and this program maintains transparent links from the idea source to the implementation, without copying it, so it doesnt drift, and so that on idea change we can notice it in the program, during coding, compilation or something by having the idea pinned and seing that a pin moved or something (again need to think how to best organize this)
+
+About
+: hook-output-under-cut

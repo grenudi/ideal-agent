@@ -1300,10 +1300,10 @@ Proof
 ### What a hook says fits under Claude Code's ~10 KB cut: every role's first prompt and every practice whole, larger parts named by pointer
 
 Status
-: open
+: done
 
 Note
-: patrol's start is 10,871 B (2026-12-08); 258 starts were cut to a 2 KB preview in 14 days. Next: trim patrol's card or give practices by pointer above the budget (9,500 B), then un-ignore the test.
+: Every hook's output fitted under 9,500 B in code (src/hook_output.rs): a role's practices shortened at a word to the room left by its card and brief, anything over written whole to the session's state and pointed at. tests/claude_adapter.rs every_roles_first_prompt_fits_under_the_cut un-ignored, with patrol and a 1,500 B brief. The author's go: turn 2026-12-08-183739.
 
 Waits
 : the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)

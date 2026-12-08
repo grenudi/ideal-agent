@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 /// Claude Code keeps a hook's output whole up to about 10,000 characters; above, the session gets a 2 KB
 /// preview and a file path (measured 2026-12-08 in 14 days of transcripts: 9,889 B was the largest kept whole,
 /// 10.6 KB the smallest cut; 258 role outputs cut). The budget leaves room below it.
-const HOOK_OUTPUT_BUDGET: usize = 9_500;
+const HOOK_OUTPUT_BUDGET: usize = ideal_agent::hook_output::BUDGET;
 
 const ROLES: &[&str] = &[
     "coordinator",
@@ -68,7 +68,6 @@ fn first_prompt(state: &PathBuf, session: &str, prompt: &str) -> String {
 }
 
 #[test]
-#[ignore = "fails until backlog item hook-output-under-cut: patrol's card and practices come to 10,871 B (2026-12-08)"]
 fn every_roles_first_prompt_fits_under_the_cut() {
     let s = state("cut");
     let mut over = Vec::new();
@@ -85,6 +84,25 @@ fn every_roles_first_prompt_fits_under_the_cut() {
         if out.len() > HOOK_OUTPUT_BUDGET {
             over.push(format!("{role} {} B", out.len()));
         }
+    }
+    // the largest role with a brief whose first paragraph is as long as a start keeps (1,500 B)
+    let brief = s.join("brief.md");
+    std::fs::write(
+        &brief,
+        format!("# A brief\n\nRole: patrol\n\n{}\n", "word ".repeat(400)),
+    )
+    .unwrap();
+    let out = first_prompt(
+        &s,
+        "cut-brief",
+        &format!("Role: patrol\nName: x\nBrief: {}", brief.display()),
+    );
+    assert!(
+        out.contains("## Your brief"),
+        "patrol with a brief: no brief"
+    );
+    if out.len() > HOOK_OUTPUT_BUDGET {
+        over.push(format!("patrol with a brief {} B", out.len()));
     }
     let none = first_prompt(&s, "cut-none", "no role named");
     if none.len() > HOOK_OUTPUT_BUDGET {
