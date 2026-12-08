@@ -1935,3 +1935,133 @@ Url
 
 Takes
 : A git marketplace is copied at install with no build step, cached by version: generated plugin files must be committed; hooks may be inline in plugin.json
+
+
+<a id="schemars"></a>
+### Schemars: generate JSON Schema from Rust types
+
+Url
+: https://graham.cool/schemars/
+
+Takes
+: 1.x emits 2020-12 by default, draft-07 by SchemaSettings; reads serde attributes
+
+
+<a id="cargo-util-schemas"></a>
+### Cargo: cargo-util-schemas, manifest.schema.json and its test
+
+Url
+: https://github.com/rust-lang/cargo/blob/master/crates/cargo-util-schemas/src/manifest/mod.rs
+
+Takes
+: the schema generated from TomlManifest, committed, held equal by a snapbox test in CI
+
+
+<a id="tombi-json-schema"></a>
+### Tombi: JSON Schema
+
+Url
+: https://tombi-toml.github.io/tombi/main/docs/json-schema/
+
+Takes
+: #:schema first, then tombi.toml, then SchemaStore; drafts 07 to 2020-12; strict by default; 24 h cache, --offline
+
+
+<a id="taplo-directives"></a>
+### Taplo: directives
+
+Url
+: https://taplo.tamasfe.dev/configuration/directives.html
+
+Takes
+: #:schema with a URL or a path relative to the document
+
+
+<a id="vscode-json"></a>
+### Visual Studio Code: JSON editing
+
+Url
+: https://code.visualstudio.com/docs/languages/json
+
+Takes
+: $schema and json.schemas; drafts 4-7 full, 2019-09 and 2020-12 limited
+
+
+<a id="zed-json"></a>
+### Zed: JSON
+
+Url
+: https://zed.dev/docs/languages/json
+
+Takes
+: json-language-server schemas with fileMatch and url, ./ from the worktree
+
+
+<a id="yaml-language-server"></a>
+### Red Hat yaml-language-server
+
+Url
+: https://github.com/redhat-developer/yaml-language-server
+
+Takes
+: the # yaml-language-server: $schema= modeline, relative to the file; drafts 04 to 2020-12
+
+
+<a id="jsonschema-rs"></a>
+### jsonschema (Rust) and jsonschema-cli
+
+Url
+: https://github.com/Stranger6667/jsonschema
+
+Takes
+: validates drafts 4 to 2020-12; the CLI reads an instance's own $schema and exits 3 when it names none
+
+
+<a id="github-raw-limits"></a>
+### GitHub: updated rate limits for unauthenticated requests
+
+Url
+: https://github.blog/changelog/2025-05-08-updated-rate-limits-for-unauthenticated-requests/
+
+Takes
+: raw downloads limited without a published number since 2025-05
+
+
+<a id="github-immutable-releases"></a>
+### GitHub: immutable releases are generally available
+
+Url
+: https://github.blog/changelog/2025-10-28-immutable-releases-are-now-generally-available/
+
+Takes
+: a release's tag and assets locked; otherwise a tag can be moved
+
+
+<a id="schemastore-catalog"></a>
+### SchemaStore catalog
+
+Url
+: https://www.schemastore.org/api/json/catalog.json
+
+Takes
+: 1653 schemas, 932 hosted by their projects, 600 on raw GitHub, 557 at a branch, ~18 at a tag, 195 with versions
+
+
+<a id="kubeconform"></a>
+### kubeconform
+
+Url
+: https://github.com/yannh/kubeconform
+
+Takes
+: per-version generated schemas, strict ones apart, strict false positives
+
+
+<a id="malli"></a>
+### malli
+
+Url
+: https://github.com/metosin/malli
+
+Takes
+: malli to JSON Schema 2020-12 one way; no Rust tool writes malli or spec

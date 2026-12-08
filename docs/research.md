@@ -1097,3 +1097,66 @@ About
 
 Material
 : research/idea-to-code/2026-12-08/
+
+
+<a id="data-schemas"></a>
+### data-schemas
+
+Date
+: 2026-12-08
+
+Brief
+: Schemas generated from the types and held by a test work (Cargo, osfact, argenv); here 35 of 772 own data files name one, 2 of 42 repos generate one; raw GitHub at a tag serves them
+
+Question
+: The author's turn 2026-12-08-213154: is 'every data file our projects write names a schema generated from its types, used by every editor and check' a good practice, how is it generated, named, served and kept from drifting with zero friction, how does the world do it, and how far are we?
+
+Found
+: Good and proven: Cargo (cargo-util-schemas: manifest.schema.json from TomlManifest, a snapbox test in CI), rust-analyzer, osfact and argenv generate from their types and hold the committed file equal by a test; Zed generates at run time. The failure seen in the world is the hand-kept schema that drifts (SchemaStore's cargo.json). schemars 1.2.3 emits 2020-12 by default, draft-07 on request; Taplo checks draft 4-7 (built without 2020-12), VS Code 2020-12 only in part, Tombi 07-2020-12 and strict by default, the YAML server 04-2020-12. Files name a schema: TOML #:schema, JSON $schema, YAML the yaml-language-server modeline; EDN has no convention and no Rust malli/spec writer. raw.githubusercontent.com serves text/plain with max-age 300 and CORS, which no editor minds (600 of SchemaStore's 1653 schemas); tags move unless the release is immutable; most catalogue URLs follow a branch. jsonschema-cli exits 3 on a JSON naming no schema; nothing requires the line for TOML/YAML/EDN. Measured on the lab machine (42 of our repos): 772 own data files, 35 name a schema (all osfact/device TOML, raw URLs, 31 at main, 4 at tags); 9 schema files; generators with freshness tests only in lab-tools and argenv; rhizoid derives one and commits none; 544 tad rows have tables.toml as schema; no EDN tracked. Whether the committed schemas match their types today is not known yet (no generator on PATH). Not known yet: whether Tombi and Zed's JSON server resolve ./ in a schema line or fall back to a local copy offline.
+
+Sources
+: schemars,cargo-util-schemas,tombi-json-schema,taplo-directives,vscode-json,zed-json,yaml-language-server,jsonschema-rs,github-raw-limits,github-immutable-releases,schemastore-catalog,kubeconform,malli
+
+About
+: data-schemas
+
+Material
+: research/data-schemas/2026-12-08/
+
+
+<a id="practices-home"></a>
+### practices-home
+
+Date
+: 2026-12-08
+
+Brief
+: Software practices are stated once in the software-engineering canon and applied by ideal-agent at the act (moment, land check, skill); ikb stays a user, by its owner's word
+
+Question
+: The author's turn 2026-12-08-213154: where should specific software practices accumulate and be applied for sure - ideal-agent, ikb or the software-engineering canon - and how does a practice reach Claude at the right moment through ideal-agent's tooling?
+
+Found
+: The canon already holds general software practices (its practices table: id, name, description, shown_in; e.g. enforce-boundaries, adr, test-at-the-seams) and principles (parse-dont-validate), reached by the skill write-code-by-the-canon by id. ideal-agent's practices table is how agents work, read whole at every start (start weight 77-84k tokens measured), so a software practice there would cost every role. ikb's owner (2026-12-08, through the Top): ikb stays out - no schema record or table, no compose page; a record would copy a fact the canon owns; ikb is a user and owns idealkb.toml's format. Claude's auto memory holds no facts (decision 2026-12-08-ways-bound-to-moments). ideal-agent applies a way at its act: data/moments.json rows said by the after-tool hook (tools, a Bash command, one path substring - no alternatives yet), the guard before a tool, the Stop hook, land, skills; the adapter's hooks.json is rendered from src/adapter.rs and ideas are pinned by realises!. Missing for this practice: a check program (schemas --check), path alternatives in a moment, land running the check, the canon's row and the skill's pointer.
+
+About
+: data-schemas
+
+
+<a id="data-schemas-how-it-stands"></a>
+### data-schemas-how-it-stands
+
+Date
+: 2026-12-08
+
+Brief
+: Decided (proposed): practices in the canon, applied by ideal-agent; data files name a draft-07 schema generated from their types at raw GitHub at a tag; check, moment, land wait for the author's go
+
+Question
+: How the data-schemas question stands, for whoever takes it next
+
+Found
+: Research data-schemas and practices-home; decisions 2026-12-08-software-practices-stated-in-the-canon and 2026-12-08-a-data-file-names-its-generated-schema, both PROPOSED for the author. First step: data-schema-check (ideal-agent schemas --check), whose four failing tests are in tests/data_schemas.rs (ignored); moment-path-alternatives has the fifth. Then land-runs-schema-check and data-schema-moment. Outside this base: canon-schema-practice for the canon's owner, data-schemas-owners for each producer (tad-engine, ideal-knowledge-base, lab-tools, rhizoid, snapall), data-schema-editor-probe for rust-ide-one. Page for the author: research/data-schemas/2026-12-08/README.md. Not known yet: whether the committed schemas of lab-tools and argenv match their types today; whether Tombi and Zed's JSON server take ./ and fall back offline.
+
+About
+: data-schemas

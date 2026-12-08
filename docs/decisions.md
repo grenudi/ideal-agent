@@ -2291,3 +2291,65 @@ Scope
 
 Tracked by
 : idea-pins
+
+
+<a id="2026-12-08-software-practices-stated-in-the-canon"></a>
+### 2026-12-08-software-practices-stated-in-the-canon
+
+Date
+: 2026-12-08
+
+Brief
+: A software practice is stated once in the software-engineering canon; ideal-agent applies it at the act (a moment, a check at land, the skill); ikb and Claude's memory hold none of it
+
+Decision
+: PROPOSED, for the author's review. A specific software practice (how code and its data are made) is a row of the software-engineering canon's practices table, with its why and sources - the one statement. ideal-agent applies it for sure, in this order of strength: a check that refuses (a guard before the tool, or land on the changed files), a moment said after the act (data/moments.json), and the skill write-code-by-the-canon naming it by id with what to copy. ideal-agent's own practices table stays how agents work. ikb holds none of it and is a user of each practice in its own formats. A project keeps at most a pointer.
+
+Why
+: The canon already holds such practices (enforce-boundaries, adr, test-at-the-seams) and is reached by write-code-by-the-canon; ideal-agent's practices are read whole at every start, so a software practice there costs every role (starts measured at 77-84k tokens); ikb's owner (2026-12-08, through the Top) keeps ikb out, as a record there would copy a fact the canon owns; decision 2026-12-08-ways-bound-to-moments binds a way to its act and keeps facts out of Claude's memory; the author asked for practices 'applied for sure' with no reinvention per project (turn 2026-12-08-213154).
+
+Rejected
+: ideal-agent's practices table as the home (start weight for every role, and it is how agents work, not how software is made); ikb records or a compose page (its owner declined; a copy of the canon's fact); Claude's auto memory (per machine, unreviewed, facts kept out by decision); each project's CLAUDE.md/AGENTS.md (a copy per project drifts - the reinvention asked to end); a skill alone with no check (said is not applied for sure).
+
+About
+: data-schemas
+
+Research
+: practices-home
+
+Scope
+: every project's software practices; the canon's owner, ideal-agent, ideal-knowledge-base; all roles that write code
+
+Tracked by
+: canon-schema-practice
+
+
+<a id="2026-12-08-a-data-file-names-its-generated-schema"></a>
+### 2026-12-08-a-data-file-names-its-generated-schema
+
+Date
+: 2026-12-08
+
+Brief
+: A data file our program writes names, in its first line, the schema generated from its types (draft-07), committed in the producer and held equal by a test, at raw GitHub at the producer's tag
+
+Decision
+: PROPOSED, for the author's review. (1) The type that writes or reads the file derives schemars::JsonSchema; the schema is generated as draft-07, with serde deny_unknown_fields on what is read. (2) It is committed in the producing project at schema/NAME.schema.json, printed by its tool's schema command, and a test regenerates it and fails when it differs (Cargo's and osfact's test); never a separate schema repository. (3) The file names it in its first line: TOML #:schema URL, JSON a first key $schema, YAML # yaml-language-server: $schema=URL, EDN ;; #:schema URL. (4) The URL is https://raw.githubusercontent.com/OWNER/REPO/TAG/schema/NAME.schema.json at the release tag of the producer the reader is pinned to; not main, not GitHub Pages. (5) The local backup is the committed file: the check reads a URL into its own repository from the working tree and one into another from its lab-machine checkout at that tag before the network; editors keep their cache. (6) Tool-owned files (SchemaStore) and a tad base's data/*.json rows (tables.toml) are not asked. (7) ideal-agent's check at land asks only the files a change touches; each producer's owner gets an item to publish its schema.
+
+Why
+: Research data-schemas: Cargo, rust-analyzer, osfact and argenv keep generated schemas fresh by a test and osfact's 35 pinned files are checked in Zed today, while the failure the world shows is the hand-kept schema that drifts (SchemaStore's cargo.json). Draft-07 is read fully by Taplo, VS Code, Tombi and the YAML server; 2020-12 is not by Taplo and only in part by VS Code. A tag URL checks a file against the tool that reads it; main changes under it in five minutes. Raw GitHub needs no site or build and is how 600 of SchemaStore's schemas are served. 35 of 772 own data files name a schema today, so only changed files are asked. The author asked for zero friction, no separate schema repository, a local backup and raw GitHub over Pages (turn 2026-12-08-213154).
+
+Rejected
+: GitHub Pages (a site and a build per repository, one per branch, a domain to keep); a URL at main (drift under existing files); a copy in each consuming repository (drifts, the reinvention); a separate schema repository (nothing holds it to the types); 2020-12 by default (Taplo, VS Code partial; argenv may keep it as its variant); validation only in the producer's CI (proves the schema, not that files name it); a mapping file per repository or editor - tombi.toml, json.schemas (one more place that drifts); SchemaStore as our catalogue (outside review, fileMatch does not suit our names; open once a format is used outside the commons); malli or spec for EDN (no Rust writer; one schema language); asking every file at once (737 unpinned files would stop every land).
+
+About
+: data-schemas
+
+Research
+: data-schemas
+
+Scope
+: every project of ours that writes or reads a data file (TOML, JSON, YAML, EDN); their owners; ideal-agent's check, moment and land
+
+Tracked by
+: data-schema-check

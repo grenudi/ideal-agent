@@ -75,3 +75,18 @@ Says
 
 Condenses
 : 2026-12-08-the-idea-pinned-in-the-code, adapter-from-the-idea
+
+
+### Row 6
+
+About
+: data-schemas
+
+Date
+: 2026-12-08
+
+Says
+: Proposed, for the author: a software practice is stated once in the canon and applied by ideal-agent at the act (decision 2026-12-08-software-practices-stated-in-the-canon); a data file names the draft-07 schema generated from its types, committed in the producer with a freshness test, at raw GitHub at the producer's tag (decision 2026-12-08-a-data-file-names-its-generated-schema). 35 of 772 own data files name one today (research data-schemas). Next: data-schema-check, its failing tests in tests/data_schemas.rs; handed over in data-schemas-how-it-stands.
+
+Condenses
+: 2026-12-08-a-data-file-names-its-generated-schema, 2026-12-08-software-practices-stated-in-the-canon, data-schemas, data-schemas-how-it-stands, practices-home

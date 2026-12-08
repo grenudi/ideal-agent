@@ -1506,6 +1506,203 @@ Needs
 : research
 
 
+<a id="data-schema-check"></a>
+### ideal-agent schemas --check [--changed-from REF]: each data file of our own formats names a schema and keeps to it
+
+Status
+: open
+
+Note
+: TOML #:schema, JSON $schema, YAML modeline, EDN ;; #:schema (EDN read as JSON by clojure-reader). Not asked: tool-owned files (Cargo.toml, package.json, workflows) and a tad base's data/*.json (tables.toml is their schema). A URL into this repository at any ref is read from the working tree; into another, from its checkout at that tag (git show) before the network. Validates with the jsonschema crate. Decision 2026-12-08-a-data-file-names-its-generated-schema.
+
+Waits
+: the author's go (a new command and a dependency, jsonschema)
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: tests/data_schemas.rs: a_data_file_without_its_schema_is_refused, a_data_file_naming_its_schema_and_keeping_to_it_is_allowed, a_data_file_off_its_schema_is_refused, a_url_into_this_repository_is_read_from_its_own_file (ignored today)
+
+
+<a id="moment-path-alternatives"></a>
+### A moment's path takes |-separated alternatives, as its tools do
+
+Status
+: open
+
+Note
+: src/moments.rs is_for: path is one substring today, so a moment for every data-file extension would be five rows. tables.toml moments.path comment to say so.
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: tests/data_schemas.rs the_moment_reaches_every_data_file_extension (ignored today)
+
+
+<a id="data-schema-moment"></a>
+### Moment data-file-names-its-schema: after Edit/Write of .toml|.json|.yaml|.yml|.edn, once per session, say the practice and where the schema comes from
+
+Status
+: open
+
+Note
+: says: a data file our project writes names the schema generated from its types (first line), raw GitHub at the producer's tag; the producer commits schema/NAME.schema.json and a test keeps it equal (skill write-code-by-the-canon). Recorded with ikb moment once moment-path-alternatives lands.
+
+Blocked by
+: moment-path-alternatives
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: the moments test with the row: the_rows_in_the_base_parse_and_ide_hint_is_one, and a Write of a .toml is said
+
+
+<a id="land-runs-schema-check"></a>
+### land runs ideal-agent schemas --check --changed-from origin/main and refuses on a failure
+
+Status
+: open
+
+Note
+: Only the files a change touches are asked (debts only shrink): 737 unpinned files stop nobody.
+
+Blocked by
+: data-schema-check
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: a land refused on a branch adding a TOML with no schema line, and one allowed with it - live, as a guard is proven
+
+
+<a id="canon-schema-practice"></a>
+### The canon's practices table gets schema-from-the-types: a data file a program writes names the schema generated from its types, committed and held equal by a test
+
+Status
+: open
+
+Note
+: Its sources: Cargo's cargo-util-schemas, schemars, SchemaStore's drifted cargo.json. shown_in: decision 2026-12-08-a-data-file-names-its-generated-schema.
+
+Waits
+: the canon's owner (creation-guidelines/software-engineering-canon), through the Top
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: research
+
+Proof
+: the row on the canon's main
+
+
+<a id="data-schemas-owners"></a>
+### Each producer publishes the schema of its format and its files name it
+
+Status
+: open
+
+Note
+: tad-engine: tables.toml, tad.toml (rust-ide-one item rust-ide-schema-tad); ideal-knowledge-base: idealkb.toml (rust-ide-schema-idealkb; its owner agreed it owns the format); lab-tools: install plans and composition JSON unpinned, 31 pins at main moved to tags (rust-ide-schema-pins-missing); rhizoid: commit the schema it derives for *.graph.toml; snapall: $schema in snapall.argenv.json; conveyor and oco.toml: writer not known yet. Measured in research/data-schemas/2026-12-08/measured.md.
+
+Waits
+: each producer's owner, messages from the Top
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: research
+
+Proof
+: per owner, its freshness test and its files' lines
+
+
+<a id="data-schema-editor-probe"></a>
+### Do Tombi and Zed's JSON server resolve ./ in a schema line, and fall back to a cached or local schema offline?
+
+Status
+: open
+
+Note
+: Not known yet from any source. Settles whether a producer's own files may name ./schema/... and what the local backup is to an editor.
+
+Waits
+: rust-ide-one's owner
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: research
+
+Proof
+: a probe through rust-ide-one's lazy front: a misspelled key marked with ./ and offline
+
+
+<a id="schema-in-canon-skill"></a>
+### write-code-by-the-canon names the canon's schema-from-the-types and carries the producer's test to copy
+
+Status
+: open
+
+Note
+: A few lines: schemars draft07 + deny_unknown_fields, schema/NAME.schema.json printed by the tool's schema command, a test that regenerates and compares (as osfact's each_committed_schema_is_the_projection_of_the_types), the line per format, the URL at the tag.
+
+Blocked by
+: canon-schema-practice
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: the skill read back from main
+
+
 <a id="card-builders-home"></a>
 ### A builder started from a card works in the worktree home: owners propose with use_worktree false, the builder makes its own worktree with branch ROLE/PURPOSE
 
