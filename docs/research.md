@@ -981,3 +981,25 @@ About
 
 Material
 : research/organising-agents/2026-12-07/
+
+
+<a id="ide-use-measured"></a>
+### ide-use-measured
+
+Date
+: 2026-12-08
+
+Brief
+: Of 134 sessions that worked on Rust in the 7 days to 2026-12-08, 3 called the IDE and 86 changed .rs files by shell (sed or perl in place, a heredoc); 2 renames through the bridge, both by the Top
+
+Question
+: Do agents read and change Rust through rust-ide-one's language servers, or through sed and grep?
+
+Found
+: Counted 2026-12-08 ~15:30 CET by ideal-agent ide-use over ~/.claude/projects (transcripts and their subagents written to in the last 7 days): 473 sessions read, 134 worked on Rust (a .rs file edited, searched or asked of the IDE), 3 called the bridge or the LSP tool (the rust-analyzer fork builder 2c391f74 with 17 calls, the Top 91fa02a1 with 3 calls and the only 2 renames, this builder), 86 changed a .rs file by shell. The last day alone: 33 read, 30 on Rust, 3 through the IDE, 20 by shell. The four sessions the Top counted: lens editor core builder 35932b2b ide=0, 25 shell edits of .rs (4 sed -i, the rest perl -0pi and cat > X.rs <<EOF), 18 searches; the fork builder 2c391f74 ide=17, 5 shell edits; lens research 46d739c7 ide=0, 8 shell edits; altering-lowering-chain research afa0035b ide=0, 24 shell edits. The Top counted only sed -i on .rs; perl in place and heredocs are the larger share. The plugin is enabled for every session in ~/.claude/settings.json (seen 2026-12-08; who enabled it is not recorded), so the tools were offered: what lacked was a way of working that says to use them, read at the start. The count is a floor: a search over a folder of Rust that names no .rs file is not counted. The per-session lines are in this research's material.
+
+About
+: rust-ide
+
+Material
+: research/rust-ide/2026-12-08/

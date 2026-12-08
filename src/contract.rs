@@ -12,6 +12,7 @@ pub enum Command {
     Prune,
     LayoutCheck,
     ShellLogic,
+    IdeUse,
     Completions,
     Man,
 }
@@ -25,6 +26,7 @@ impl Command {
         Command::Prune,
         Command::LayoutCheck,
         Command::ShellLogic,
+        Command::IdeUse,
         Command::Completions,
         Command::Man,
     ];
@@ -39,6 +41,7 @@ impl Command {
             Command::Prune => "prune",
             Command::LayoutCheck => "layout-check",
             Command::ShellLogic => "shell-logic",
+            Command::IdeUse => "ide-use",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -54,6 +57,7 @@ impl Command {
             Command::Prune => "What agents leave behind, nothing written to for 3 days: build run folders (~/.cache/agent-build/RUN) and clean linked worktrees of the clones under ~/Projects - removed (now) or shown (show); a worktree with uncommitted changes is kept and named. The session start runs `prune now` once a day",
             Command::LayoutCheck => "Check the repository here against its README's ## Map: every tracked top-level folder (dot-folders and LICENSES aside) has a README.md and a Map line `NAME/`, and the Map names no folder that is gone; exit 1 naming each, for a CI step",
             Command::ShellLogic => "Measure logic in shell (practice 21) in the repository here: each tracked .sh with a loop, a function, sed, awk or jq is named, and the share printed; a script with the line `# shell-logic: phone-side` is counted apart. With --since REF, only the .sh files added since REF are read, and the run exits 1 when one carries logic and is not phone-side, for a CI step",
+            Command::IdeUse => "Measure whether sessions work on Rust through the IDE, from their Claude Code transcripts (with their subagents): per session that worked on Rust, one line of key=value counts - calls to rust-ide-one's bridge and the LSP tool (ide, rename), Edit or Write on .rs (rust-edits), .rs changed by shell: sed or perl in place, a redirect or tee (rust-shell-edits), sed or perl in place on any file (in-place), grep, rg or Grep on Rust (rust-searches) - then a summary line. The sessions written to in the last --days (1), or the one --session names. With --check, exit 1 when a session changed Rust by shell",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -127,6 +131,51 @@ contract! {
         subcommands: &[Command::ShellLogic],
         arg:         Some(Arg { value_name: "REF", ..Arg::long("since") }),
         summary:     "Read only the .sh files added since this commit (git's REF...HEAD), and fail on one that carries logic",
+        ..Input::EMPTY
+    };
+    /// How far back ide-use reads.
+    DAYS: String, Command = Input {
+        key:         "days",
+        ty:          Type::Uint,
+        subcommands: &[Command::IdeUse],
+        arg:         Some(Arg { value_name: "N", ..Arg::long("days") }),
+        summary:     "Read the transcripts written to in the last N days (default 1)",
+        ..Input::EMPTY
+    };
+    /// One session for ide-use.
+    SESSION: String, Command = Input {
+        key:         "session",
+        ty:          Type::String,
+        subcommands: &[Command::IdeUse],
+        arg:         Some(Arg { value_name: "ID", ..Arg::long("session") }),
+        summary:     "Read only the session whose id starts with this, whenever it was written",
+        ..Input::EMPTY
+    };
+    /// Whether ide-use fails on a change to Rust by shell.
+    CHECK: String, Command = Input {
+        key:         "check",
+        ty:          Type::Bool,
+        subcommands: &[Command::IdeUse],
+        arg:         Some(Arg::long("check")),
+        summary:     "Exit 1 when a session read changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide)",
+        ..Input::EMPTY
+    };
+    /// Where Claude Code keeps the transcripts.
+    PROJECTS: String, Command = Input {
+        key:         "projects",
+        ty:          Type::Path,
+        subcommands: &[Command::IdeUse],
+        arg:         Some(Arg { value_name: "DIR", ..Arg::long("projects") }),
+        summary:     "Where the transcripts are, one folder per project (default ~/.claude/projects)",
+        ..Input::EMPTY
+    };
+    /// The home the default transcripts folder is under.
+    HOME: String, Command = Input {
+        key:         "home",
+        ty:          Type::Path,
+        subcommands: &[Command::IdeUse],
+        env:         Some(Env { name: "HOME", ..Env::EMPTY }),
+        summary:     "The user's home: the transcripts are under its .claude/projects unless --projects says",
         ..Input::EMPTY
     };
     /// The man page's date.

@@ -3,7 +3,7 @@ use crate::contract::{Command, Contract};
 use anyhow::{Context, Result};
 use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
-use ideal_agent::{guard, layout, practices, prune, roles, shell_logic, start_env};
+use ideal_agent::{guard, ide_use, layout, practices, prune, roles, shell_logic, start_env};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -44,6 +44,12 @@ pub struct Given {
     date: Option<String>,
     mode: Option<String>,
     since: Option<String>,
+    /// ide-use's --days, 1 when not given (argenv has refused one that is not a whole number).
+    days: u64,
+    session: Option<String>,
+    check: bool,
+    projects: Option<PathBuf>,
+    home: Option<PathBuf>,
 }
 
 impl Given {
@@ -73,6 +79,13 @@ impl Given {
             date: get(&Contract::DATE),
             mode: get(&Contract::MODE),
             since: get(&Contract::SINCE),
+            days: get(&Contract::DAYS)
+                .and_then(|d| d.parse().ok())
+                .unwrap_or(1),
+            session: get(&Contract::SESSION),
+            check: get(&Contract::CHECK).is_some_and(|v| v == "true"),
+            projects: get(&Contract::PROJECTS).map(PathBuf::from),
+            home: get(&Contract::HOME).map(PathBuf::from),
         }
     }
 
@@ -334,6 +347,106 @@ pub fn shell_logic(given: &Given) -> Result<()> {
         std::process::exit(1);
     }
     Ok(())
+}
+
+/// Whether sessions worked on Rust through the IDE: the transcripts asked for, each session's line, the summary,
+/// and with --check a failure when one changed Rust by shell.
+pub fn ide_use(given: &Given) -> Result<()> {
+    let projects = transcripts_home(given)?;
+    let sessions = sessions_asked(given, &projects)?;
+    let mut read = 0;
+    let (mut on_rust, mut with_ide, mut by_shell) = (0, 0, 0);
+    let mut out = String::new();
+    for transcript in &sessions {
+        let c = session_count(transcript)?;
+        read += 1;
+        if !c.on_rust() {
+            continue;
+        }
+        on_rust += 1;
+        with_ide += u32::from(c.ide > 0);
+        by_shell += u32::from(c.rust_shell_edits > 0);
+        out.push_str(&format!("{} {}\n", session_name(transcript), c.render()));
+    }
+    out.push_str(&format!(
+        "ide-use: {read} sessions read, {on_rust} worked on Rust: {with_ide} through the IDE, {by_shell} changed Rust by shell\n"
+    ));
+    // a reader that stops early (| head) ends the output, not the run's verdict
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), out.as_bytes());
+    if given.check && by_shell > 0 {
+        eprintln!(
+            "ide-use: {by_shell} session(s) changed Rust by shell: Rust is changed with the file tools and renamed through rename_symbol (decision 2026-12-08-rust-through-the-ide)"
+        );
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+fn transcripts_home(given: &Given) -> Result<PathBuf> {
+    match (&given.projects, &given.home) {
+        (Some(p), _) => Ok(p.clone()),
+        (None, Some(h)) => Ok(h.join(".claude/projects")),
+        (None, None) => anyhow::bail!("no --projects and no HOME: where are the transcripts?"),
+    }
+}
+
+/// The session transcripts asked for: the one --session names, else those written to in the last --days.
+fn sessions_asked(given: &Given, projects: &Path) -> Result<Vec<PathBuf>> {
+    let since = std::time::SystemTime::now() - std::time::Duration::from_secs(given.days * 86_400);
+    let mut found = vec![];
+    for project in std::fs::read_dir(projects)
+        .with_context(|| format!("{} cannot be read", projects.display()))?
+    {
+        for entry in std::fs::read_dir(project?.path()).into_iter().flatten() {
+            let path = entry?.path();
+            if path.extension().is_none_or(|e| e != "jsonl") {
+                continue;
+            }
+            let stem = path
+                .file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let written = path.metadata()?.modified()?;
+            let wanted = match &given.session {
+                Some(id) => stem.starts_with(id.as_str()),
+                None => written >= since,
+            };
+            if wanted {
+                found.push((written, path));
+            }
+        }
+    }
+    found.sort();
+    Ok(found.into_iter().map(|(_, p)| p).collect())
+}
+
+/// A session's count: its transcript and its subagents' (SESSION/subagents/*.jsonl).
+fn session_count(transcript: &Path) -> Result<ide_use::Count> {
+    let mut c = ide_use::count(&std::fs::read_to_string(transcript)?);
+    let subagents = transcript.with_extension("").join("subagents");
+    for entry in std::fs::read_dir(subagents).into_iter().flatten() {
+        let path = entry?.path();
+        if path.extension().is_some_and(|e| e == "jsonl") {
+            c.add(&ide_use::count(&std::fs::read_to_string(&path)?));
+        }
+    }
+    Ok(c)
+}
+
+/// The session's id, and its title where the app gave one (SESSION/custom-title.json).
+fn session_name(transcript: &Path) -> String {
+    let id = transcript
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let title = std::fs::read_to_string(transcript.with_extension("").join("custom-title.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| v["customTitle"].as_str().map(str::to_string));
+    match title {
+        Some(t) => format!("{id} {t}"),
+        None => format!("{id} -"),
+    }
 }
 
 /// Shell completions, from the contract.

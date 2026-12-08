@@ -27,6 +27,7 @@ fn run() -> Result<()> {
         Command::Prune => cli::prune(&given),
         Command::LayoutCheck => cli::layout_check(),
         Command::ShellLogic => cli::shell_logic(&given),
+        Command::IdeUse => cli::ide_use(&given),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }
