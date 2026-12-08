@@ -148,3 +148,78 @@ fn a_compaction_is_told_to_keep_the_role_and_the_task() {
         "hooks.json declares PreCompact"
     );
 }
+
+/// A git repository with a commit on main as its origin/main, and a file written after it, not committed.
+fn repo_with_a_change(s: &std::path::Path) -> PathBuf {
+    let repo = s.join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    let git = |args: &[&str]| {
+        assert!(Command::new("git")
+            .arg("-C")
+            .arg(&repo)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap()
+            .status
+            .success());
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "first"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::write(repo.join("new.md"), "unlanded\n").unwrap();
+    repo
+}
+
+#[test]
+fn a_turn_ending_with_unlanded_work_is_kept_going_once() {
+    let s = state("stop");
+    let repo = repo_with_a_change(&s);
+    let transcript = s.join("t.jsonl");
+    let write = serde_json::json!({"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "name": "Write", "input": {"file_path": repo.join("new.md")}}
+    ]}});
+    std::fs::write(&transcript, format!("{write}\n")).unwrap();
+    let event = |active: bool| {
+        serde_json::json!({
+            "session_id": "st", "hook_event_name": "Stop", "stop_hook_active": active,
+            "transcript_path": transcript, "cwd": "/tmp"
+        })
+        .to_string()
+    };
+    let (ok, out) = hook("stop", &s, &event(false));
+    assert!(ok);
+    let said: serde_json::Value = serde_json::from_str(&out).expect("a decision block");
+    assert_eq!(said["decision"], "block");
+    let reason = said["reason"].as_str().unwrap();
+    assert!(
+        reason.contains(&repo.display().to_string()) && reason.contains("1 uncommitted"),
+        "{reason}"
+    );
+    assert_eq!(
+        hook("stop", &s, &event(false)).1,
+        "",
+        "the same state is named once"
+    );
+    assert_eq!(
+        hook("stop", &s, &event(true)).1,
+        "",
+        "never while continuing"
+    );
+    // landed: forgotten; the same counts later are named again
+    std::fs::remove_file(repo.join("new.md")).unwrap();
+    assert_eq!(hook("stop", &s, &event(false)).1, "", "all landed");
+    std::fs::write(repo.join("other.md"), "again\n").unwrap();
+    assert!(
+        hook("stop", &s, &event(false)).1.contains("1 uncommitted"),
+        "the same counts after a landing are named again"
+    );
+    let hooks: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/hooks/hooks.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(
+        hooks["hooks"]["Stop"].is_array(),
+        "hooks.json declares Stop"
+    );
+}

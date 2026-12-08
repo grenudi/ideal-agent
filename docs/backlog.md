@@ -22,10 +22,10 @@ Opened
 ### A Stop hook: a turn does not end with unlanded changes in a place the session worked in
 
 Status
-: open
+: done
 
 Note
-: Confirmed possible (research use-claude-fully, 2026-12-08): a Stop hook's decision block with a reason keeps the turn going, 8 in a row at most, stop_hook_active against loops. Waits on the author's word like the other hook builds.
+: ideal-agent stop (src/stop.rs, places from src/session_work.rs) and hooks.json Stop: a place the session wrote in with changes not committed or commits not on origin/main keeps the turn going once ({"decision":"block"}) naming them - land, or say why they stay; the same state once, never while stop_hook_active. Test a_turn_ending_with_unlanded_work_is_kept_going_once (a real repo). Live: proven on the session that built it once 0.3.102 is installed.
 
 About
 : hooks
