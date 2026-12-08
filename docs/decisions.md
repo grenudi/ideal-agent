@@ -2229,3 +2229,34 @@ Scope
 
 Tracked by
 : ide-at-the-moment
+
+
+<a id="2026-12-08-ways-bound-to-moments"></a>
+### 2026-12-08-ways-bound-to-moments
+
+Date
+: 2026-12-08
+
+Brief
+: A way that must be present when an act happens is bound to that act's moment - said or held by its event; the start only orients. ideal-agent names the moments, Claude Code's hooks adapt them
+
+Decision
+: ideal-agent's ways are its ports, said for any agent; each binds to a moment - the start, the first prompt, before a tool, after a tool, before a summary, after a rebuild, the turn's end. Claude Code's adapter is the event of each: SessionStart and UserPromptSubmit orient (as now); PreToolUse holds (the guard, as now) and may add context; PostToolUse names the way at the act (ide-hint, as now, then other ways declared as data - item ways-at-their-moment); PreCompact tells the summary to keep the task and SessionStart compact gives the role again (item precompact-keeps-task); Stop keeps a turn from ending unlanded or unreported (item guard-stop-unlanded). What a hook says fits under the harness's cut, larger parts by pointer (item hook-output-under-cut). A tool a way names is loaded where the harness allows it (alwaysLoad: item ide-tools-always-loaded). Facts stay the base's, asked by query: Claude's auto memory and an agent's memory field hold at most the user's preferences and pointers, never a fact the base owns. Another agent gets its own adapter for the same ports.
+
+Why
+: Research use-claude-fully: Claude Code summarises the context hooks added at the start and re-injects only what it loads from disk and what a SessionStart compact hook says; in 75 compactions here the role card came back only through ideal-agent start; nothing asked the summary to keep the task. Research ide-skipped-why: the IDE rule read at the first prompt was gone at the search, and the PostToolUse note at the search worked the first day (this session among them). Anthropic's own docs: CLAUDE.md and memory are context, not enforced configuration - use hooks for what must hold. The author asked on 2026-12-08 to rely on more than text briefs, renew memory when needed, with ideal-agent agent-agnostic and Claude's specifics composed from it as ports and adapters (turn 2026-12-08-181814).
+
+Rejected
+: More words at the start (CLAUDE.md, the role card, an output style, --append-system-prompt): they fade by the moment and are summarised away, and the start is already 77-84k tokens with hook output cut at ~10 KB. Our own harness on the Agent SDK: TypeScript or Python (practice 21), and it leaves the desktop app's sessions, whose hooks give the same events. The API's memory tool, context editing or Managed Agents memory stores: they need our own tool loop or Anthropic's hosting, and the base is already the notes outside the window Anthropic advises. Claude's auto memory as the store of what agents know: written by the model unreviewed, shared by every worktree, checked only by a timestamp - a second owner of the base's facts (practice 47). Prompt or agent hooks judging every act: a model call per event; kept in mind for the turn's end. Compacting earlier to renew more often: the author's setting and the cache's cost; not known yet whether it helps (item compact-window-effect). Hooks in role cards: a plugin's agents may not carry them.
+
+About
+: claude-code
+
+Research
+: use-claude-fully
+
+Scope
+: ideal-agent's practices, role cards and hooks (the port, any agent); its Claude Code adapter: hooks.json and the ideal-agent program; rust-ide-one's MCP server
+
+Tracked by
+: ways-at-their-moment

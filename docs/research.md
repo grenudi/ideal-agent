@@ -1025,3 +1025,50 @@ About
 
 Material
 : research/rust-ide/2026-12-08-why-skipped/
+
+
+<a id="use-claude-fully"></a>
+### use-claude-fully
+
+Date
+: 2026-12-08
+
+Brief
+: Claude Code has an event for nearly every moment a way matters; ideal-agent uses four. A start's words fade and are summarised away; hook output over ~10 KB is cut; PreCompact is unused
+
+Question
+: A rule read at a session's start had faded by the moment it mattered (ide-skipped-why). What does Claude Code (2.1.335) and Anthropic's platform offer, beyond text briefs, to put the right knowledge before an agent when it decides and to renew it when its context is rebuilt - and which of ideal-agent's ways is the port and which Claude lever its adapter? (The author named it fully-utilize-anthropic-claude; the purpose's name is cut at 24 characters.)
+
+Found
+: From Anthropic's docs (2026-12-08) and this machine's transcripts (14 days, 2,565 files). Loading: the system prompt, CLAUDE.md (or AGENTS.md, read natively since 2.1.277 when no CLAUDE.md is above), unscoped rules, the first 200 lines of auto memory's MEMORY.md and the skill listing load at start and are re-injected after a compaction; an invoked skill's body comes back capped (5,000 tokens each); context a hook added earlier - our role card at the first prompt, the ide-hint notes - is only summarised, and the summary "keeps your requests and key code snippets" while "detailed instructions from early in the conversation may be lost". Here 75 of 75 compactions were automatic at a median 366,751 tokens (autoCompactWindow 1M); in the three read whole the summary held no role card, and the card came back only through ideal-agent start on SessionStart:compact. The brief's Name, Brief path and branch come back only as far as the summariser keeps them: a PreCompact hook's stdout becomes the summary's instructions, and none is set. Acting at the moment: PreToolUse can refuse, rewrite or add context; PostToolUse, PostToolUseFailure and PostToolBatch add context with the result; Stop can keep a turn going with a reason (8 in a row at most); hooks also live in a skill's frontmatter while it is in use, but not in a plugin's agents. Skills: the listing is every turn (17.6 KB here), a body loads once and is never re-read; `paths` makes a skill active by file. MCP tools are deferred behind ToolSearch unless a server sets alwaysLoad - the step the IDE rule needed. A hook's output over ~10,000 characters is cut to a 2 KB preview: 258 role outputs were cut 2026-11-17..12-06, and patrol's start is 10,871 B today. A start here loads 77-84k tokens. The PostToolUse ide-hint reached this session at its own grep on a .rs file and it loaded the IDE next - a way bound to its moment, working. Auto memory is model-written, unreviewed, shared by a repository's worktrees, with only a timestamp against staleness; the grenudi projects' memory is empty. Beyond Claude Code: the API's memory tool, context editing and server compaction need our own tool loop; the Agent SDK is TypeScript or Python. Anthropic's own advice: context is a budget, references just in time, notes outside the window, and what must hold is a hook, not an instruction. The ports, the adapter and what is unused: the material's README.
+
+Sources
+: claude-code-hooks,claude-code-context-window,claude-code-memory,claude-code-skills,claude-code-subagents,claude-code-mcp,claude-code-plugins-reference,claude-code-settings,claude-code-model-config,claude-api-memory-tool,claude-api-context-editing,claude-api-compaction,anthropic-context-engineering,anthropic-long-running-harness,agents-md
+
+About
+: claude-code
+
+Material
+: research/claude-code/2026-12-08/
+
+
+<a id="claude-code-how-it-stands"></a>
+### claude-code-how-it-stands
+
+Date
+: 2026-12-08
+
+Brief
+: use-claude-fully hand-over: ways bound to moments decided; five builds wait on the author's word, the two failing tests in tests/claude_adapter.rs; composed pages wait on ikb's owner
+
+Question
+: Where does ideal-agent's use of Claude Code stand after research use-claude-fully?
+
+Found
+: Decision 2026-12-08-ways-bound-to-moments. In use: SessionStart start (orients; gives the role again after every compaction), UserPromptSubmit role, PreToolUse guard, PostToolUse ide-hint. Next builds, each waiting on the author's word on changing hooks: hook-output-under-cut (patrol's start 10,871 B over the ~10 KB cut; test every_roles_first_prompt_fits_under_the_cut), precompact-keeps-task (test a_compaction_is_told_to_keep_the_role_and_the_task), guard-stop-unlanded, ways-at-their-moment, ide-tools-always-loaded (rust-ide-one's owner). Research left: compact-window-effect. Docs: docs-composed waits on ikb's owner and a structure review; until then the page is research/claude-code/2026-12-08/README.md.
+
+Sources
+: claude-code-hooks,claude-code-context-window
+
+About
+: claude-code

@@ -1,0 +1,126 @@
+//! What ideal-agent's Claude Code adapter must hold, from research use-claude-fully (2026-12-08): what a hook
+//! says reaches the session whole, and a compaction keeps the task as well as the role. Both fail today and are
+//! ignored until their backlog items land: `cargo test --test claude_adapter -- --ignored` shows where they stand.
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+/// Claude Code keeps a hook's output whole up to about 10,000 characters; above, the session gets a 2 KB
+/// preview and a file path (measured 2026-12-08 in 14 days of transcripts: 9,889 B was the largest kept whole,
+/// 10.6 KB the smallest cut; 258 role outputs cut). The budget leaves room below it.
+const HOOK_OUTPUT_BUDGET: usize = 9_500;
+
+const ROLES: &[&str] = &[
+    "coordinator",
+    "lane-coordinator",
+    "orchestrator",
+    "keeper",
+    "research-lead",
+    "builder",
+    "patrol",
+    "steward",
+];
+
+fn state(what: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("ia-adapter-{what}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// One hook run as Claude Code runs it: the event on standard input, the plugin's root and practices from this
+/// checkout, its own state. Its exit and its standard output.
+fn hook(command: &str, state: &PathBuf, event: &str) -> (bool, String) {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ideal-agent"))
+        .arg(command)
+        .args(["--from", &format!("{root}/data/practices.json")])
+        .env("CLAUDE_PLUGIN_ROOT", root)
+        .env("XDG_RUNTIME_DIR", state)
+        .env("XDG_STATE_HOME", state)
+        .env_remove("CLAUDE_ENV_FILE")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(event.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    (out.status.success(), String::from_utf8(out.stdout).unwrap())
+}
+
+fn first_prompt(state: &PathBuf, session: &str, prompt: &str) -> String {
+    let start = format!(
+        r#"{{"session_id":"{session}","source":"startup","hook_event_name":"SessionStart","cwd":"/tmp"}}"#
+    );
+    assert!(hook("start", state, &start).0);
+    let event = serde_json::json!({
+        "session_id": session, "hook_event_name": "UserPromptSubmit", "cwd": "/tmp", "prompt": prompt
+    });
+    let (ok, out) = hook("role", state, &event.to_string());
+    assert!(ok);
+    out
+}
+
+#[test]
+#[ignore = "fails until backlog item hook-output-under-cut: patrol's card and practices come to 10,871 B (2026-12-08)"]
+fn every_roles_first_prompt_fits_under_the_cut() {
+    let s = state("cut");
+    let mut over = Vec::new();
+    for role in ROLES {
+        let out = first_prompt(
+            &s,
+            &format!("cut-{role}"),
+            &format!("Role: {role}\nName: x"),
+        );
+        assert!(
+            out.contains(&format!("## Your role: {role}")),
+            "{role}: no card"
+        );
+        if out.len() > HOOK_OUTPUT_BUDGET {
+            over.push(format!("{role} {} B", out.len()));
+        }
+    }
+    let none = first_prompt(&s, "cut-none", "no role named");
+    if none.len() > HOOK_OUTPUT_BUDGET {
+        over.push(format!("no role {} B", none.len()));
+    }
+    assert!(
+        over.is_empty(),
+        "over {HOOK_OUTPUT_BUDGET} B: {}",
+        over.join(", ")
+    );
+}
+
+#[test]
+#[ignore = "fails until backlog item precompact-keeps-task: no precompact command, no PreCompact hook (2026-12-08)"]
+fn a_compaction_is_told_to_keep_the_role_and_the_task() {
+    let s = state("precompact");
+    first_prompt(
+        &s,
+        "pc",
+        "Role: builder\nName: b--x--y\nBrief: /notes/b--x--y.md",
+    );
+    let event = serde_json::json!({
+        "session_id": "pc", "hook_event_name": "PreCompact", "trigger": "auto", "custom_instructions": ""
+    });
+    let (ok, out) = hook("precompact", &s, &event.to_string());
+    assert!(ok, "the precompact command ran");
+    // a PreCompact hook's standard output becomes the summary's instructions (code.claude.com/docs/en/hooks)
+    for kept in ["builder", "b--x--y", "/notes/b--x--y.md"] {
+        assert!(out.contains(kept), "the summary is told to keep {kept}");
+    }
+    let hooks: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/hooks/hooks.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(
+        hooks["hooks"]["PreCompact"].is_array(),
+        "hooks.json declares PreCompact"
+    );
+}

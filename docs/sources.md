@@ -2,38 +2,6 @@
 
 # Sources
 
-<a id="anthropic-context-engineering"></a>
-### Effective context engineering for AI agents
-
-Url
-: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
-
-Author
-: Anthropic
-
-Year
-: 2025
-
-Takes
-: Context rot and an attention budget: more tokens, worse recall. Three tools for long work - compaction (risks losing what matters later), structured notes outside the window (NOTES.md), sub-agents that return 1-2 thousand token summaries; load knowledge just in time by reference.
-
-
-<a id="anthropic-long-running-harness"></a>
-### Effective harnesses for long-running agents
-
-Url
-: https://www.anthropic.com/research/effective-harnesses-for-long-running-agents
-
-Author
-: Anthropic
-
-Year
-: 2025
-
-Takes
-: Compaction alone was not enough: each fresh session gets up to speed from a progress file, the git log and a feature list, works one item, commits and writes its progress. Whether specialised agents beat one general agent is left open.
-
-
 <a id="claude-code-subagent-memory"></a>
 ### Claude Code agent memory frontmatter
 
@@ -675,25 +643,6 @@ By
 
 Takes
 : SKILL.md with name and description is read by Claude Code, Codex, Gemini CLI, Cursor and some 40 others; harness-only keys are not portable
-
-
-<a id="agents-md"></a>
-### AGENTS.md
-
-Url
-: https://agents.md
-
-Author
-: Agentic AI Foundation
-
-Year
-: 2026
-
-By
-: Linux Foundation
-
-Takes
-: one instructions file most harnesses read; Claude Code reads it where no CLAUDE.md is
 
 
 <a id="rulesync"></a>
@@ -1758,3 +1707,201 @@ By
 
 Takes
 : the author's seed: nix + direnv give rust-analyzer, nixd and an isolated VSCodium with declared extensions, per project
+
+
+<a id="claude-code-hooks"></a>
+### Claude Code: hooks reference
+
+Url
+: https://code.claude.com/docs/en/hooks
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: every hook event, what each may refuse or add to the context; PreCompact's stdout becomes the summary's instructions; Stop block keeps a turn going (8 at most)
+
+
+<a id="claude-code-context-window"></a>
+### Claude Code: the context window, and what survives compaction
+
+Url
+: https://code.claude.com/docs/en/context-window
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: what is re-injected after a compaction (CLAUDE.md, memory, skill listing, invoked skills, SessionStart compact output) and what is only summarised (context hooks added earlier)
+
+
+<a id="claude-code-model-config"></a>
+### Claude Code: model configuration (auto-compact windows)
+
+Url
+: https://code.claude.com/docs/en/model-config
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: autocompact near 400K on native-1M models; autoCompactWindow and its overrides
+
+
+<a id="claude-code-mcp"></a>
+### Claude Code: MCP (tool search, deferred tools, alwaysLoad)
+
+Url
+: https://code.claude.com/docs/en/mcp
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: MCP tools deferred by default; alwaysLoad on a server, anthropic/alwaysLoad on a tool, honoured from a plugin
+
+
+<a id="claude-code-plugins-reference"></a>
+### Claude Code: plugins reference
+
+Url
+: https://code.claude.com/docs/en/plugins-reference
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: a plugin's components; its agents may not carry hooks, mcpServers or permissionMode; a plugin's CLAUDE.md is not loaded
+
+
+<a id="claude-code-settings"></a>
+### Claude Code: settings
+
+Url
+: https://code.claude.com/docs/en/settings
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: the settings scopes and their precedence; the keys that shape a session
+
+
+<a id="claude-api-memory-tool"></a>
+### Claude API: the memory tool
+
+Url
+: https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: memory_20250818: the model asks file operations under /memories, the application stores them
+
+
+<a id="claude-api-context-editing"></a>
+### Claude API: context editing
+
+Url
+: https://platform.claude.com/docs/en/build-with-claude/context-editing
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: clear_tool_uses and clear_thinking, server-side, beta
+
+
+<a id="claude-api-compaction"></a>
+### Claude API: compaction
+
+Url
+: https://platform.claude.com/docs/en/build-with-claude/compaction
+
+Year
+: 2026
+
+By
+: Anthropic
+
+Takes
+: server-side compaction at a threshold or on demand; its instructions replace the summary prompt
+
+
+<a id="anthropic-context-engineering"></a>
+### Effective context engineering for AI agents
+
+Url
+: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+
+Author
+: Rajasekaran, Dixon, Ryan, Hadfield
+
+Year
+: 2025
+
+By
+: Anthropic
+
+Takes
+: context is a budget; just-in-time references; structured notes outside the window; compaction; subagents
+
+
+<a id="anthropic-long-running-harness"></a>
+### Effective harnesses for long-running agents
+
+Url
+: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
+
+Author
+: Justin Young
+
+Year
+: 2025
+
+By
+: Anthropic
+
+Takes
+: across sessions compaction was not enough: a progress file, a feature list, git, read at each start
+
+
+<a id="agents-md"></a>
+### AGENTS.md
+
+Url
+: https://agents.md/
+
+Year
+: 2026
+
+By
+: Agentic AI Foundation (Linux Foundation)
+
+Takes
+: the cross-agent instruction file; Claude Code reads it natively since 2.1.277 when no CLAUDE.md is above

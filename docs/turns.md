@@ -449,3 +449,19 @@ About
 
 After
 : 2026-12-08-174952
+
+
+<a id="2026-12-08-181814"></a>
+### 2026-12-08-181814
+
+At
+: 2026-12-08T18:18:14Z
+
+By
+: author
+
+Text
+: "The rule was gone by the time it mattered. Agents read it at the start, and it had faded from their working context by the time they searched code." can we start another research, under the appropriate structure in ideal-agent (organizing docs as we did recently. composing research result and so on), a research on how we can best utilize anthropic claude tools that it has, like, plugins, memmory, settings in those config files somewhere and so on. how we can rely on something more than just text briefs, how we can control memory if we can, those memory files, skills, context, mcp tools, autocompact and so on, to not rely on anthropics default, but research how we can actually teach agents reliably and form them so they can renew memories when needed and make right descissions at moments. again fully research all the leverages, toolings available, and how we can utilize them in continuation of ideal-agent, where ideal agent is agent agnostic but we compose speciffics for speciffic systems like claude from it(again, the same ports and adapters) . reasearch name something like fully-utilize-anthropic-claude or something . what do you think ?
+
+About
+: use-claude-fully
