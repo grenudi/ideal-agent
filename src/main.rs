@@ -30,6 +30,7 @@ fn run() -> Result<()> {
         Command::IdeUse => cli::ide_use(&given),
         Command::IdeHint => cli::ide_hint(&given),
         Command::Precompact => cli::precompact(),
+        Command::Stop => cli::stop(&given),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }

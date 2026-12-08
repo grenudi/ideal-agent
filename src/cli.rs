@@ -5,7 +5,7 @@ use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
     guard, hook_output, ide_hint, ide_use, layout, practices, precompact, prune, roles,
-    session_work, shell_logic, start_env,
+    session_work, shell_logic, start_env, stop,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -430,6 +430,48 @@ pub fn precompact() -> Result<()> {
         &places,
     );
     say(out, session, "precompact");
+    Ok(())
+}
+
+/// The Stop hook: a turn kept going once when work is not landed where the session worked. The places come
+/// from the transcript alone - the folder the session runs in is a shared clone others may have left changed.
+pub fn stop(given: &Given) -> Result<()> {
+    let event = read_event();
+    // already continuing from a Stop hook: never again, so it cannot loop
+    if event["stop_hook_active"].as_bool().unwrap_or(false) {
+        return Ok(());
+    }
+    // without a mark to keep what was named, the same state would be named at every turn: say nothing
+    let Some(mark) = given
+        .runtime_dir
+        .as_ref()
+        .zip(ide_hint::key(&event))
+        .map(|(d, k)| d.join("ideal-agent/stop").join(k))
+    else {
+        return Ok(());
+    };
+    let named = std::fs::read_to_string(&mark).ok();
+    let places = session_work::worked_in(
+        event["transcript_path"].as_str().map(Path::new),
+        None,
+        session_work::Touched::Written,
+    );
+    match stop::answer(&places, named.as_deref()) {
+        Some(said) => {
+            let kept = mark
+                .parent()
+                .is_some_and(|d| std::fs::create_dir_all(d).is_ok())
+                && std::fs::write(&mark, &said.state).is_ok();
+            if kept {
+                println!("{}", said.render());
+            }
+        }
+        // all landed: what was named is forgotten, so the same counts later are named again
+        None if !places.iter().any(|p| p.unlanded()) => {
+            let _ = std::fs::remove_file(&mark);
+        }
+        None => {}
+    }
     Ok(())
 }
 

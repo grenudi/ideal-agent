@@ -15,6 +15,7 @@ pub enum Command {
     IdeUse,
     IdeHint,
     Precompact,
+    Stop,
     Completions,
     Man,
 }
@@ -31,6 +32,7 @@ impl Command {
         Command::IdeUse,
         Command::IdeHint,
         Command::Precompact,
+        Command::Stop,
         Command::Completions,
         Command::Man,
     ];
@@ -48,6 +50,7 @@ impl Command {
             Command::IdeUse => "ide-use",
             Command::IdeHint => "ide-hint",
             Command::Precompact => "precompact",
+            Command::Stop => "stop",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -66,6 +69,7 @@ impl Command {
             Command::IdeUse => "Measure whether sessions work on Rust through the IDE, from their Claude Code transcripts (with their subagents): per session that worked on Rust, one line of key=value counts - calls to rust-ide-one's bridge and the LSP tool (ide, rename), Edit or Write on .rs (rust-edits), .rs changed by shell: sed or perl in place, a redirect or tee (rust-shell-edits), sed or perl in place on any file (in-place), grep, rg or Grep on Rust (rust-searches) - then a summary line. The sessions written to in the last --days (1), or the one --session names. With --check, exit 1 when a session changed Rust by shell",
             Command::IdeHint => "PostToolUse hook (the event on standard input): after a text search on Rust in a session that has called no IDE tool yet, or a .rs file changed by shell, add a note naming the IDE call that answers it and how to load the deferred tools (decision 2026-12-08-the-ide-at-the-moment); never refuses",
             Command::Precompact => "PreCompact hook (the event on standard input): tell the summary to keep the session's task - its role, the brief's Name and Brief path, the places it worked in with their branch and what is not landed there, the step in hand and what is owed to whom (backlog item precompact-keeps-task); its standard output becomes the summary's instructions",
+            Command::Stop => "Stop hook (the event on standard input): when a place the session wrote in (Edit, Write, NotebookEdit) holds changes not committed or commits not on origin/main, keep the turn going once with a reason naming them - land, or say why they stay (backlog item guard-stop-unlanded); the same state is named once, and never while already continuing from a Stop hook",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -190,7 +194,7 @@ contract! {
     RUNTIME_DIR: String, Command = Input {
         key:         "runtime_dir",
         ty:          Type::Path,
-        subcommands: &[Command::IdeHint],
+        subcommands: &[Command::IdeHint, Command::Stop],
         env:         Some(Env { name: "XDG_RUNTIME_DIR", ..Env::EMPTY }),
         summary:     "The user's runtime folder: ideal-agent/ide-hint/SESSION[--AGENT]/ marks what a session (or its subagent) has called and been told; without it the search note comes whole every time",
         ..Input::EMPTY
