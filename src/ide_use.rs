@@ -79,7 +79,14 @@ pub fn count(transcript: &str) -> Count {
     c
 }
 
-const BRIDGE: &str = "mcp__plugin_rust-ide-one_";
+pub const BRIDGE: &str = "mcp__plugin_rust-ide-one_";
+
+/// The count of one tool call, by the tool's name and its input.
+pub fn call(name: &str, input: &Value) -> Count {
+    let mut c = Count::default();
+    tool_use(name, input, &mut c);
+    c
+}
 
 fn tool_use(name: &str, input: &Value, c: &mut Count) {
     let s = |k: &str| input[k].as_str().unwrap_or("");

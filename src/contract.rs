@@ -13,6 +13,7 @@ pub enum Command {
     LayoutCheck,
     ShellLogic,
     IdeUse,
+    IdeHint,
     Completions,
     Man,
 }
@@ -27,6 +28,7 @@ impl Command {
         Command::LayoutCheck,
         Command::ShellLogic,
         Command::IdeUse,
+        Command::IdeHint,
         Command::Completions,
         Command::Man,
     ];
@@ -42,6 +44,7 @@ impl Command {
             Command::LayoutCheck => "layout-check",
             Command::ShellLogic => "shell-logic",
             Command::IdeUse => "ide-use",
+            Command::IdeHint => "ide-hint",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -58,6 +61,7 @@ impl Command {
             Command::LayoutCheck => "Check the repository here against its README's ## Map: every tracked top-level folder (dot-folders and LICENSES aside) has a README.md and a Map line `NAME/`, and the Map names no folder that is gone; exit 1 naming each, for a CI step",
             Command::ShellLogic => "Measure logic in shell (practice 21) in the repository here: each tracked .sh with a loop, a function, sed, awk or jq is named, and the share printed; a script with the line `# shell-logic: phone-side` is counted apart. With --since REF, only the .sh files added since REF are read, and the run exits 1 when one carries logic and is not phone-side, for a CI step",
             Command::IdeUse => "Measure whether sessions work on Rust through the IDE, from their Claude Code transcripts (with their subagents): per session that worked on Rust, one line of key=value counts - calls to rust-ide-one's bridge and the LSP tool (ide, rename), Edit or Write on .rs (rust-edits), .rs changed by shell: sed or perl in place, a redirect or tee (rust-shell-edits), sed or perl in place on any file (in-place), grep, rg or Grep on Rust (rust-searches) - then a summary line. The sessions written to in the last --days (1), or the one --session names. With --check, exit 1 when a session changed Rust by shell",
+            Command::IdeHint => "PostToolUse hook (the event on standard input): after a text search on Rust in a session that has called no IDE tool yet, or a .rs file changed by shell, add a note naming the IDE call that answers it and how to load the deferred tools (decision 2026-12-08-the-ide-at-the-moment); never refuses",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -176,6 +180,15 @@ contract! {
         subcommands: &[Command::IdeUse],
         env:         Some(Env { name: "HOME", ..Env::EMPTY }),
         summary:     "The user's home: the transcripts are under its .claude/projects unless --projects says",
+        ..Input::EMPTY
+    };
+    /// Where ide-hint marks a session that has called the IDE.
+    RUNTIME_DIR: String, Command = Input {
+        key:         "runtime_dir",
+        ty:          Type::Path,
+        subcommands: &[Command::IdeHint],
+        env:         Some(Env { name: "XDG_RUNTIME_DIR", ..Env::EMPTY }),
+        summary:     "The user's runtime folder: ideal-agent/ide-hint/SESSION[--AGENT]/ marks what a session (or its subagent) has called and been told; without it the search note comes whole every time",
         ..Input::EMPTY
     };
     /// The man page's date.

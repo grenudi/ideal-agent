@@ -410,3 +410,42 @@ About
 
 After
 : 2026-12-08-130705
+
+
+<a id="2026-12-08-174952"></a>
+### 2026-12-08-174952
+
+At
+: 2026-12-08T17:49:52Z
+
+By
+: author
+
+Text
+: "argenv knows a program's commands only through the inputs scoped to them, not as commands declared on their own." what do you mean ? commands should not be declared on their own, they are derived from the argenv contract, same as parsing is not done by hand its derived from the contract.
+
+"A program-wide --format flag would collide with flags that tad, osfact, layer and attended already use." well then we choose a non colliding, unambiguous one, and self speaking, because --format speaks nothing about what it is for
+
+does our agents now at least use underlying engines of ide ? can you spawn ide with what builder is working on as a bridge or how is it called ?
+
+About
+: rust-ide-use-trend
+
+
+<a id="2026-12-08-175147"></a>
+### 2026-12-08-175147
+
+At
+: 2026-12-08T17:51:47Z
+
+By
+: author
+
+Text
+: Yes, start it
+
+About
+: rust-ide-use-trend
+
+After
+: 2026-12-08-174952

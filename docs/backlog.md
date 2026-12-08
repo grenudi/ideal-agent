@@ -1272,3 +1272,25 @@ Needs
 
 Proof
 : ideal-agent ide-use --days 7 --check exits 0, with sessions on Rust counted
+
+
+<a id="ide-at-the-moment"></a>
+### The IDE named at the moment a session searches Rust past it: the ide-hint hook, the load step and the questions' IDE calls on the cards, the IDE in the researcher's tools
+
+Status
+: done
+
+Note
+: Landed in 0.3.99 (builder--ideal-agent--why-agents-skip-the-ide). Its effect is measured by item rust-ide-use-trend.
+
+About
+: rust-ide
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: src/ide_hint.rs tests; ide-use on sessions started after 0.3.99

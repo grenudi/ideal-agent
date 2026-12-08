@@ -1003,3 +1003,25 @@ About
 
 Material
 : research/rust-ide/2026-12-08/
+
+
+<a id="ide-skipped-why"></a>
+### ide-skipped-why
+
+Date
+: 2026-12-08
+
+Brief
+: The rule was read at the start and absent at the search; the tools are deferred and nothing named the load step; most searches were outlines and dependency APIs the cards never mapped
+
+Question
+: Why did 4 of 5 sessions started after 0.3.98, each with the IDE rule on its card, make no IDE call?
+
+Found
+: From the transcripts (material README): every session that called the IDE first fetched the tools by ToolSearch; none of the four that did not ever did, and none mentioned the IDE in its reasoning - the card line, read at the first prompt, was not present when the session reached for grep, sometimes hours later. The IDE tools are deferred: the first call costs a ToolSearch step grep does not, and neither the cards nor rust-ide-one's rust-ide skill named that step or the tools' full names (the argenv builder loaded the skill and still fetched no tool). Of the 32 text searches on Rust, 14 read a dependency's API in ~/.cargo/registry or a checkout - which the bridge's definition by name does not reach (measured: serde_json::from_str not found) while LSP goToDefinition at a use site does; 8 a file's outline - LSP documentSymbol, named nowhere; the rest a workspace name. The researcher subagent had no IDE tool at all. The two sessions that used the IDE had it as their deliverable. The bridge's readiness gap played no part: no call was made to fail.
+
+About
+: rust-ide
+
+Material
+: research/rust-ide/2026-12-08-why-skipped/

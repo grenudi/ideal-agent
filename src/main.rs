@@ -28,6 +28,7 @@ fn run() -> Result<()> {
         Command::LayoutCheck => cli::layout_check(),
         Command::ShellLogic => cli::shell_logic(&given),
         Command::IdeUse => cli::ide_use(&given),
+        Command::IdeHint => cli::ide_hint(&given),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }

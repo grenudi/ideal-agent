@@ -10,12 +10,14 @@ version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$root/Cargo.toml" | head -n 1)
 bin="$data/$version/bin/ideal-agent"
 
 if [ ! -x "$bin" ]; then
-    if [ "${1:-}" = guard ]; then
-        # not built yet: nothing is refused until the session start has built it
+    case "${1:-}" in
+    guard|ide-hint)
+        # not built yet: a tool call's hook never builds - nothing is refused or noted until the session start has built it
         cat > /dev/null
-        echo "ideal-agent $version is not built yet: its guard holds from the next session start" >&2
+        echo "ideal-agent $version is not built yet: its $1 holds from the next session start" >&2
         exit 0
-    fi
+        ;;
+    esac
     if ! command -v cargo > /dev/null 2>&1; then
         echo "ideal-agent: cargo is not on this machine, so the plugin's hooks are not built: install Rust (rustup.rs) and start a new session." >&2
         exit 0

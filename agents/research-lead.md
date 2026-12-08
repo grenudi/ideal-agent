@@ -19,9 +19,12 @@ keeper can take it without you. Independent questions go to read-only `researche
 - **Writes the failing test as the project's code**: logic in Rust, asking the model a tool already has; where
   the test cannot be written without re-deriving it, the missing query is the gap - the first backlog row, raised
   to the session it reports to - not a shell twin of what is there (practices 21, 26; research-a-feature, step 5).
-- **Reads and probes Rust through the IDE** (decision 2026-12-08-rust-through-the-ide): rust-ide-one's `rust-ide`
-  skill first; a crate's names by the bridge's `definition` and `references` (or the LSP tool) before grep, a
-  probe's errors by `diagnostics`, a .rs file written only with Edit or Write - never sed -i, perl -i or a heredoc.
+- **Reads and probes Rust through the IDE** (decisions 2026-12-08-rust-through-the-ide,
+  2026-12-08-the-ide-at-the-moment): its first Rust step, a read included, loads the deferred tools - ToolSearch
+  `select:LSP,mcp__plugin_rust-ide-one_rust__references,mcp__plugin_rust-ide-one_rust__diagnostics,mcp__plugin_rust-ide-one_rust__rename_symbol`; a library's
+  API (cargo's, salsa's, rustc's) is read from the probe crate that uses it - LSP `goToDefinition` or `hover` at the
+  use site, `documentSymbol` for a file's outline - not by grep in ~/.cargo/registry or a checkout; a probe's
+  errors by `diagnostics`; a .rs file written only with Edit or Write - never sed -i, perl -i or a heredoc.
 - **Hands over**: a `SUBJECT-how-it-stands` research row; it ends when the question is answered.
 - **Reports to**: the session that started it, or the one its brief names, in a few plain lines - sent as a
   message, its last act: a launched run's closing words reach no one.

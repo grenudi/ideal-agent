@@ -1,5 +1,5 @@
 {
-  "description": "The ways held when they are tried: no git push to main, no tad sql that writes, no Python, no reads in a shared clone behind its origin/main; the inbox at every session start; at the first prompt the role its brief names - its card and only its practices - or every practice.",
+  "description": "The ways held when they are tried, and the IDE named when a session searches Rust past it: no git push to main, no tad sql that writes, no Python, no reads in a shared clone behind its origin/main; the inbox at every session start; at the first prompt the role its brief names - its card and only its practices - or every practice.",
   "hooks": {
     "SessionStart": [
       {
@@ -20,6 +20,14 @@
         "matcher": "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [
           { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/ideal-agent\" guard", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Grep|LSP|mcp__plugin_rust-ide-one_.*",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/ideal-agent\" ide-hint", "timeout": 10 }
         ]
       }
     ]

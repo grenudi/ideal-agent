@@ -1,0 +1,32 @@
+356de790 Bash	cat crates/argenv/src/record.rs; sed -n 1,80p crates/argenv/src/input.rs; grep -n "subcommand\\|NoCommand\\|fn to_record\\|commands" crates/argenv/src/input.rs | h
+356de790 Bash	sed -n 1,80p crates/argenv-resolve/examples/git.rs; grep -n "position\\|subcommand" crates/argenv-resolve/src/invocation.rs | head -40; cat crates/argenv-resolve
+356de790 Bash	cd ~/Projects && grep -rln --include=*.rs 'argenv' . 2>/dev/null | grep -v '/target/\\|argenv-opencommons\\|worktrees' | head -30; echo ---; grep -rn --include=*.
+356de790 Bash	cd ~/.local/share/agent-worktrees/argenv/builder/argenv-edn-contract && sed -n 1,60p crates/argenv-cli/tests/cli.rs; grep -n "fn \\|exit" crates/argenv-resolve/s
+356de790 Bash	cd ~/.local/share/agent-worktrees/argenv/builder/argenv-edn-contract && grep -n "fn contract_file" -A6 crates/argenv-cli/tests/door.rs; grep -n "contract_file("
+356de790 Bash	cd /home/mll/.local/share/agent-worktrees/argenv/builder/argenv-edn-contract && grep -n "subcommand\\|position\\|allowed" crates/argenv-resolve/src/lint.rs | head
+356de790 Bash	cd /home/mll/.local/share/agent-worktrees/argenv/builder/argenv-edn-contract && grep -n "fn arg_labels" -A25 crates/argenv/src/record.rs; cd /tmp/claude-1000/s/
+ed748891 Bash	S=/tmp/claude-1000/s/296396039156/scratchpad/ra; cd $S && grep -n "pub fn load_workspace_at\\|pub struct LoadCargoConfig" -A8 crates/load-cargo/src/lib.rs | head
+ed748891 Bash	S=/tmp/claude-1000/s/296396039156/scratchpad/ra; cd $S && sed -n 50,75p crates/hir-ty/src/db.rs; sed -n 380,470p crates/hir-ty/src/mir.rs | grep -n "^\\s*[A-Z][a
+ed748891 Bash	S=/tmp/claude-1000/s/296396039156/scratchpad/ra; cd $S && grep -n "mir" crates/hir/src/lib.rs | head -30; grep -n "pub struct InferBodyId\\|pub enum InferBodyId\\
+ed748891 Bash	S=/tmp/claude-1000/s/296396039156/scratchpad/ra; cd $S && sed -n 185,215p crates/hir/src/lib.rs; ls crates/hir-ide/src; grep -n "From<DefWithBody> for DefWithBo
+ed748891 Bash	S=/tmp/claude-1000/s/296396039156/scratchpad/ra; cd $S && grep -n "LoadCargoConfig {" -A8 crates/rust-analyzer/src/cli/analysis_stats.rs | head -12; grep -n "Ca
+ed748891 Bash	cd ~/Projects/grenudi/rust-ide-one && ls src | head -40; grep -n "^\\[lib\\]" -A3 Cargo.toml; wc -l src/lib.rs 2>/dev/null
+ed748891 Bash	C=$(ls -d ~/.cargo/registry/src/*/cargo-0.101.0 | head -1); grep -n "pub fn create_bcx" -A8 $C/src/cargo/ops/cargo_compile/mod.rs; grep -n "pub fn new" -A3 $C/s
+ed748891 Bash	C=$(ls -d ~/.cargo/registry/src/*/cargo-0.101.0 | head -1)/src; grep -n "pub fn create_bcx" -A8 $C/ops/cargo_compile/mod.rs; grep -n "impl CompileOptions" -A6 $
+ed748891 Bash	C=$(ls -d ~/.cargo/registry/src/*/cargo-0.101.0 | head -1)/src; grep -rn "pub enum UserIntent" $C; grep -n "pub use" $C/compiler/mod.rs | head -30; grep -n "pub
+ed748891 Bash	C=$(ls -d ~/.cargo/registry/src/*/cargo-0.101.0 | head -1)/src; sed -n 295,315p $C/compiler/build_config.rs; grep -n "Workspace" $C/workspace/mod.rs | head -3; 
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); cd $R/salsa-0.28.7; sed -n 1,110p src/event.rs; grep -rn "pub fn [a-z_]*\\(edge\\|origin\\|dependenc\\|input\\)" src |
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); cd $R/cargo-0.100.0; grep -n "unit-graph\\|unit_graph" src/util/command_prelude.rs src/ops/cargo_compile/*.rs | he
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); cd $R/ra_ap_hir_ty-0.0.370; grep -n "^pub mod mir\\|pub mod mir" src/lib.rs; grep -rn "fn mir_body\\b\\|fn mir_body_
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); cd $R/ra_ap_hir_ty-0.0.370; sed -n 50,72p src/db.rs; sed -n 985,1040p src/mir.rs; grep -n "^salsa\\|^\\[dependencie
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); cd $R/salsa-0.28.7; sed -n 334,378p src/lib.rs; grep -rn "pub fn " src/key.rs | head; grep -rn "pub(crate) fn ori
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); cd $R/salsa-0.28.7; grep -n "^pub mod\\|^mod\\|^pub(crate) mod" src/lib.rs | grep zalsa_local; grep -rn "fn origin\\
+ed748891 Bash	F=/tmp/claude-1000/s/296396039156/scratchpad/span.rs; grep -n "StableHash for Span\\|hash_spans\\|TAG_\\|for Span {" $F | head; L=$(grep -n "StableHash for Span" $
+ed748891 Bash	R=$(ls -d ~/.cargo/registry/src/*/ | head -1); grep -n "pub fn capture\\|impl Backtrace\\|pub struct Backtrace" -A3 $R/salsa-0.28.7/src/active_query.rs | head -12
+e72f129e Bash	cd ~/.cargo/git/checkouts/rust-analyzer-d0a3f926aeea4678/658bdcc/ && grep -n "pub fn load_workspace_at" -A8 crates/load-cargo/src/lib.rs; grep -n "pub fn canoni
+e72f129e Bash	cd ~/.cargo/git/checkouts/rust-analyzer-d0a3f926aeea4678/658bdcc/ && grep -n "declaration_source" crates/hir/src/*.rs | head -5; sed -n 905,960p crates/ide/src/
+e72f129e Bash	cd /home/mll/.local/share/agent-worktrees/one-research/rustc-graphs-held/research/graph-in-lowering-chain/2026-12-08/held && grep -n "v.out.iter()" src/main.rs
+e72f129e Bash	cd ~/Projects/grenudi/rust-ide-one && grep -n "Request::" src/broker.rs | head; sed -n "$(grep -n 'fn handle(&self, request: Request)' src/broker.rs | cut -d: -
+241bc27d Bash	cd ~/Projects/argenv-opencommons/argenv && sed -n 1,60p README.md; ls schema api docs; grep -rn "json\\|edn" crates/argenv-cli/src/main.rs | head -10; grep -n "f
+241bc27d Bash	cd ~/Projects/argenv-opencommons/argenv && grep -rn '"--\\|ARGENV_' crates/argenv-resolve/src/lib.rs | head -20; ls crates/argenv-resolve/src/generate; grep -rn 
+241bc27d Bash	cd ~/Projects/argenv-opencommons/argenv && grep -n "pub fn" crates/argenv-resolve/src/lib.rs crates/argenv-resolve/src/generate/mod.rs | head -30; grep -n "fn m
