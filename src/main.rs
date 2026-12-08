@@ -29,6 +29,7 @@ fn run() -> Result<()> {
         Command::ShellLogic => cli::shell_logic(&given),
         Command::IdeUse => cli::ide_use(&given),
         Command::IdeHint => cli::ide_hint(&given),
+        Command::Precompact => cli::precompact(),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }

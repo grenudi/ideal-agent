@@ -1325,10 +1325,10 @@ Proof
 ### A PreCompact hook tells the summary to keep the task: the role, the brief's Name and Brief path, the branch and worktree, the open item and what is unlanded
 
 Status
-: open
+: in-progress
 
 Note
-: A PreCompact hook's stdout becomes the summary's instructions (10,000 chars). Next: ideal-agent precompact reading what start and role kept for the session, and hooks.json PreCompact.
+: ideal-agent precompact (src/precompact.rs, src/session_work.rs) and hooks.json PreCompact: the summary told to keep Role, Name, Brief path, each place worked in with its branch and what is not landed, the step in hand and what is owed to whom. The test a_compaction_is_told_to_keep_the_role_and_the_task un-ignored and passing. Left: one real autocompaction whose summary holds the Name and Brief path.
 
 Waits
 : the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)

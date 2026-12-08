@@ -14,6 +14,7 @@ pub enum Command {
     ShellLogic,
     IdeUse,
     IdeHint,
+    Precompact,
     Completions,
     Man,
 }
@@ -29,6 +30,7 @@ impl Command {
         Command::ShellLogic,
         Command::IdeUse,
         Command::IdeHint,
+        Command::Precompact,
         Command::Completions,
         Command::Man,
     ];
@@ -45,6 +47,7 @@ impl Command {
             Command::ShellLogic => "shell-logic",
             Command::IdeUse => "ide-use",
             Command::IdeHint => "ide-hint",
+            Command::Precompact => "precompact",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -62,6 +65,7 @@ impl Command {
             Command::ShellLogic => "Measure logic in shell (practice 21) in the repository here: each tracked .sh with a loop, a function, sed, awk or jq is named, and the share printed; a script with the line `# shell-logic: phone-side` is counted apart. With --since REF, only the .sh files added since REF are read, and the run exits 1 when one carries logic and is not phone-side, for a CI step",
             Command::IdeUse => "Measure whether sessions work on Rust through the IDE, from their Claude Code transcripts (with their subagents): per session that worked on Rust, one line of key=value counts - calls to rust-ide-one's bridge and the LSP tool (ide, rename), Edit or Write on .rs (rust-edits), .rs changed by shell: sed or perl in place, a redirect or tee (rust-shell-edits), sed or perl in place on any file (in-place), grep, rg or Grep on Rust (rust-searches) - then a summary line. The sessions written to in the last --days (1), or the one --session names. With --check, exit 1 when a session changed Rust by shell",
             Command::IdeHint => "PostToolUse hook (the event on standard input): after a text search on Rust in a session that has called no IDE tool yet, or a .rs file changed by shell, add a note naming the IDE call that answers it and how to load the deferred tools (decision 2026-12-08-the-ide-at-the-moment); never refuses",
+            Command::Precompact => "PreCompact hook (the event on standard input): tell the summary to keep the session's task - its role, the brief's Name and Brief path, the places it worked in with their branch and what is not landed there, the step in hand and what is owed to whom (backlog item precompact-keeps-task); its standard output becomes the summary's instructions",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
