@@ -20,21 +20,6 @@ Condenses
 ### Row 2
 
 About
-: rust-ide
-
-Date
-: 2026-12-02
-
-Says
-: The composed IDE is kept in grenudi/rust-ide-one's own tad base since 2026-12-02 (decision 2026-12-02-ide-records-move-to-rust-ide-one): its decisions (one Rust IDE on Zed with agents through its language server; Zed through our rhizcut; the composition is rust-ide-one), research, backlog and sources moved there whole, ids kept. Here stay what it changes in how agents work: research how-agents-write-rust-now (agents rename by pattern today), item rust-ide-cards-and-skills (cards and skills say to rename through the language server, waiting on rust-ide-one's rust-ide-agent-bridge) and tests/ide_rename.rs.
-
-Condenses
-: how-agents-write-rust-now
-
-
-### Row 3
-
-About
 : organising-agents
 
 Date
@@ -45,3 +30,18 @@ Says
 
 Condenses
 : 2026-11-17-a-domain-layer-names-its-base, 2026-11-17-a-lane-retries-a-closing-run, 2026-11-17-a-lane-starts-its-own, 2026-11-17-a-neutral-start, 2026-11-17-a-programmer-consulted-like-a-researcher, 2026-11-17-a-run-end-wakes-the-lane, 2026-11-17-a-stored-start-is-a-head-and-a-brief, 2026-11-17-agents-organised-by-the-data, 2026-11-17-decisions-go-to-the-lane, 2026-11-17-experts-written-not-standing, 2026-11-17-lab-agent-research, 2026-11-17-lab-agent-retires-by-parts, 2026-11-17-lab-agent-step-1-token-to-a-neutral-path, 2026-11-17-lane-next, 2026-11-17-neutral-start, 2026-11-17-overlay-check-extra, 2026-11-17-reading-is-not-acting, 2026-11-17-research-on-own-initiative, 2026-11-17-resume-trusts-only-kept-state, 2026-11-17-role-first-prompt-only, 2026-11-17-role-past-the-reminders, 2026-11-17-roles, 2026-11-17-roles-as-agent-cards, 2026-11-18-a-run-signs-as-role-and-run, 2026-11-18-after-a-fix-the-class-question, 2026-11-18-brief-from-main, 2026-11-18-instructions-name-intents, 2026-11-18-job-route-retires-next, 2026-11-18-lab-agent-how-still-involved-research, 2026-11-18-lab-agent-parts-4-and-5-root-from-the-roof, 2026-11-18-lab-agent-still-involved, 2026-11-18-launched-runs-message-their-report, 2026-11-18-lpoco-root-from-one-roof, 2026-11-18-one-picking-query, 2026-11-18-ready-named, 2026-11-18-route-check-plain-no, 2026-11-18-sessions-write-in-their-own-worktree, 2026-11-18-the-share-check-and-revoke-verb, 2026-11-18-uncommitted-work-reset-away, 2026-11-18-who-lands-reads-landed-by, 2026-11-18-writers-through-the-owner, 2026-12-03-a-named-stop-ends-the-run, 2026-12-03-a-stop-for-review-met-late, 2026-12-03-cleanup-is-the-runs, 2026-12-03-the-first-drift-rounds-signs, 2026-12-07-one-name-per-purpose, after-a-fix, agent-roles, decision-routing, domain-layer, expert-agents-written-not-standing, instructions-drift, lab-agent-what-it-is-2026-11-17, lane-starts, programmer-role, reading-is-not-acting, research-on-own-initiative, run-names, shared-clones, stored-starts, where-names-are-made
+
+
+### Row 3
+
+About
+: rust-ide
+
+Date
+: 2026-12-08
+
+Says
+: The composed IDE is kept in grenudi/rust-ide-one's own tad base since 2026-12-02 (decision 2026-12-02-ide-records-move-to-rust-ide-one). Here stays how agents work with it: decision 2026-12-08-rust-through-the-ide (the builder, programmer and research-lead cards and write-code-by-the-canon say Rust is found, diagnosed, renamed and edited through the IDE, never sed -i, perl -i or a heredoc over a .rs file; item agents-use-the-ide done, rust-ide-cards-and-skills done by it), measured by ideal-agent ide-use, which the patrol runs (research ide-use-measured: in the week to 2026-12-08, 3 of 134 sessions on Rust used the IDE, 86 changed Rust by shell). tests/ide_rename.rs stays ignored here (decision 2026-12-03-ide-rename-stays-ignored-here).
+
+Condenses
+: 2026-12-02-ide-records-move-to-rust-ide-one, 2026-12-03-ide-rename-stays-ignored-here, 2026-12-03-rust-ide-one-enabled-here, 2026-12-08-rust-through-the-ide, how-agents-write-rust-now, ide-use-measured

@@ -356,3 +356,57 @@ About
 
 After
 : 2026-12-07-160320
+
+
+<a id="2026-12-08-130420"></a>
+### 2026-12-08-130420
+
+At
+: 2026-12-08T13:04:20.979Z
+
+By
+: author
+
+Text
+: is our agents finally working through ide as we planned ? or do they atleast use the underlying engines and not sed/grep edits to sources ?
+
+About
+: agents-use-the-ide
+
+
+<a id="2026-12-08-130705"></a>
+### 2026-12-08-130705
+
+At
+: 2026-12-08T13:07:05.456Z
+
+By
+: author
+
+Text
+: yes, but after we understand where we stand on the rust-ide-one plan, what we have implemented and working
+
+About
+: agents-use-the-ide
+
+After
+: 2026-12-08-130420
+
+
+<a id="2026-12-08-131004"></a>
+### 2026-12-08-131004
+
+At
+: 2026-12-08T13:10:04.525Z
+
+By
+: author
+
+Text
+: Yes, start it
+
+About
+: agents-use-the-ide
+
+After
+: 2026-12-08-130705

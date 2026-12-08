@@ -893,7 +893,10 @@ Opened
 ### The builder and programmer cards and write-code-by-the-canon tell agents to rename, find references and read diagnostics through the IDE, and to raise what it lacks as a composition or upstream item
 
 Status
-: open
+: done
+
+Note
+: Done 2026-12-08 by item agents-use-the-ide (decision 2026-12-08-rust-through-the-ide): the builder, programmer and research-lead cards and write-code-by-the-canon say to find, read errors, rename and edit Rust through the IDE; the bridge it waited on (rust-ide-one's rust-ide-agent-bridge) answers in sessions since the plugin is enabled user-wide.
 
 Waits
 : grenudi/rust-ide-one's item rust-ide-agent-bridge (the bridge agents rename through)
@@ -1225,3 +1228,47 @@ Needs
 
 Proof
 : a guard test: 'cd SHARED/knowledge-base && ikb turn ...' is refused; 'branch X && cd knowledge-base && ikb turn ...' is refused or runs in the worktree
+
+
+<a id="agents-use-the-ide"></a>
+### A session working on Rust uses the IDE by its way of working: role cards and the canon skill say how, and ideal-agent ide-use counts it per session from the transcripts
+
+Status
+: done
+
+Note
+: Done 2026-12-08 (decision 2026-12-08-rust-through-the-ide, research ide-use-measured): builder, programmer and research-lead cards and write-code-by-the-canon say Rust is read and changed through the IDE; the patrol counts it with ideal-agent ide-use. Next: the patrol's rounds read the trend; ide-use --check fails until sessions stop changing Rust by shell.
+
+About
+: rust-ide
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: src/ide_use.rs tests on captured calls (tests/ide-use/captured.jsonl); ideal-agent ide-use --days 7 --check exits 1 today
+
+
+<a id="rust-ide-use-trend"></a>
+### Sessions on Rust use the IDE in practice: the patrol's rounds count it with ideal-agent ide-use until a week passes with none changing Rust by shell and renames go through rename_symbol
+
+Status
+: open
+
+Note
+: Opened 2026-12-08 after item agents-use-the-ide (decision 2026-12-08-rust-through-the-ide). Today: 3 of 134 sessions on Rust in the week used the IDE, 86 changed Rust by shell (research ide-use-measured); this builder's own session counts one sed -i on src/lib.rs. Next: the patrol's rounds read the trend; a role whose sessions keep sed, perl or heredocs on .rs is a sign for its card or for the rust-ide skill.
+
+About
+: rust-ide
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: ideal-agent ide-use --days 7 --check exits 0, with sessions on Rust counted

@@ -27,6 +27,10 @@ record what you see as signs on the backlog, for the owner of each to answer.
 - **Measures logic in shell**: `ideal-agent shell-logic --since REF` in a worktree of each lane's main, REF its
   main at the last round - the new .sh files that carry logic, by lane; one is a sign for the lane and its
   coordinator (practice 21; finding agents-route-around-the-model), the whole share read as the trend.
+- **Counts the IDE's use**: `ideal-agent ide-use --days N`, N the days since the last round - each session that
+  worked on Rust, its calls to rust-ide-one's bridge against its .rs changes by shell and its text searches on
+  Rust; a session that changed Rust by shell is a sign for its role's card, the share through the IDE the trend
+  (decision 2026-12-08-rust-through-the-ide).
 - **Counts the tools' records**: each place's programs and libraries (`cargo metadata --no-deps --format-version 1`
   in a worktree of its main, its packages) against the base's record of tools (`tad q tools`, where the base has
   it) - a tool with no record of what it models and how to ask it is a sign for its lane (practice 46); the share

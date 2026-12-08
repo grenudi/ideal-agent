@@ -2164,3 +2164,34 @@ Scope
 
 Tracked by
 : names-with-a-domain
+
+
+<a id="2026-12-08-rust-through-the-ide"></a>
+### 2026-12-08-rust-through-the-ide
+
+Date
+: 2026-12-08
+
+Brief
+: Rust is read and changed through the IDE by a role's way of working: definition and references, diagnostics, rename_symbol, .rs only by the file tools; ide-use counts it
+
+Decision
+: The roles that write or read code - builder, programmer, research-lead - carry one line on their card, read at the session's first prompt: load rust-ide-one's rust-ide skill before the first Rust step; find a name by the bridge's definition and references (or the LSP tool) before grep; read errors by diagnostics before a cargo run; rename by rename_symbol; change a .rs file only with Edit or Write, never sed -i, perl -i or a heredoc over it. write-code-by-the-canon says the same in its one-fact-one-owner line. It is measured, not assumed: ideal-agent ide-use counts per session, from the transcripts and their subagents', the bridge and LSP calls against the .rs changes by shell and the text searches on Rust; the patrol runs it each round (a session that changed Rust by shell is a sign for its role's card), and --check exits 1 while any does.
+
+Why
+: The research ide-use-measured: of 134 sessions on Rust in a week, 3 used the IDE and 86 changed .rs by shell, though the plugin was offered to every one. The tools were there; nothing a role reads at its start said to use them, and the rust-ide skill loads only when a session matches its description. The author asked on 2026-12-08 whether agents work through the IDE "and not sed/grep edits to sources" (turn 2026-12-08-130420) and approved this work (turns 2026-12-08-130705, 2026-12-08-131004).
+
+Rejected
+: A guard refusing sed -i, perl -i or a redirect onto a .rs file: practice 27 answers a sign by refining the whole, not by a countermeasure, and a guard reads command text that the measure already shows has many shapes (sed, perl -0pi, cat > X.rs <<EOF, tee). A practice of its own for every role: every start would carry it, coordinators and keepers included, who rarely write Rust (practice 45). Preloading the rust-ide skill in every start: the same weight; the cards name it for the roles that write code. The canon skill's line alone: that is how it stood since 0.3.88, and the count shows it was not enough - the canon is loaded for code, after the habit has already picked sed and grep.
+
+About
+: rust-ide
+
+Research
+: ide-use-measured
+
+Scope
+: the builder, programmer, research-lead and patrol cards; write-code-by-the-canon; ideal-agent ide-use; every session that works on Rust
+
+Tracked by
+: agents-use-the-ide

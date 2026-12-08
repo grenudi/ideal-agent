@@ -18,3 +18,6 @@
 {"id":"2026-12-07-142255","at":"2026-12-07T14:22:55Z","by":"author","text":"\"b-rio-xxx--builder--rust-ide-one--the-purpose\" in that example xxx becomes tp \"b-rio-tp--builder--rust-ide-one--the-purpose\"","about":"2026-12-07-abbr-role-domain-purpose","after":"2026-12-07-142045"}
 {"id":"2026-12-07-160320","at":"2026-12-07T16:03:20+01:00","by":"author","text":"yes, i didnt touch it","about":"ikb-in-shared-clone","after":null}
 {"id":"2026-12-07-160525","at":"2026-12-07T16:05:25+01:00","by":"author","text":"Yes, record it","about":"ikb-in-shared-clone","after":"2026-12-07-160320"}
+{"id":"2026-12-08-130420","at":"2026-12-08T13:04:20.979Z","by":"author","text":"is our agents finally working through ide as we planned ? or do they atleast use the underlying engines and not sed/grep edits to sources ?","about":"agents-use-the-ide","after":null}
+{"id":"2026-12-08-130705","at":"2026-12-08T13:07:05.456Z","by":"author","text":"yes, but after we understand where we stand on the rust-ide-one plan, what we have implemented and working","about":"agents-use-the-ide","after":"2026-12-08-130420"}
+{"id":"2026-12-08-131004","at":"2026-12-08T13:10:04.525Z","by":"author","text":"Yes, start it","about":"agents-use-the-ide","after":"2026-12-08-130705"}
