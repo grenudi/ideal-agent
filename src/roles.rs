@@ -178,9 +178,17 @@ fn read_brief(path: &Path) -> Option<(String, String)> {
     })
 }
 
+/// The most of a brief's first paragraph a start says.
+pub const FIRST_PARAGRAPH_MOST: usize = 1_500;
+
 /// A brief's first paragraph - its title and its head (`Role:`, `Name:`, `Also`, `Brief:` lines) passed over - at
 /// most about 1,500 characters, cut at a line.
 pub fn first_paragraph(text: &str) -> String {
+    first_paragraph_within(text, FIRST_PARAGRAPH_MOST)
+}
+
+/// A brief's first paragraph within `most` bytes, cut at a line.
+pub fn first_paragraph_within(text: &str, most: usize) -> String {
     let head = |l: &str| {
         ["Role:", "Name:", "Also", "Brief:"]
             .iter()
@@ -192,7 +200,12 @@ pub fn first_paragraph(text: &str) -> String {
             continue;
         }
         for line in para.lines().filter(|l| !l.starts_with('#')) {
-            if out.len() + line.len() > 1500 {
+            if out.len() + line.len() > most {
+                // a first line longer than the room: its head, not nothing
+                if out.is_empty() {
+                    out.push_str(crate::hook_output::head(line, most.saturating_sub(1)));
+                    out.push('\n');
+                }
                 break;
             }
             out.push_str(line);
@@ -212,8 +225,8 @@ pub fn brief_file(session: &str) -> Option<PathBuf> {
 }
 
 /// The brief section of a start: the brief written whole to the session's file, a pointer to it and its first
-/// paragraph printed; without a session to name the file by, the brief inline.
-fn brief_section(root: Option<&Path>, into: Option<PathBuf>, p: &str) -> String {
+/// paragraph printed, within `most` bytes; without a session to name the file by, the brief inline.
+fn brief_section(root: Option<&Path>, into: Option<PathBuf>, p: &str, most: usize) -> String {
     let Some((t, from)) = read_brief(&expand(p)) else {
         return format!("\n## Your brief ({p})\n\nIt could not be read: tell whoever started you, and work from the card alone.\n");
     };
@@ -229,15 +242,15 @@ fn brief_section(root: Option<&Path>, into: Option<PathBuf>, p: &str) -> String 
             "\n## Your brief ({p}, {from})\n\nWhole in {} - its first paragraph below; the rest from that file when a step needs \
              it, never from the copy at {p}, which may be behind main:\n\n{}{retired}",
             f.display(),
-            first_paragraph(&t)
+            first_paragraph_within(&t, most)
         ),
-        None if t.trim().len() <= BRIEF_INLINE_MOST => {
+        None if t.trim().len() <= BRIEF_INLINE_MOST.min(most) => {
             format!("\n## Your brief ({p}, {from})\n\n{}\n{retired}", t.trim())
         }
         // no file to keep it whole in, and too long to say whole: its first paragraph, the rest at its path
         None => format!(
             "\n## Your brief ({p}, {from})\n\nIts first paragraph below; the rest from {p} when a step needs it:\n\n{}{retired}",
-            first_paragraph(&t)
+            first_paragraph_within(&t, most)
         ),
     }
 }
@@ -348,22 +361,42 @@ pub fn render(
     };
     let mut keep = card.practices.clone();
     keep.extend(named.also.iter().cloned());
-    let brief = named
-        .brief
-        .as_deref()
-        .map_or_else(String::new, |p| brief_section(root, brief_file(session), p));
-    let head = format!(
-        "## Your role: {} (ideal-agent)\n\n{}\n\n## The practices of this role (ideal-agent)\n\n",
-        named.role, card.body
-    );
-    // the card and the brief's pointer come whole; the practices take the room left under the cut, with some
-    // kept for the line a start adds after them
-    let room = hook_output::BUDGET.saturating_sub(head.len() + brief.len() + CLOSING.len());
+    // the brief's first paragraph takes what the card leaves, keeping room for the practices and the pointers;
+    // the whole brief is in its file either way
+    let left = hook_output::BUDGET
+        .saturating_sub(card.body.len() + CLOSING.len() + PRACTICES_LEAST + BRIEF_POINTERS);
+    let most = left.clamp(BRIEF_LEAST, FIRST_PARAGRAPH_MOST);
+    // the card and the brief come first; the practices come last and take the room left under the cut, with
+    // some kept for the line a start adds after them - so that what gives way is practices, one command away,
+    // never the brief's pointer to its whole
+    let head_with = |most: usize| {
+        let brief = named.brief.as_deref().map_or_else(String::new, |p| {
+            brief_section(root, brief_file(session), p, most)
+        });
+        format!(
+            "## Your role: {} (ideal-agent)\n\n{}\n{brief}\n## The practices of this role (ideal-agent)\n\n",
+            named.role, card.body
+        )
+    };
+    let mut head = head_with(most);
+    // what the estimate left out (retired routes the brief names, long paths) is taken from the paragraph
+    let over = (head.len() + CLOSING.len() + practices::LEAST).saturating_sub(hook_output::BUDGET);
+    if over > 0 && named.brief.is_some() {
+        head = head_with(most.saturating_sub(over));
+    }
+    let room = hook_output::BUDGET.saturating_sub(head.len() + CLOSING.len());
     format!(
-        "{head}{}{brief}",
+        "{head}{}",
         practices::render_within(text, source, Some(&keep), room)
     )
 }
+
+/// The room kept for a role's practices, shortened, when the brief's first paragraph is sized.
+const PRACTICES_LEAST: usize = 1_400;
+/// The brief section's heading and pointer to its whole, its paths included.
+const BRIEF_POINTERS: usize = 700;
+/// The least of a brief's first paragraph said, however long the card.
+const BRIEF_LEAST: usize = 300;
 
 /// The line a session start ends with; its room is kept below the budget wherever a role is rendered.
 pub const CLOSING: &str = "\nThe ideal agent's hooks refuse git push to main, python/pip, and reads in a shared clone behind its origin/main (ideal-agent guard); its skills say how to start, land, record and change shared hardware.\n";
@@ -604,7 +637,12 @@ mod tests {
         );
         std::fs::write(&f, &long).unwrap();
         let into = dir.join("s.brief.md");
-        let r = brief_section(Some(root), Some(into.clone()), f.to_str().unwrap());
+        let r = brief_section(
+            Some(root),
+            Some(into.clone()),
+            f.to_str().unwrap(),
+            FIRST_PARAGRAPH_MOST,
+        );
         assert!(long.len() > 20_000 && r.len() < 2_000, "{}", r.len());
         assert!(
             r.contains(into.to_str().unwrap())
@@ -827,6 +865,13 @@ mod tests {
         );
         assert_eq!(out.status.code(), Some(1), "a copy fails");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_first_paragraph_of_one_long_line_gives_its_head() {
+        let text = format!("# T\n\nRole: x\n\n{}\n", "word ".repeat(200));
+        let p = first_paragraph_within(&text, 300);
+        assert!(!p.trim().is_empty() && p.len() <= 300, "{}", p.len());
     }
 
     #[test]

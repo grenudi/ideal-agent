@@ -35,21 +35,6 @@ Condenses
 ### Row 3
 
 About
-: claude-code
-
-Date
-: 2026-12-08
-
-Says
-: Claude Code is the harness the agents run (2.1.335 on 2026-12-08). What the method uses of it is research claude-code-how-we-use-it (2026-11-17). Research use-claude-fully (2026-12-08) read every lever - what loads when and survives a compaction, every hook event, skills, subagents, deferred tools, plugins, settings, auto memory, the API's memory and context tools - and measured this machine: a start is 77-84k tokens, hook output over ~10 KB is cut, compactions are automatic near 367k and the role card returns only through ideal-agent start. Decision 2026-12-08-ways-bound-to-moments: a way that must be present at an act is bound to that act's event; ideal-agent's ways are the ports, Claude Code's hooks the adapter; facts stay the base's, not auto memory's. How it stands and what waits: research claude-code-how-it-stands; items hook-output-under-cut, precompact-keeps-task, ways-at-their-moment, guard-stop-unlanded, ide-tools-always-loaded, compact-window-effect, docs-composed.
-
-Condenses
-: 2026-12-08-ways-bound-to-moments, claude-code-how-it-stands, claude-code-how-we-use-it, claude-code-skill-overrides, use-claude-fully
-
-
-### Row 4
-
-About
 : idea-to-code
 
 Date
@@ -60,3 +45,33 @@ Says
 
 Condenses
 : 2026-12-08-the-idea-pinned-in-the-code, adapter-from-the-idea
+
+
+### Row 4
+
+About
+: hooks
+
+Date
+: 2026-12-08
+
+Says
+: ideal-agent's hooks are Claude Code's adapter of its ways (decision 2026-12-08-ways-bound-to-moments), each a one-line hooks.json entry calling ideal-agent, its logic in Rust. SessionStart (start) and UserPromptSubmit (role) orient: the role's card, its brief and its practices, fitted under 9,500 B (hook-output-under-cut, done 0.3.100; brief before practices 0.3.104). PreToolUse (guard) holds: no push to main, no tad sql that writes, no Python, no reads in a stale shared clone. PostToolUse (moment, 0.3.103) says the ways bound to the act from the moments table - ide-hint, committed-then-land, data-by-record (ways-at-their-moment, done). PreCompact (precompact, 0.3.101) tells the summary to keep the role, Name, Brief and unlanded places (precompact-keeps-task: in progress until one real autocompaction keeps them). Stop (stop, 0.3.102) keeps a turn going once when a place it wrote in holds unlanded work (guard-stop-unlanded, done). Next: moment rows drawn from transcripts where a session broke a practice; the adapter generated from the program (research adapter-from-the-idea).
+
+Condenses
+: 2026-11-17-hooks-in-the-plugin, 2026-11-17-the-guard-refuses-tad-sql-writes, 2026-11-18-workarounds-reads-sites-items-and-way-out, 2026-11-19-python-tools-run-not-written, 2026-11-19-roles-act-on-origin-main, 2026-11-23-structure-homes-held-by-ideal-agent, 2026-12-02-agent-env-through-a-stable-link, 2026-12-07-turn-stranded-in-clone
+
+
+### Row 5
+
+About
+: claude-code
+
+Date
+: 2026-12-08
+
+Says
+: Claude Code is the harness the agents run (2.1.335 on 2026-12-08). Research claude-code-how-we-use-it (2026-11-17) and use-claude-fully (2026-12-08) read every lever and measured this machine: a start is 77-84k tokens, hook output over ~10 KB becomes a 2 KB preview, compactions are automatic near 367k. Decision 2026-12-08-ways-bound-to-moments: a way that must be present at an act is bound to that act's event; ideal-agent's ways are the ports, Claude Code's hooks the adapter; facts stay the base's. Built 2026-12-08 (0.3.100-0.3.104, the author's go in turn 2026-12-08-183739): every hook's output under the cut (hook-output-under-cut), PreCompact keeping the task (precompact-keeps-task, awaiting one real autocompaction), the moments table said after the act (ways-at-their-moment), a Stop hook naming unlanded work (guard-stop-unlanded) - see subject hooks. Open: compact-window-effect, measure-skill-overrides, ide-tools-always-loaded; research adapter-from-the-idea on generating this adapter from the program.
+
+Condenses
+: 2026-12-08-ways-bound-to-moments, claude-code-how-it-stands, claude-code-how-we-use-it, claude-code-skill-overrides, use-claude-fully

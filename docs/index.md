@@ -16,7 +16,7 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Session Log](session_log.md): 41
 - [Sources](sources.md): 117
 - [Subjects](subjects.md): 12
-- [Summaries](summaries.md): 4
+- [Summaries](summaries.md): 5
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0

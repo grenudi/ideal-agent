@@ -96,7 +96,10 @@ fn every_roles_first_prompt_fits_under_the_cut() {
     let brief = s.join("brief.md");
     std::fs::write(
         &brief,
-        format!("# A brief\n\nRole: patrol\n\n{}\n", "word ".repeat(400)),
+        format!(
+            "# A brief\n\nRole: patrol\n\n{}\n",
+            format!("{}\n", "word ".repeat(15)).repeat(20)
+        ),
     )
     .unwrap();
     let out = first_prompt(
@@ -105,8 +108,8 @@ fn every_roles_first_prompt_fits_under_the_cut() {
         &format!("Role: patrol\nName: x\nBrief: {}", brief.display()),
     );
     assert!(
-        out.contains("## Your brief"),
-        "patrol with a brief: no brief"
+        out.contains("## Your brief") && out.contains("Whole in ") && !out.contains("cut here"),
+        "patrol with a brief: the brief, its pointer to its whole, nothing cut: {out}"
     );
     if out.len() > HOOK_OUTPUT_BUDGET {
         over.push(format!("patrol with a brief {} B", out.len()));

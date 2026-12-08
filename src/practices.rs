@@ -91,6 +91,12 @@ pub fn render_short(text: &str, source: &str, only: Option<&[String]>) -> String
     render_within(text, source, only, usize::MAX)
 }
 
+/// The practices when there is no room even for their numbers.
+const BARE: &str =
+    "Your practices: read them now, each whole - the plugin's `scripts/ideal-agent practices`.\n";
+/// The least room the practices take: their bare pointer.
+pub const LEAST: usize = BARE.len();
+
 /// The practices as `render_short` gives them, within `room` bytes: when the first sentences do not fit, each is
 /// cut at a word to the same length, so that every practice is still named at the start and the whole is one
 /// command away (backlog item hook-output-under-cut).
@@ -108,11 +114,22 @@ pub fn render_within(text: &str, source: &str, only: Option<&[String]>, room: us
         .collect();
     let longest = chosen.iter().map(|(_, s)| s.len()).max().unwrap_or(0);
     let mut out = listed(&chosen, source, longest);
-    // the longest kept shrinks until the list fits; never below a few words
+    // the longest kept shrinks until the list fits; never below its first few words
     let mut most = longest;
-    while out.len() > room && most > 60 {
+    while out.len() > room && most > 24 {
         most = most * 9 / 10;
         out = listed(&chosen, source, most);
+    }
+    if out.len() > room {
+        // no room for words: the numbers, and where each is whole
+        let numbers: Vec<&str> = chosen.iter().map(|(n, _)| n.as_str()).collect();
+        out = format!(
+            "Practices {} ({source}): no room to say them here under the app's cut - read them now, each whole: the plugin's `scripts/ideal-agent practices`.\n",
+            numbers.join(", ")
+        );
+    }
+    if out.len() > room {
+        out = BARE.to_string();
     }
     out
 }
@@ -182,6 +199,18 @@ mod tests {
         assert_eq!(shortened("one two three four", 12), "one two ...");
         assert_eq!(shortened("one two\nthree four", 11), "one two ...");
         assert_eq!(shortened("éé éé éé", 9), "éé ...");
+    }
+
+    #[test]
+    fn without_room_for_words_the_numbers_then_the_bare_pointer() {
+        let t = "{\"id\":\"01-a\",\"practice\":\"One two three four five six seven eight nine ten eleven twelve thirteen.\",\"why\":\"w\",\"for\":\"f\"}\n\
+                 {\"id\":\"02-b\",\"practice\":\"One two three four five six seven eight nine ten eleven twelve thirteen.\",\"why\":\"w\",\"for\":\"f\"}\n";
+        let numbers = render_within(t, "s", None, 200);
+        assert!(
+            numbers.starts_with("Practices 1, 2 (s)") && numbers.len() <= 200,
+            "{numbers}"
+        );
+        assert_eq!(render_within(t, "s", None, 50), BARE);
     }
 
     #[test]
