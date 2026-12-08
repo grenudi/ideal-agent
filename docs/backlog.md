@@ -1350,10 +1350,10 @@ Proof
 ### The ways bound to moments as data: which practice or rule is said at which event and on which condition, read by one hook program; ide-hint its first row
 
 Status
-: open
+: done
 
 Note
-: Decision 2026-12-08-ways-bound-to-moments. The moments: start, first prompt, before a tool, after a tool, before a summary, after a rebuild, turn's end. Candidates beyond Rust searches come from the transcripts: where a session broke a practice, which tool call preceded it.
+: The moments table (tables.toml, records/moment.sql, ikb moment) and one PostToolUse hook for every tool, ideal-agent moment (src/moments.rs): a row says its words and its practice when its tool, Bash command or path is the act, once per session or every time; ide-hint is its first row (built_in). Rows: ide-hint, committed-then-land, data-by-record. Proof: tests/claude_adapter.rs a_moment_row_added_to_the_data_reaches_its_event_without_a_code_change. Before a tool the guard holds the ways. Next rows come from the transcripts: where a session broke a practice, which tool call preceded it.
 
 Waits
 : the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)

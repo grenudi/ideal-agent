@@ -223,3 +223,85 @@ fn a_turn_ending_with_unlanded_work_is_kept_going_once() {
         "hooks.json declares Stop"
     );
 }
+
+/// `ideal-agent moment` run against a plugin root of the test's own, the event on standard input.
+fn moment(root: &std::path::Path, state: &std::path::Path, event: &serde_json::Value) -> String {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ideal-agent"))
+        .arg("moment")
+        .env("CLAUDE_PLUGIN_ROOT", root)
+        .env("XDG_RUNTIME_DIR", state)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(event.to_string().as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    String::from_utf8(out.stdout).unwrap()
+}
+
+#[test]
+fn a_moment_row_added_to_the_data_reaches_its_event_without_a_code_change() {
+    let s = state("moment");
+    let root = s.join("plugin");
+    std::fs::create_dir_all(root.join("data")).unwrap();
+    let base = concat!(env!("CARGO_MANIFEST_DIR"), "/data/");
+    std::fs::copy(
+        format!("{base}practices.json"),
+        root.join("data/practices.json"),
+    )
+    .unwrap();
+    let mut rows = std::fs::read_to_string(format!("{base}moments.json")).unwrap();
+    rows.push_str(
+        &serde_json::json!({
+            "id": "a-new-way", "event": "after-tool", "tools": "Bash", "command": "make release",
+            "says": "A release is read back from main.", "practice": "25-evidence-before-the-word",
+            "once": "session", "why": "a test"
+        })
+        .to_string(),
+    );
+    rows.push('\n');
+    std::fs::write(root.join("data/moments.json"), rows).unwrap();
+    let event = |command: &str| {
+        serde_json::json!({
+            "session_id": "m", "hook_event_name": "PostToolUse", "tool_name": "Bash",
+            "tool_input": {"command": command}
+        })
+    };
+    let out = moment(&root, &s, &event("cd /w && make release V=1"));
+    let said: serde_json::Value = serde_json::from_str(&out).expect("added context");
+    let context = said["hookSpecificOutput"]["additionalContext"]
+        .as_str()
+        .unwrap();
+    assert_eq!(said["hookSpecificOutput"]["hookEventName"], "PostToolUse");
+    assert!(
+        context
+            .contains("ideal-agent (a-new-way): A release is read back from main. (practice 25:"),
+        "{context}"
+    );
+    assert_eq!(
+        moment(&root, &s, &event("make release")),
+        "",
+        "once per session"
+    );
+    assert_eq!(moment(&root, &s, &event("make test")), "", "another act");
+    let hooks: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/hooks/hooks.json")).unwrap(),
+    )
+    .unwrap();
+    let after = hooks["hooks"]["PostToolUse"][0].clone();
+    assert!(
+        after["matcher"].is_null()
+            && after["hooks"][0]["command"]
+                .as_str()
+                .unwrap()
+                .ends_with(" moment"),
+        "PostToolUse calls moment for every tool: {after}"
+    );
+}

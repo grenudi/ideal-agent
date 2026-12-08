@@ -91,6 +91,70 @@ name = "checked"
 type = "date"
 required = true
 
+# The ways bound to their moments (decision 2026-12-08-ways-bound-to-moments): a way that must be present when
+# an act happens is said at that act's event, by `ideal-agent moment`, which reads these rows - a row added
+# here reaches its event without a change to the program. Claude Code's hooks are the adapter of each event.
+[tables.moments]
+key = ["id"]
+
+[[tables.moments.fields]]
+name = "id"
+type = "string"
+required = true
+pattern = "^[a-z0-9]+(-[a-z0-9]+)*$"
+
+# the moment: after a tool (the act done); before a tool the guard holds the ways (refuses, never only says)
+[[tables.moments.fields]]
+name = "event"
+type = "string"
+required = true
+enum = ["after-tool"]
+
+# the tools whose call is the act, by name, |-separated (Bash, Edit, Write, ...); a name ending in * is a prefix
+[[tables.moments.fields]]
+name = "tools"
+type = "string"
+required = true
+
+# for Bash: the words a simple command of the line begins with (`git commit`); else any command
+[[tables.moments.fields]]
+name = "command"
+type = "string"
+
+# for a file tool: a part of the path it names (`.rs`, `/data/`); else any path
+[[tables.moments.fields]]
+name = "path"
+type = "string"
+
+# what is said at the moment, in plain words
+[[tables.moments.fields]]
+name = "says"
+type = "string"
+
+# the practice it says, by id: its first sentence is said after `says`
+[[tables.moments.fields]]
+name = "practice"
+type = "string"
+
+# said once per session (and subagent), or at every such act
+[[tables.moments.fields]]
+name = "once"
+type = "string"
+required = true
+enum = ["session", "every"]
+
+# a moment whose condition is in the program, by name (ide-hint): the row gives its event and tools
+[[tables.moments.fields]]
+name = "built_in"
+type = "string"
+enum = ["ide-hint"]
+
+# why it is said here: what happened when it was not
+[[tables.moments.fields]]
+name = "why"
+type = "string"
+required = true
+
 # What a record is about: the subjects of an agent's know-how. Every record of the standing tables below
 # names one in about (or a backlog item), so that tad q about --subject S gives a subject's whole knowledge.
 [tables.subjects]
@@ -139,6 +203,10 @@ to = ["subjects", "backlog"]
 [[rules.references]]
 field = "turns.about"
 to = ["subjects", "backlog", "decisions", "research", "practices"]
+
+[[rules.references]]
+field = "moments.practice"
+to = ["practices"]
 
 
 # idealkb:begin - the standing tables of a knowledge base, kept by grenudi/ideal-knowledge-base at the
