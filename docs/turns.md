@@ -499,6 +499,22 @@ About
 : idea-pins
 
 
+<a id="2026-12-08-213154"></a>
+### 2026-12-08-213154
+
+At
+: 2026-12-08T21:31:54.276+01:00
+
+By
+: author
+
+Text
+: can we ask ikb and ideal agent where it will be more fitting to start accumulating more speciffic software practices and to have them applied for sure as a plugin/hook/a memmory or whatever, a practice like always making scheme automatically generated for data files like edn,json,toml,etc where ever our projects produce them, and to always use the schem that part is on rust-ide-one, and it seems to be working. maybe a proper research needed, to check how good of a practice it is, and to design how it can be kept up with 0 friction, so that agents dont have to reinvent a wheel of how to make scheme in each project, how to supply data file with it, how to have local scheme file supplied as a backup and serve one on github pages or just adressing it raw on github to not bother with github pages, and not having a separate repo for schemes, so they stay in the project that produced them so they dont drift, and so on, everything taken properly into consideration with a look around on how best to do it, how its done in the world, what tools (prefferably rust) the world has to offer and so on. and how we have other practices propagated into claude adapter with new tooling of ideal-agent
+
+About
+: data-schemas
+
+
 <a id="2026-12-08-211354"></a>
 ### 2026-12-08-211354
 

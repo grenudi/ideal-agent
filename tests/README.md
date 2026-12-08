@@ -13,3 +13,7 @@ fails the call (decision 2026-12-08-the-ide-at-the-moment).
 `idea_pins.rs`: an idea pinned in the code by its stamp - a moved pin, a superseded citation and a stale
 `src/ideas.rs` named by `ideal-agent ideas --check`, and Claude's adapter generated fresh - ignored until items
 idea-pins and claude-adapter-generated land (decision 2026-12-08-the-idea-pinned-in-the-code).
+`data_schemas.rs`: a data file names the schema generated from its types - refused without it or off it,
+allowed with it, a URL into its own repository read from the working tree, and the moment said for every
+data-file extension - ignored until items data-schema-check and moment-path-alternatives land (decision
+2026-12-08-a-data-file-names-its-generated-schema); `cargo test --test data_schemas -- --ignored` shows where they stand.

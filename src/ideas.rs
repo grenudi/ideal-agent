@@ -622,6 +622,20 @@ pub const D_2026_12_08_THE_IDEA_PINNED_IN_THE_CODE: Idea = Idea {
     stamp: "2a396822aab992e3",
 };
 
+/// A software practice is stated once in the software-engineering canon; ideal-agent applies it at the act (a moment, a check at land, the skill); ikb and Claude's memory hold none of it
+pub const D_2026_12_08_SOFTWARE_PRACTICES_STATED_IN_THE_CANON: Idea = Idea {
+    id: "2026-12-08-software-practices-stated-in-the-canon",
+    table: "decisions",
+    stamp: "e1afdc66783c295e",
+};
+
+/// A data file our program writes names, in its first line, the schema generated from its types (draft-07), committed in the producer and held equal by a test, at raw GitHub at the producer's tag
+pub const D_2026_12_08_A_DATA_FILE_NAMES_ITS_GENERATED_SCHEMA: Idea = Idea {
+    id: "2026-12-08-a-data-file-names-its-generated-schema",
+    table: "decisions",
+    stamp: "d44d06a240a93bb7",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

@@ -84,3 +84,10 @@ What
 
 What
 : How the base's ideas reach the program that realises them and its adapters (Claude's among them): pinned, generated, checked, never written twice.
+
+
+<a id="data-schemas"></a>
+### Data files and their schemas
+
+What
+: Every data file our projects write names a schema generated from the types that write it; how it is generated, named, served and checked, and how the practice reaches agents
