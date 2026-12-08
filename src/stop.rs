@@ -11,6 +11,11 @@
 
 use crate::session_work::Place;
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_WAYS_BOUND_TO_MOMENTS,
+    "6714d77c8012b2ea"
+);
+
 /// What the Stop hook answers: the block with its reason, or nothing.
 pub fn answer(places: &[Place], already_named: Option<&str>) -> Option<Said> {
     let unlanded: Vec<String> = places

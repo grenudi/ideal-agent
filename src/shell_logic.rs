@@ -7,6 +7,8 @@
 //! prove. A script that runs on a phone with no Rust there (BusyBox) says so on a line of its own,
 //! `# shell-logic: phone-side`, and is counted apart.
 
+crate::realises!(crate::ideas::P_21_NO_NEW_PYTHON, "41bc56ebfc3a5990");
+
 /// The line a phone-side script carries.
 pub const PHONE_SIDE: &str = "# shell-logic: phone-side";
 

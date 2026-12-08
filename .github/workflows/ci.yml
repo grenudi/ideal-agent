@@ -28,12 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Manifests are JSON, and the plugin's version is the program's
-        run: |
-          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json; do jq -e . "$f" > /dev/null; done
-          plugin=$(jq -r .version .claude-plugin/plugin.json)
-          program=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
-          [ "$plugin" = "$program" ] || { echo "plugin.json says $plugin, Cargo.toml $program"; exit 1; }
+      # hooks.json, plugin.json (its version Cargo's) and marketplace.json are rendered by the program and
+      # checked fresh by cargo test (tests/idea_pins.rs: ideal-agent adapter claude --check)
       - name: Every skill and agent has a name and a description
         run: |
           for f in skills/*/SKILL.md agents/*.md; do

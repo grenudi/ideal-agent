@@ -32,6 +32,8 @@ fn run() -> Result<()> {
         Command::Precompact => cli::precompact(),
         Command::Stop => cli::stop(&given),
         Command::Moment => cli::moment(&given),
+        Command::Ideas => cli::ideas(&given),
+        Command::Adapter => cli::adapter(&given),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }
@@ -48,5 +50,17 @@ mod tests {
             "{:#?}",
             Contract::problems()
         );
+    }
+
+    #[test]
+    fn every_hook_calls_a_command() {
+        for hook in ideal_agent::adapter::HOOKS {
+            assert!(
+                crate::contract::Command::parse(hook.subcommand).is_some(),
+                "{} calls `{}`, which is no command",
+                hook.event,
+                hook.subcommand
+            );
+        }
     }
 }

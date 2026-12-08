@@ -1,4 +1,5 @@
 # hooks/ - which command each Claude Code hook runs
 
-`hooks.json` only: SessionStart and UserPromptSubmit run `scripts/ideal-agent start` and `role`; PreToolUse
-runs `guard` for Bash, Read, Grep, Glob, Write and Edit. What they do is the program's (`src/`).
+`hooks.json` only, rendered by `ideal-agent adapter claude --write` from the typed hook list in
+`src/adapter.rs` (event, matcher, command, timeout, the idea it realises) - never edited here. What the hooks do
+is the program's (`src/`).

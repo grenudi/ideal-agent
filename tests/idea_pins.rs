@@ -2,8 +2,8 @@
 //! decision 2026-12-08-the-idea-pinned-in-the-code). An idea row is pinned in code by its id and a stamp of the
 //! fields that carry it; `ideal-agent ideas --check` names every pin that moved, every citation of an idea that
 //! is superseded or unknown, and a stale `src/ideas.rs`; `ideal-agent adapter claude --check` says Claude's
-//! generated files are fresh. All fail today - there is no `ideas` or `adapter` command - and are ignored until
-//! their backlog items land: `cargo test --test idea_pins -- --ignored` shows where they stand.
+//! generated files are fresh. Written before the commands (2026-12-08), they pass since backlog items idea-pins
+//! and claude-adapter-generated landed.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -36,9 +36,8 @@ fn check(root: &Path) -> (bool, String) {
 }
 
 #[test]
-#[ignore = "fails until backlog item idea-pins: no `ideas` command (2026-12-08)"]
 fn this_repositorys_ideas_are_pinned_and_fresh() {
-    // Fails on main 5961577 for a second reason too: src/roles.rs cites 2026-12-07-abbr-role-purpose,
+    // Failed on main 5961577 for a second reason too: src/roles.rs cited 2026-12-07-abbr-role-purpose,
     // superseded by 2026-12-07-abbr-role-domain-purpose - the drift this check exists to see.
     let (ok, out) = run(&["ideas", "--check", "--root", env!("CARGO_MANIFEST_DIR")]);
     assert!(
@@ -48,7 +47,6 @@ fn this_repositorys_ideas_are_pinned_and_fresh() {
 }
 
 #[test]
-#[ignore = "fails until backlog item idea-pins: no `ideas` command (2026-12-08)"]
 fn a_moved_pin_is_named_with_both_stamps_and_the_way_to_read_the_change() {
     let dir = root(
         "moved",
@@ -69,7 +67,6 @@ fn a_moved_pin_is_named_with_both_stamps_and_the_way_to_read_the_change() {
 }
 
 #[test]
-#[ignore = "fails until backlog item idea-pins: no `ideas` command (2026-12-08)"]
 fn a_citation_of_a_superseded_idea_names_its_successor() {
     let dir = root(
         "superseded",
@@ -86,7 +83,6 @@ fn a_citation_of_a_superseded_idea_names_its_successor() {
 }
 
 #[test]
-#[ignore = "fails until backlog item idea-pins: no `ideas` command (2026-12-08)"]
 fn a_recorded_progress_does_not_move_a_pin() {
     // Only the fields that carry the idea are stamped: a decision's tracked_by changing is bookkeeping.
     let tracked = OLD.replace(
@@ -110,7 +106,55 @@ fn a_recorded_progress_does_not_move_a_pin() {
 }
 
 #[test]
-#[ignore = "fails until backlog item claude-adapter-generated: no `adapter` command (2026-12-08)"]
+fn the_idea_as_pinned_is_shown_beside_the_idea_now() {
+    // a base in git: the idea pinned at its first version, then its decision changed
+    let dir = root(
+        "diff",
+        &format!("{OLD}\n"),
+        "realises!(ideas::D_2026_12_01_OLD_WAY, \"STAMP\");\n",
+    );
+    let git = |args: &[&str]| {
+        let ok = Command::new("git")
+            .arg("-C")
+            .arg(&dir)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .status()
+            .unwrap()
+            .success();
+        assert!(ok, "git {args:?}");
+    };
+    git(&["init", "-q"]);
+    git(&["add", "."]);
+    git(&["commit", "-q", "-m", "the old way"]);
+    let (_, stamps) = run(&["ideas", "--stamp", "--root", dir.to_str().unwrap()]);
+    let pinned = stamps.split_whitespace().nth(1).unwrap().to_string();
+    std::fs::write(
+        dir.join("src/thing.rs"),
+        format!("realises!(ideas::D_2026_12_01_OLD_WAY, \"{pinned}\");\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("data/decisions.json"),
+        OLD.replace("do it the old way", "do it the old way, twice"),
+    )
+    .unwrap();
+    let (ok, out) = run(&[
+        "ideas",
+        "--diff",
+        "2026-12-01-old-way",
+        "--root",
+        dir.to_str().unwrap(),
+    ]);
+    assert!(ok, "{out}");
+    assert!(out.contains(&format!("pinned {pinned}")), "{out}");
+    assert!(
+        out.contains("- do it the old way\n") && out.contains("+ do it the old way, twice"),
+        "the decision as pinned and as it is:\n{out}"
+    );
+}
+
+#[test]
 fn claudes_adapter_is_generated_and_fresh() {
     let (ok, out) = run(&[
         "adapter",

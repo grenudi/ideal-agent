@@ -1,0 +1,253 @@
+//! Claude Code's adapter rendered from the program (decision 2026-12-08-the-idea-pinned-in-the-code, point 6):
+//! hooks/hooks.json from the typed hook list here, .claude-plugin/plugin.json and marketplace.json with Cargo's
+//! version. They are committed - a git marketplace is copied at install, with no build step - and
+//! `ideal-agent adapter claude --check` fails when one is not what the program renders.
+use crate::idea::Idea;
+use crate::ideas;
+use anyhow::Result;
+use serde::ser::{SerializeMap, Serializer};
+use serde::Serialize;
+use std::path::Path;
+
+crate::realises!(
+    ideas::D_2026_12_08_THE_IDEA_PINNED_IN_THE_CODE,
+    "2a396822aab992e3"
+);
+crate::realises!(ideas::D_2026_11_17_HOOKS_IN_THE_PLUGIN, "ac87d6461bf31191");
+crate::realises!(ideas::D_2026_11_17_ROLES_AS_AGENT_CARDS, "03c67db4579d8a0e");
+crate::realises!(
+    ideas::D_2026_12_08_WAYS_BOUND_TO_MOMENTS,
+    "6714d77c8012b2ea"
+);
+crate::realises!(ideas::P_07_LAND, "56aa9a62f8aecd8e");
+
+/// One hook: the event Claude Code runs it at, which tools it matches, the subcommand it calls, how long it may
+/// take, and the idea it realises.
+#[derive(Clone, Copy, Debug)]
+pub struct Hook {
+    pub event: &'static str,
+    pub matcher: Option<&'static str>,
+    pub subcommand: &'static str,
+    pub timeout: u32,
+    pub realises: Idea,
+}
+
+/// Every hook of the plugin, in the order hooks.json holds them.
+pub const HOOKS: &[Hook] = &[
+    Hook {
+        event: "SessionStart",
+        matcher: None,
+        subcommand: "start",
+        timeout: 600,
+        realises: ideas::D_2026_11_17_HOOKS_IN_THE_PLUGIN,
+    },
+    Hook {
+        event: "UserPromptSubmit",
+        matcher: None,
+        subcommand: "role",
+        timeout: 60,
+        realises: ideas::D_2026_11_17_ROLES_AS_AGENT_CARDS,
+    },
+    Hook {
+        event: "PreToolUse",
+        matcher: Some("Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit"),
+        subcommand: "guard",
+        timeout: 10,
+        realises: ideas::D_2026_11_17_HOOKS_IN_THE_PLUGIN,
+    },
+    Hook {
+        event: "PostToolUse",
+        matcher: None,
+        subcommand: "moment",
+        timeout: 10,
+        realises: ideas::D_2026_12_08_WAYS_BOUND_TO_MOMENTS,
+    },
+    Hook {
+        event: "PreCompact",
+        matcher: None,
+        subcommand: "precompact",
+        timeout: 30,
+        realises: ideas::D_2026_11_17_ROLES_AS_AGENT_CARDS,
+    },
+    Hook {
+        event: "Stop",
+        matcher: None,
+        subcommand: "stop",
+        timeout: 30,
+        realises: ideas::P_07_LAND,
+    },
+];
+
+const HOOKS_DESCRIPTION: &str = "The ways held when they are tried, and said at their moment after a tool (data/moments.json - the IDE named when a session searches Rust past it among them): no git push to main, no tad sql that writes, no Python, no reads in a shared clone behind its origin/main; the inbox at every session start; at the first prompt the role its brief names - its card and only its practices - or every practice; before a compaction, the summary told to keep the role and the task; at a turn's end, work left unlanded where the session worked named once.";
+
+/// Each file of Claude's adapter, relative to the root, with what the program renders into it.
+pub fn claude(version: &str) -> Result<Vec<(&'static str, String)>> {
+    Ok(vec![
+        ("hooks/hooks.json", render(&HooksFile)?),
+        (".claude-plugin/plugin.json", render(&plugin(version))?),
+        (".claude-plugin/marketplace.json", render(&marketplace())?),
+    ])
+}
+
+/// Write Claude's adapter at ROOT.
+pub fn write(root: &Path, version: &str) -> Result<()> {
+    for (file, text) in claude(version)? {
+        std::fs::write(root.join(file), text)?;
+    }
+    Ok(())
+}
+
+/// The files at ROOT that are not what the program renders, each named with the command that writes it.
+pub fn check(root: &Path, version: &str) -> Result<Vec<String>> {
+    Ok(claude(version)?
+        .into_iter()
+        .filter(|(file, text)| std::fs::read_to_string(root.join(file)).ok().as_ref() != Some(text))
+        .map(|(file, _)| {
+            format!(
+                "{file} is not what the program renders: run `ideal-agent adapter claude --write`"
+            )
+        })
+        .collect())
+}
+
+fn render<T: Serialize>(value: &T) -> Result<String> {
+    Ok(serde_json::to_string_pretty(value)? + "\n")
+}
+
+struct HooksFile;
+
+impl Serialize for HooksFile {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let mut m = s.serialize_map(Some(2))?;
+        m.serialize_entry("description", HOOKS_DESCRIPTION)?;
+        m.serialize_entry("hooks", &Events)?;
+        m.end()
+    }
+}
+
+/// The hooks by event, each event once, in the order of HOOKS.
+struct Events;
+
+impl Serialize for Events {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        // each event once, where it is first met
+        let mut events: Vec<&str> = Vec::new();
+        for hook in HOOKS {
+            if !events.contains(&hook.event) {
+                events.push(hook.event);
+            }
+        }
+        let mut m = s.serialize_map(Some(events.len()))?;
+        for event in events {
+            let entries: Vec<Entry> = HOOKS
+                .iter()
+                .filter(|h| h.event == event)
+                .map(Entry::of)
+                .collect();
+            m.serialize_entry(event, &entries)?;
+        }
+        m.end()
+    }
+}
+
+#[derive(Serialize)]
+struct Entry {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    matcher: Option<&'static str>,
+    hooks: [Run; 1],
+}
+
+#[derive(Serialize)]
+struct Run {
+    #[serde(rename = "type")]
+    kind: &'static str,
+    command: String,
+    timeout: u32,
+}
+
+impl Entry {
+    fn of(hook: &Hook) -> Entry {
+        Entry {
+            matcher: hook.matcher,
+            hooks: [Run {
+                kind: "command",
+                command: format!(
+                    "\"${{CLAUDE_PLUGIN_ROOT}}/scripts/ideal-agent\" {}",
+                    hook.subcommand
+                ),
+                timeout: hook.timeout,
+            }],
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Person {
+    name: &'static str,
+    url: &'static str,
+}
+
+const OWNER: Person = Person {
+    name: "grenudi",
+    url: "https://github.com/grenudi",
+};
+
+#[derive(Serialize)]
+struct Plugin<'a> {
+    name: &'static str,
+    version: &'a str,
+    description: &'static str,
+    author: Person,
+    homepage: &'static str,
+    repository: &'static str,
+    license: &'static str,
+    keywords: &'static [&'static str],
+}
+
+fn plugin(version: &str) -> Plugin<'_> {
+    Plugin {
+        name: "ideal-agent",
+        version,
+        description: "How an agent works in the open commons, written once: the practices at every session start, the ways held by hooks (no push to main, no Python), the shared procedures and role methods as skills, and a read-only researcher.",
+        author: OWNER,
+        homepage: env!("CARGO_PKG_REPOSITORY"),
+        repository: env!("CARGO_PKG_REPOSITORY"),
+        license: env!("CARGO_PKG_LICENSE"),
+        keywords: &["open-commons", "practices", "agents", "hooks", "skills"],
+    }
+}
+
+#[derive(Serialize)]
+struct Marketplace {
+    name: &'static str,
+    owner: Person,
+    metadata: Metadata,
+    plugins: [Listed; 1],
+}
+
+#[derive(Serialize)]
+struct Metadata {
+    description: &'static str,
+}
+
+#[derive(Serialize)]
+struct Listed {
+    name: &'static str,
+    source: &'static str,
+    description: &'static str,
+}
+
+fn marketplace() -> Marketplace {
+    Marketplace {
+        name: "ideal-agent",
+        owner: OWNER,
+        metadata: Metadata {
+            description: "The ideal agent of the open commons: one plugin for every machine, project and cloud session.",
+        },
+        plugins: [Listed {
+            name: "ideal-agent",
+            source: "./",
+            description: "The practices at every session start, the ways held by hooks, the shared procedures and role methods as skills.",
+        }],
+    }
+}

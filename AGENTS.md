@@ -14,8 +14,13 @@ method - moves here, and the project keeps a pointer.
   Nothing of ocoeco: the commit and its pull request are the record, signed by your AGENT_NAME (scripts/agent-env).
 - **The plugin**: `.claude-plugin/` (plugin.json, marketplace.json), `skills/NAME/SKILL.md`,
   `hooks/hooks.json`, `agents/NAME.md`. Executables live in `scripts/` (never a top-level `bin/`, but for the generic files idealkb lays there); shell
-  or Rust only, never Python. Bump `version` in plugin.json and Cargo.toml together (CI checks it): the
-  plugin's program is rebuilt per version.
+  or Rust only, never Python. hooks.json, plugin.json and marketplace.json are rendered by the program,
+  never edited: bump `version` in Cargo.toml, change a hook in `src/adapter.rs`, then
+  `cargo run -q -- adapter claude --write` (a test checks them fresh); the plugin's program is rebuilt per version.
+- **The ideas pinned in the code** (decision 2026-12-08-the-idea-pinned-in-the-code): after recording a decision,
+  practice or moment, `cargo run -q -- ideas --write` renews `src/ideas.rs`; code cites an idea by
+  `realises!(ideas::X, "STAMP")` beside its item, and a moved idea fails the build - read it with
+  `ideal-agent ideas --diff ID`, then re-stamp. `ideal-agent ideas --check` reads every citation, Markdown's too.
 - **The program** (`src/`): ideal-agent's guard, start and practices commands, declared with argenv
   (`src/contract.rs`). `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` before
   landing. A guard is trusted once proven against its own event - a refused case and an allowed one - live.

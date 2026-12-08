@@ -84,6 +84,7 @@ pub fn first_sentence(practice: &str) -> &str {
     }
 }
 
+crate::realises!(crate::ideas::P_45_KEEP_THE_START_LIGHT, "4e8c6c595e8493ae");
 /// The practices as a session start reads them: numbered, each its first sentence alone - the rest of its
 /// words, its reason and whom it is for are one command away (`ideal-agent practices`), so the start stays
 /// light (practice 45-keep-the-start-light; the author chose first sentences on 2026-11-17).

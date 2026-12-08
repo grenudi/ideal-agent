@@ -10,6 +10,11 @@
 use crate::shell;
 use serde_json::Value;
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_RUST_THROUGH_THE_IDE,
+    "3198e64a0687a5ba"
+);
+
 /// What one session did with Rust, each a number of tool calls (a command line holding three greps counts three).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Count {
