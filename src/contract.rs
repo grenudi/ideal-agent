@@ -19,6 +19,10 @@ ideal_agent::realises!(
     ideal_agent::ideas::D_2026_12_08_A_DATA_FILE_NAMES_ITS_GENERATED_SCHEMA,
     "db4245059bee5e0c"
 );
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_08_A_REFUSED_SCHEMA_ESCALATES_TO_ITS_PRODUCER,
+    "39f8498fae9697b0"
+);
 
 /// Every command.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -103,7 +107,7 @@ impl Command {
             Command::Moment => "PostToolUse hook (the event on standard input): each way bound to this act's moment in the plugin's data/moments.json said as added context - its words and its practice, once per session or at every such act; a row built in (ide-hint) by its own condition (backlog item ways-at-their-moment); never refuses",
             Command::Ideas => "The ideas of the base pinned in its code (decision 2026-12-08-the-idea-pinned-in-the-code): --write writes src/ideas.rs, a stamp per decision, practice and moment; --check names each realises! pin whose idea moved (both stamps and how to read the change), each citation of a superseded, retired or unknown idea, and a stale src/ideas.rs, exit 1; --diff ID shows the idea as pinned beside the idea now; --stamp prints each idea's stamp; --realised each idea's pins",
             Command::Adapter => "Claude Code's adapter rendered from the program: hooks/hooks.json from its typed hook list, .claude-plugin/plugin.json and marketplace.json with its version; --write writes them, --check exits 1 naming each that differs",
-            Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; the guard runs it before `land`",
+            Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; the guard runs it before `land`. Each refused file names its producer, the item there and its owner, to escalate to (this base's producers rows; decision 2026-12-08-a-refused-schema-escalates-to-its-producer)",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }

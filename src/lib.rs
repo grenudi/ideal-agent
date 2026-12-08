@@ -12,6 +12,7 @@ pub mod layout;
 pub mod moments;
 pub mod practices;
 pub mod precompact;
+pub mod producers;
 pub mod prune;
 pub mod roles;
 pub mod schemas;

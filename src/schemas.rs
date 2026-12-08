@@ -9,6 +9,7 @@
 //! With a ref, only the files changed since it are asked, and a file that names no schema is refused only when
 //! the change adds it: debts only shrink.
 
+use crate::producers::{self, Producer};
 use anyhow::{anyhow, bail, Context, Result};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -102,6 +103,8 @@ pub struct Finding {
     /// Whether it fails the check: false for a debt the change did not make (a file it changed but did not add,
     /// naming no schema) and for a schema not checked offline.
     pub refused: bool,
+    /// Who produces it, where that is recorded: whom a refusal is escalated to.
+    pub producer: Option<Producer>,
 }
 
 /// A data file a change touches.
@@ -112,12 +115,13 @@ struct Asked {
 }
 
 /// Every finding in the repository at `repo`: all tracked data files, or with `changed_from` those changed
-/// since that ref (its merge base with HEAD, working tree and untracked files included). The count asked comes
-/// first.
+/// since that ref (its merge base with HEAD, working tree and untracked files included), each with its producer
+/// among those `known`. The count asked comes first.
 pub fn check(
     repo: &Path,
     changed_from: Option<&str>,
     reach: Reach,
+    known: &[Producer],
 ) -> Result<(usize, Vec<Finding>)> {
     let files = asked(repo, changed_from)?;
     let mut schemas = Schemas {
@@ -139,6 +143,7 @@ pub fn check(
                 file: a.file.clone(),
                 problem,
                 refused,
+                producer: producers::of(known, &a.file).cloned(),
             })
         })
         .collect();
@@ -544,6 +549,12 @@ pub fn report(asked: usize, findings: &[Finding]) -> String {
             _ => "",
         };
         out.push_str(&format!("{}: {}{mark}\n", f.file, f.problem.says()));
+        if f.refused {
+            out.push_str(&format!(
+                "  {}\n",
+                producers::escalate(f.producer.as_ref(), &f.file)
+            ));
+        }
     }
     let refused = findings.iter().filter(|f| f.refused).count();
     out.push_str(&format!(
@@ -605,6 +616,38 @@ mod tests {
             vec![("new.toml", false), ("y.toml", true), ("z.toml", false)]
         );
         assert!(changes("M\0").is_err());
+    }
+
+    #[test]
+    fn a_refusal_names_whom_to_escalate_to_and_a_debt_does_not() {
+        let known = producers::parse(producers::BUILT_IN).unwrap();
+        let finding = |file: &str, refused: bool| Finding {
+            file: file.into(),
+            problem: Problem::NoSchema(Format::Toml),
+            refused,
+            producer: producers::of(&known, file).cloned(),
+        };
+        let said = report(
+            3,
+            &[
+                finding("tables.toml", true),
+                finding("conf/new.toml", true),
+                finding("idealkb.toml", false),
+            ],
+        );
+        assert!(
+            said.contains("tables.toml: names no schema")
+                && said.contains("its producer is creation-guidelines/tad-engine (item schema-of-the-declaration)"),
+            "{said}"
+        );
+        assert!(
+            said.contains("ikb producer --data_file conf/new.toml"),
+            "{said}"
+        );
+        assert!(
+            !said.contains("grenudi/ideal-knowledge-base"),
+            "a debt not refused escalates nothing: {said}"
+        );
     }
 
     #[test]

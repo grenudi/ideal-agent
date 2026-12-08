@@ -1720,3 +1720,25 @@ Opened
 
 Needs
 : build
+
+
+<a id="schema-refusal-names-producer"></a>
+### A refused data file names its producer, the item there and who to ask
+
+Status
+: done
+
+Note
+: ideal-agent 0.3.107: ideal-agent schemas and the land guard name, for each refused file, its producer, item and owner from this base's producers rows (ikb producer); proven live on a scratch repository - land refused with tad-engine named, LAND_SCHEMA_OK=1 let through.
+
+About
+: data-schemas
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: ideal-agent schemas on a refused tables.toml names tad-engine and schema-of-the-declaration; an unknown one says to record its producer
