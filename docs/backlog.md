@@ -25,7 +25,7 @@ Status
 : open
 
 Note
-: Was lab-tools' backlog guard-stop-unlanded (devlab guard); general to every project, so it belongs to the plugin's hooks. Next: decide what counts as a place the session worked in (the cwd's repository and the worktrees it made) and prove it against its own event.
+: Confirmed possible (research use-claude-fully, 2026-12-08): a Stop hook's decision block with a reason keeps the turn going, 8 in a row at most, stop_hook_active against loops. Waits on the author's word like the other hook builds.
 
 About
 : hooks
@@ -1294,3 +1294,153 @@ Needs
 
 Proof
 : src/ide_hint.rs tests; ide-use on sessions started after 0.3.99
+
+
+<a id="hook-output-under-cut"></a>
+### What a hook says fits under Claude Code's ~10 KB cut: every role's first prompt and every practice whole, larger parts named by pointer
+
+Status
+: open
+
+Note
+: patrol's start is 10,871 B (2026-12-08); 258 starts were cut to a 2 KB preview in 14 days. Next: trim patrol's card or give practices by pointer above the budget (9,500 B), then un-ignore the test.
+
+Waits
+: the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)
+
+About
+: claude-code
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: tests/claude_adapter.rs every_roles_first_prompt_fits_under_the_cut, un-ignored
+
+
+<a id="precompact-keeps-task"></a>
+### A PreCompact hook tells the summary to keep the task: the role, the brief's Name and Brief path, the branch and worktree, the open item and what is unlanded
+
+Status
+: open
+
+Note
+: A PreCompact hook's stdout becomes the summary's instructions (10,000 chars). Next: ideal-agent precompact reading what start and role kept for the session, and hooks.json PreCompact.
+
+Waits
+: the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)
+
+About
+: claude-code
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: tests/claude_adapter.rs a_compaction_is_told_to_keep_the_role_and_the_task, un-ignored; then one real autocompaction whose summary holds the Name and Brief path
+
+
+<a id="ways-at-their-moment"></a>
+### The ways bound to moments as data: which practice or rule is said at which event and on which condition, read by one hook program; ide-hint its first row
+
+Status
+: open
+
+Note
+: Decision 2026-12-08-ways-bound-to-moments. The moments: start, first prompt, before a tool, after a tool, before a summary, after a rebuild, turn's end. Candidates beyond Rust searches come from the transcripts: where a session broke a practice, which tool call preceded it.
+
+Waits
+: the author's word: changing hooks or settings is a build talked through with him first (brief of research use-claude-fully)
+
+Blocked by
+: precompact-keeps-task
+
+About
+: claude-code
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: a test to write: a moment row added to the data reaches the PostToolUse output for its event without a code change
+
+
+<a id="ide-tools-always-loaded"></a>
+### rust-ide-one's MCP server sets alwaysLoad, so its bridge tools are at hand without a ToolSearch step
+
+Status
+: open
+
+Note
+: Decision 2026-12-08-the-ide-at-the-moment left it not known whether deferral could be asked: it can - alwaysLoad on the server in .mcp.json, or anthropic/alwaysLoad in a tool's _meta, honoured from a plugin (code.claude.com/docs/en/mcp). Raised to the Top for rust-ide-one; LSP is Claude's own tool and stays deferred.
+
+Waits
+: rust-ide-one's owner; the author's word: changing hooks or settings is a build talked through with him first
+
+About
+: rust-ide
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: a fresh session's transcript: the bridge's tools in its tool list, not in deferred_tools_delta
+
+
+<a id="docs-composed"></a>
+### ideal-agent's docs organised as one-research's: docs/composed/ pages written from the rows (use-claude-fully first, a how-is page on how a Claude Code session loads and keeps what it knows), table pages on demand
+
+Status
+: open
+
+Note
+: one-research's composed pages are its own table, record, query and a compose script whose loop ideal-agent's shell-logic check refuses in a new .sh; asked ikb's owner (2026-12-08) whether they belong in idealkb. Until then the page is research/claude-code/2026-12-08/README.md.
+
+Waits
+: ikb's owner: whether composed pages become idealkb's generic part; a structure review (the steward's way)
+
+About
+: ideal-agent
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: a CI step: every composed page is what its query writes
+
+
+<a id="compact-window-effect"></a>
+### Whether compacting earlier renews better: sessions here compact at a median 367k tokens (autoCompactWindow 1M) - measure a way's presence by distance from the start, and what an earlier window costs
+
+Status
+: open
+
+Note
+: Not known yet; the window is the author's setting.
+
+About
+: claude-code
+
+Opened
+: 2026-12-08
+
+Needs
+: research
+
+Proof
+: a measurement over transcripts: practice-breaking calls by tokens since the last start or compaction
