@@ -34,6 +34,7 @@ fn run() -> Result<()> {
         Command::Moment => cli::moment(&given),
         Command::Ideas => cli::ideas(&given),
         Command::Adapter => cli::adapter(&given),
+        Command::Schemas => cli::schemas(&given),
         Command::Completions => cli::completions(&given),
         Command::Man => cli::man(&given),
     }

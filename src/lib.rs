@@ -14,6 +14,7 @@ pub mod practices;
 pub mod precompact;
 pub mod prune;
 pub mod roles;
+pub mod schemas;
 pub mod session_work;
 pub mod shell;
 pub mod shell_logic;

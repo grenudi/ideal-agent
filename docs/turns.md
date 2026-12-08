@@ -529,3 +529,22 @@ Text
 
 About
 : card-builders-home
+
+
+<a id="2026-12-08-214820"></a>
+### 2026-12-08-214820
+
+At
+: 2026-12-08T21:48:20+01:00
+
+By
+: author
+
+Text
+: Yes, go
+
+About
+: data-schemas
+
+After
+: 2026-12-08-213154

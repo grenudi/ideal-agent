@@ -41,6 +41,12 @@ cite the id when you choose (decision 2026-11-17-a-programmer-consulted-like-a-r
   device's or a host's values from data, never from its own code; what one board alone needs is one marked
   unit. Shared on the second use as it is, on the third if the copies differ; a shared step that grows a
   caller's flags goes back to its callers (Sandi Metz: the wrong abstraction costs more than a copy).
+- **A data file names the schema generated from its types** (`schema-from-the-types`, decision
+  2026-12-08-a-data-file-names-its-generated-schema): the producer derives `schemars::JsonSchema`, commits
+  `schema/NAME.schema.json` (draft-07) with a test holding it to the types, and each file it writes names it on
+  its first line at raw GitHub at the producer's tag - the test and the lines to copy are in
+  [schema.md](schema.md). `ideal-agent schemas` reads where a repository stands; `land` refuses a new data file
+  naming none, or one off its schema.
 - **Debts only shrink** (`ratchet`): a change leaves the code it touched better by the canon, not worse.
 - **A person's attention only where it must be** (`converge-and-ask-only-on-change`): a tool run again with
   nothing changed changes nothing and asks nothing, and knows what it did.

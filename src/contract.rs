@@ -15,6 +15,10 @@ ideal_agent::realises!(
     ideal_agent::ideas::D_2026_12_08_THE_IDEA_PINNED_IN_THE_CODE,
     "2a396822aab992e3"
 );
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_08_A_DATA_FILE_NAMES_ITS_GENERATED_SCHEMA,
+    "db4245059bee5e0c"
+);
 
 /// Every command.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -33,6 +37,7 @@ pub enum Command {
     Moment,
     Ideas,
     Adapter,
+    Schemas,
     Completions,
     Man,
 }
@@ -53,6 +58,7 @@ impl Command {
         Command::Moment,
         Command::Ideas,
         Command::Adapter,
+        Command::Schemas,
         Command::Completions,
         Command::Man,
     ];
@@ -74,6 +80,7 @@ impl Command {
             Command::Moment => "moment",
             Command::Ideas => "ideas",
             Command::Adapter => "adapter",
+            Command::Schemas => "schemas",
             Command::Completions => "completions",
             Command::Man => "man",
         }
@@ -82,7 +89,7 @@ impl Command {
     /// One line for the help and the man page.
     pub const fn summary(self) -> &'static str {
         match self {
-            Command::Guard => "PreToolUse hook: read the event on standard input; refuse (exit 2, the reason on standard error) a Bash command that pushes to main, writes through tad sql, runs Python (the distro-packaged b4 and patatt let through) or sends mail with b4, and a command or a Read, Grep or Glob in a shared clone behind its origin/main; a git worktree add outside the worktree home; a file written under ~/Projects outside a git working tree",
+            Command::Guard => "PreToolUse hook: read the event on standard input; refuse (exit 2, the reason on standard error) a Bash command that pushes to main, writes through tad sql, runs Python (the distro-packaged b4 and patatt let through) or sends mail with b4, and a command or a Read, Grep or Glob in a shared clone behind its origin/main; a git worktree add outside the worktree home; a file written under ~/Projects outside a git working tree; a `land` whose branch adds a data file naming no schema or changes one off its schema (schemas --changed-from origin/main)",
             Command::Start => "SessionStart hook (the event on standard input): a resumed or compacted session's role and practices again, or a role given by --agent; at a new start only where they come from",
             Command::Role => "UserPromptSubmit hook (the event on standard input): at a session's first prompt, the role its brief names (Role: NAME) - its card and only its practices - or every practice when none is named",
             Command::Practices => "The practices, numbered, each with why and for whom - live from ideal-agent's main, else the installed copy",
@@ -96,6 +103,7 @@ impl Command {
             Command::Moment => "PostToolUse hook (the event on standard input): each way bound to this act's moment in the plugin's data/moments.json said as added context - its words and its practice, once per session or at every such act; a row built in (ide-hint) by its own condition (backlog item ways-at-their-moment); never refuses",
             Command::Ideas => "The ideas of the base pinned in its code (decision 2026-12-08-the-idea-pinned-in-the-code): --write writes src/ideas.rs, a stamp per decision, practice and moment; --check names each realises! pin whose idea moved (both stamps and how to read the change), each citation of a superseded, retired or unknown idea, and a stale src/ideas.rs, exit 1; --diff ID shows the idea as pinned beside the idea now; --stamp prints each idea's stamp; --realised each idea's pins",
             Command::Adapter => "Claude Code's adapter rendered from the program: hooks/hooks.json from its typed hook list, .claude-plugin/plugin.json and marketplace.json with its version; --write writes them, --check exits 1 naming each that differs",
+            Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; the guard runs it before `land`",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
             Command::Man => "Print the man page",
         }
@@ -193,9 +201,9 @@ contract! {
     CHECK: String, Command = Input {
         key:         "check",
         ty:          Type::Bool,
-        subcommands: &[Command::IdeUse, Command::Ideas, Command::Adapter],
+        subcommands: &[Command::IdeUse, Command::Ideas, Command::Adapter, Command::Schemas],
         arg:         Some(Arg::long("check")),
-        summary:     "Check, exit 1 on what fails: ide-use, a session read that changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide); ideas, a moved pin, a gone or unknown idea cited, a stale src/ideas.rs; adapter, a file not as rendered",
+        summary:     "Check, exit 1 on what fails: ide-use, a session read that changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide); ideas, a moved pin, a gone or unknown idea cited, a stale src/ideas.rs; adapter, a file not as rendered; schemas, a data file refused",
         ..Input::EMPTY
     };
     /// Whether ideas and adapter write what they generate.
@@ -238,9 +246,18 @@ contract! {
     REPO: String, Command = Input {
         key:         "repo",
         ty:          Type::Path,
-        subcommands: &[Command::Ideas, Command::Adapter],
+        subcommands: &[Command::Ideas, Command::Adapter, Command::Schemas],
         arg:         Some(Arg { value_name: "DIR", ..Arg::long("root") }),
         summary:     "The repository to read and write (default: here)",
+        ..Input::EMPTY
+    };
+    /// The ref schemas asks the changes from.
+    CHANGED_FROM: String, Command = Input {
+        key:         "changed_from",
+        ty:          Type::String,
+        subcommands: &[Command::Schemas],
+        arg:         Some(Arg { value_name: "REF", ..Arg::long("changed-from") }),
+        summary:     "Ask only the data files changed since REF (its merge base with HEAD, the working tree and untracked files included); one naming no schema is refused only when added",
         ..Input::EMPTY
     };
     /// Which agent's adapter.

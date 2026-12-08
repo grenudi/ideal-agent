@@ -626,14 +626,14 @@ pub const D_2026_12_08_THE_IDEA_PINNED_IN_THE_CODE: Idea = Idea {
 pub const D_2026_12_08_SOFTWARE_PRACTICES_STATED_IN_THE_CANON: Idea = Idea {
     id: "2026-12-08-software-practices-stated-in-the-canon",
     table: "decisions",
-    stamp: "e1afdc66783c295e",
+    stamp: "8b8f9ecbdc949fc9",
 };
 
 /// A data file our program writes names, in its first line, the schema generated from its types (draft-07), committed in the producer and held equal by a test, at raw GitHub at the producer's tag
 pub const D_2026_12_08_A_DATA_FILE_NAMES_ITS_GENERATED_SCHEMA: Idea = Idea {
     id: "2026-12-08-a-data-file-names-its-generated-schema",
     table: "decisions",
-    stamp: "d44d06a240a93bb7",
+    stamp: "db4245059bee5e0c",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
@@ -1000,4 +1000,11 @@ pub const M_DATA_BY_RECORD: Idea = Idea {
     id: "data-by-record",
     table: "moments",
     stamp: "36cf81f840d5c1e9",
+};
+
+/// A data file our program writes names, on its first line, the schema generated from the types that write it - TOML `#:schema URL`, JSON a first key `$schema`, YAML `# yaml-language-server: $schema=URL`, EDN `;; #:schema URL` - at raw GitHub at the producer's tag; the producer commits schema/NAME.schema.json with a test holding it to its types (the canon's practice schema-from-the-types; how, in the skill write-code-by-the-canon). A tool's own file (Cargo.toml, a dot-folder's) and a tad base's data rows are not asked; `land` refuses a new data file naming none (ideal-agent schemas --changed-from origin/main).
+pub const M_DATA_FILE_NAMES_ITS_SCHEMA: Idea = Idea {
+    id: "data-file-names-its-schema",
+    table: "moments",
+    stamp: "65ac6e99c03a6307",
 };

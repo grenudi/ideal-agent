@@ -69,3 +69,25 @@ Once
 
 Why
 : AGENTS.md, Recording: records through ikb, never SQL or by hand - a hand edit skips the base's checks, canon and render.
+
+
+<a id="data-file-names-its-schema"></a>
+### data-file-names-its-schema
+
+Event
+: after-tool
+
+Tools
+: Edit|Write|MultiEdit
+
+Path
+: .toml|.json|.yaml|.yml|.edn
+
+Says
+: A data file our program writes names, on its first line, the schema generated from the types that write it - TOML `#:schema URL`, JSON a first key `$schema`, YAML `# yaml-language-server: $schema=URL`, EDN `;; #:schema URL` - at raw GitHub at the producer's tag; the producer commits schema/NAME.schema.json with a test holding it to its types (the canon's practice schema-from-the-types; how, in the skill write-code-by-the-canon). A tool's own file (Cargo.toml, a dot-folder's) and a tad base's data rows are not asked; `land` refuses a new data file naming none (ideal-agent schemas --changed-from origin/main).
+
+Once
+: session
+
+Why
+: Research data-schemas (2026-12-08): 35 of 772 of our data files named a schema; the practice was nowhere at the act, so each project reinvented it or skipped it.

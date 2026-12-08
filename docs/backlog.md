@@ -1510,10 +1510,10 @@ Needs
 ### ideal-agent schemas --check [--changed-from REF]: each data file of our own formats names a schema and keeps to it
 
 Status
-: open
+: done
 
 Note
-: TOML #:schema, JSON $schema, YAML modeline, EDN ;; #:schema (EDN read as JSON by clojure-reader). Not asked: tool-owned files (Cargo.toml, package.json, workflows) and a tad base's data/*.json (tables.toml is their schema). A URL into this repository at any ref is read from the working tree; into another, from its checkout at that tag (git show) before the network. Validates with the jsonschema crate. Decision 2026-12-08-a-data-file-names-its-generated-schema.
+: Built 0.3.106: ideal-agent schemas [--check] [--changed-from REF] [--root DIR] (src/schemas.rs; jsonschema, toml, serde_norway, clojure-reader). A URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then curl. With a ref, a file naming no schema is refused only when the change adds it (a changed old file is said, not refused): debts only shrink without stopping lands of bases whose producer has no schema yet. tests/data_schemas.rs, 6 tests.
 
 Waits
 : the author's go (a new command and a dependency, jsonschema)
@@ -1535,10 +1535,10 @@ Proof
 ### A moment's path takes |-separated alternatives, as its tools do
 
 Status
-: open
+: done
 
 Note
-: src/moments.rs is_for: path is one substring today, so a moment for every data-file extension would be five rows. tables.toml moments.path comment to say so.
+: Built 0.3.106: a moment's path takes |-separated alternatives (src/moments.rs is_for); tests/data_schemas.rs the_moment_reaches_every_data_file_extension holds it.
 
 About
 : data-schemas
@@ -1557,10 +1557,10 @@ Proof
 ### Moment data-file-names-its-schema: after Edit/Write of .toml|.json|.yaml|.yml|.edn, once per session, say the practice and where the schema comes from
 
 Status
-: open
+: done
 
 Note
-: says: a data file our project writes names the schema generated from its types (first line), raw GitHub at the producer's tag; the producer commits schema/NAME.schema.json and a test keeps it equal (skill write-code-by-the-canon). Recorded with ikb moment once moment-path-alternatives lands.
+: Moment row data-file-names-its-schema in data/moments.json: after Edit|Write|MultiEdit of .toml|.json|.yaml|.yml|.edn, once per session (0.3.106).
 
 Blocked by
 : moment-path-alternatives
@@ -1582,10 +1582,10 @@ Proof
 ### land runs ideal-agent schemas --check --changed-from origin/main and refuses on a failure
 
 Status
-: open
+: done
 
 Note
-: Only the files a change touches are asked (debts only shrink): 737 unpinned files stop nobody.
+: Built 0.3.106 as the guard's: a Bash line running land (not --help or --release) runs the schemas check --changed-from origin/main where it lands, offline (the working tree and clones under ~/Projects; a schema only the network has is said not checked), and refuses on a refusal; LAND_SCHEMA_OK=1 assigned on the land or exported before it lets a deliberate one through; a check that cannot run (no origin/main) says so on stderr and lets the land go. land itself is unchanged. The guard asks every repository that lands; files a tool owns are a closed list in src/schemas.rs, grown as found. tests/data_schemas.rs the_guard_refuses_a_land_adding_a_file_that_names_no_schema.
 
 Blocked by
 : data-schema-check
@@ -1607,10 +1607,10 @@ Proof
 ### The canon's practices table gets schema-from-the-types: a data file a program writes names the schema generated from its types, committed and held equal by a test
 
 Status
-: open
+: done
 
 Note
-: Its sources: Cargo's cargo-util-schemas, schemars, SchemaStore's drifted cargo.json. shown_in: decision 2026-12-08-a-data-file-names-its-generated-schema.
+: Landed in creation-guidelines/software-engineering-canon#56 (main d60a75d): practices row schema-from-the-types with three sources; read back from main.
 
 Waits
 : the canon's owner (creation-guidelines/software-engineering-canon), through the Top
@@ -1682,10 +1682,10 @@ Proof
 ### write-code-by-the-canon names the canon's schema-from-the-types and carries the producer's test to copy
 
 Status
-: open
+: done
 
 Note
-: A few lines: schemars draft07 + deny_unknown_fields, schema/NAME.schema.json printed by the tool's schema command, a test that regenerates and compares (as osfact's each_committed_schema_is_the_projection_of_the_types), the line per format, the URL at the tag.
+: write-code-by-the-canon names schema-from-the-types; skills/write-code-by-the-canon/schema.md carries the derive, the freshness test (compiled and run against schemars 1.2 on 2026-12-08) and each format's line.
 
 Blocked by
 : canon-schema-practice

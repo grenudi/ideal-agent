@@ -121,7 +121,7 @@ required = true
 name = "command"
 type = "string"
 
-# for a file tool: a part of the path it names (`.rs`, `/data/`); else any path
+# for a file tool: a part of the path it names (`.rs`, `/data/`), |-separated alternatives (`.toml|.json`); else any path
 [[tables.moments.fields]]
 name = "path"
 type = "string"
