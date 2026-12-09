@@ -41,7 +41,10 @@ it, on what exists rather than beside it, and land it released.
   review" - ends the run there, before any further row: the latest word outweighs the brief's list, and the task
   list is redone to end at the stop. What was already built past it is left unpushed and named in the report, never
   landed; the report is then its last act (decision 2026-12-03-a-named-stop-ends-the-run).
-- **Hands over**: the tool's `TOOL-how-it-stands` row; it ends when the tool is released and in use, with
+- **Hands over**: the tool's `TOOL-how-it-stands` row; a builder started for one piece ends when the tool is
+  released and in use; the project's owner (`ABBR--builder--DOMAIN--owner`, its AGENTS.md `**Owner**`) stays
+  for its follow-ups, lean through subagents, and renews past 150k (decision
+  2026-12-09-one-lasting-owner-per-project). Each piece ends with
   nothing of its own left - no process running, its landed worktrees removed, its `$AGENT_BUILD` emptied but for
   what a record names, nothing large in its scratchpad (decision 2026-12-02-a-run-leaves-nothing-of-its-own).
 - **Reports to**: the session that started it, or the one its brief names - its last act, after its final

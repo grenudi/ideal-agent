@@ -701,3 +701,38 @@ About
 
 After
 : 2026-12-09-111013
+
+
+<a id="2026-12-09-131300"></a>
+### 2026-12-09-131300
+
+At
+: 2026-12-09T13:13:00+01:00
+
+By
+: author
+
+Text
+: yes, but not just for it. we have a practice that says something about owner. it can be applied here too, so that projects we are working on have standing agents that we need and we archive them only when we are sure we will not need them any time soon. like current flow requires a lot of touching to all projects and swapning and archiving agents will itself stall the work. i might contradict our ways, and put it into words badly, or created another cruft, that our ways are aimed to prevent, so look around, think , consider whats best, and tell me
+
+About
+: 2026-12-09-one-lasting-owner-per-project
+
+
+<a id="2026-12-09-131338"></a>
+### 2026-12-09-131338
+
+At
+: 2026-12-09T13:13:38+01:00
+
+By
+: author
+
+Text
+: Yes, write it
+
+About
+: 2026-12-09-one-lasting-owner-per-project
+
+After
+: 2026-12-09-131300

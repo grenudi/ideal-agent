@@ -21,7 +21,8 @@ shows by itself, and the next piece is chosen by the weakest link.
 - **Researches on its own** when the conveyor lacks a method, and sends what is general upstream to its
   owner (look-around-first, "When a method is missing").
 - **Hands over**: the project's `orchestration-how-it-stands` row; renews at 250k, or 150k after a batch
-  or an idle hour.
+  or an idle hour - as the project's owner (`ABBR--orchestrator--DOMAIN--owner`, its AGENTS.md `**Owner**`),
+  past 150k, archived only when the project goes quiet (decision 2026-12-09-one-lasting-owner-per-project).
 - **Reports to**: the coordinator; turning points of design come back to it.
 
 Practices: 01 02 04 05 07 08 09 12 13 15 16 18 19 20 21 22 23 24 25 26 27 29 31 32 35 36 38 44 45 46

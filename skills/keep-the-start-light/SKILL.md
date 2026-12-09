@@ -98,6 +98,12 @@ matters, written where the next session reads it. Any session does this to itsel
 - it is about to resume after **an idle hour** with over 150 thousand (the cache has gone cold: the next turn
   pays for all of it again).
 
+A project's **owner** (`ABBR--ROLE--DOMAIN--owner`; decision 2026-12-09-one-lasting-owner-per-project) is
+mostly idle between follow-ups, so its usual wake is the cold one: it renews past **150 thousand**, measured
+on its own transcript with `scripts/read-weight`, and keeps under it by sending heavy work to subagents. It
+is renewed by size, never ended by a piece landing; the fresh session takes the same title, and its
+repository's AGENTS.md `**Owner**` line stays as it is.
+
 **How**:
 1. **Write the hand-over** into the role's record in its base: a research row `ROLE-how-it-stands`, with a
    brief, superseding the previous one - its role in two lines, the sessions it relies on, what is in flight
@@ -106,6 +112,7 @@ matters, written where the next session reads it. Any session does this to itsel
 2. **Say how the role starts fresh**: one line the author (or the session, starting it itself) gives a new
    session - read the first paragraph of the role's brief and `tad q row --id ROLE-how-it-stands`, nothing
    else until a step needs it. It keeps the role's `Name:` - its run id tells the runs apart, so a
-   name such as `ROLE-renewed` would read as another role wherever landings are counted (who-lands).
+   name such as `ROLE-renewed` would read as another role wherever landings are counted (who-lands) - and,
+   for an owner, the same session title.
 3. **Hand the conversation over**: tell the author it is written and where; the old session ends when the new
    one has taken up the work (the author archives it).

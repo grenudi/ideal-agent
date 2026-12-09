@@ -1,7 +1,8 @@
 # AGENTS.md - working in ideal-agent
 
 **Owner**: `ideal-agent-builder` - the role that keeps this repository, whichever session holds it (signing as
-`ideal-agent-builder.RUN`); another session sends it the change -
+`ideal-agent-builder.RUN`), its session titled `b-ia-o--builder--ideal-agent--owner` (decision
+2026-12-09-one-lasting-owner-per-project); another session sends it the change -
 a message, or an upstream item naming grenudi/ideal-agent - and does not land here itself.
 
 This repository is the one home of general agent know-how in the open commons (decision

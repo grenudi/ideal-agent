@@ -337,7 +337,7 @@ For
 : agents
 
 Shown in
-: grenudi/ideal-agent/decisions:2026-11-17-one-keeper-per-shared-resource
+: grenudi/ideal-agent/decisions:2026-11-17-one-keeper-per-shared-resource,grenudi/ideal-agent/decisions:2026-12-09-one-lasting-owner-per-project
 
 
 <a id="22-look-around-first"></a>
@@ -656,7 +656,7 @@ For
 : agents
 
 Shown in
-: grenudi/ideal-agent/decisions:2026-12-02-ways-in-instructions-specifics-by-asking
+: grenudi/ideal-agent/decisions:2026-12-02-ways-in-instructions-specifics-by-asking,grenudi/ideal-agent/decisions:2026-12-09-one-lasting-owner-per-project
 
 
 <a id="47-one-owner-per-fact"></a>
@@ -670,6 +670,9 @@ Why
 
 For
 : agents and people
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-09-one-lasting-owner-per-project
 
 
 <a id="48-every-limit-has-an-owner"></a>

@@ -65,9 +65,18 @@ directly through their ids; a message is not a record - what is decided goes whe
 carries work - a result, a question, a refusal, a blocker - and a brief asks for one report when the piece is
 done, never acks or a report per step: the app pauses a session's sends after about 20 in a row with no
 user turn, and acks spend that on nothing (practice 04). Know a message arrived from its delivery,
-`list_events` or main, not from a reply. A session is
-ended when its part lands, or before its context is compacted, after its hand-over is written into its
-domain's rows (record-the-work, "Hand-over"); the next starts fresh from them.
+`list_events` or main, not from a reply.
+
+**One lasting owner per active project** (decision 2026-12-09-one-lasting-owner-per-project, amending
+-experts-written-not-standing). Its title is fixed, `ABBR--ROLE--DOMAIN--owner`, and its repository's AGENTS.md
+`**Owner**` line gives it (practice 47) - the title, never a session id, which changes at each renewal. It
+stays while the project has ranked work or follow-ups are likely, and takes them, and questions, by message
+(practice 46): a follow-up goes to it, not into a new session or a card. It stays lean - small things
+itself, heavy work through subagents, whose contexts are thrown away when they report - and is renewed by
+size, not by task (keep-the-start-light, "Renew a long-lived role"): a fresh session takes the same title from
+its hand-over. It is archived only when the project goes quiet, and the `**Owner**` line says since when.
+Any other session is started for one piece and ended when its piece lands, or before its context is
+compacted, after its hand-over is written into its domain's rows (record-the-work, "Hand-over").
 
 ## Reporting to the author
 

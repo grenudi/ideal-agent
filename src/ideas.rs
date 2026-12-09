@@ -18,6 +18,7 @@ pub const D_2026_11_17_AGENTS_ORGANISED_BY_THE_DATA: Idea = Idea {
 };
 
 /// An expert is a domain written down in its records, not a session kept alive: sessions read the rows, hand over into them, and end.
+/// Amended in part by 2026-12-09-one-lasting-owner-per-project.
 pub const D_2026_11_17_EXPERTS_WRITTEN_NOT_STANDING: Idea = Idea {
     id: "2026-11-17-experts-written-not-standing",
     table: "decisions",
@@ -685,6 +686,13 @@ pub const D_2026_12_09_NAMES_HELD_BEFORE_START: Idea = Idea {
     id: "2026-12-09-names-held-before-start",
     table: "decisions",
     stamp: "d318f12d7307caf3",
+};
+
+/// One lasting owner per active project, titled ABBR--ROLE--DOMAIN--owner: it takes follow-ups by message, stays lean through subagents, renews by size, is archived when the project goes quiet.
+pub const D_2026_12_09_ONE_LASTING_OWNER_PER_PROJECT: Idea = Idea {
+    id: "2026-12-09-one-lasting-owner-per-project",
+    table: "decisions",
+    stamp: "2ef3bed20206af4e",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

@@ -72,7 +72,10 @@ marshall-oco/conversation is retired, kept as history (decision 2026-12-02-the-a
 ## Hand-over
 
 An expert is a domain written down, not a session kept alive (ideal-agent decision
-2026-11-17-experts-written-not-standing). When your part lands, or before your context is compacted:
+2026-11-17-experts-written-not-standing). A session started for one piece hands over when its piece lands; a
+project's owner (titled `ABBR--ROLE--DOMAIN--owner`) stays and hands over when its context passes its size,
+or when the project goes quiet and it is archived (decision 2026-12-09-one-lasting-owner-per-project;
+keep-the-start-light, "Renew a long-lived role"). Either way, before your context is compacted:
 
 1. Add to the domain's `DOMAIN-how-it-stands` research row, item by item, never rewriting it whole: where
    it stands, the dead ends, where experiments live (patches, switches, logs), what must never be done again.
@@ -82,8 +85,8 @@ An expert is a domain written down, not a session kept alive (ideal-agent decisi
    `rust-ide-zed`, opened for a step, is closed when the step ends), a timer or a unit you installed, a loop device or a mount, a tool version
    you installed beside the pinned one, a worktree, your `$AGENT_BUILD` but for what a record names. What must outlive you is handed on by name in the row of step 1 -
    what it is, who owns it now, when it ends (practice 48; decision 2026-12-03-cleanup-is-the-runs).
-4. Then end the session; the next one starts fresh from the rows. Notes outside a repository (a side
-   session's notes folder) are a pointer at most, never the only copy.
+4. Then end the session; the next one starts fresh from the rows - an owner's under the same title. Notes
+   outside a repository (a side session's notes folder) are a pointer at most, never the only copy.
 
-A question about a domain: read its rows first; if they do not answer, message the domain's live session
-directly; with none live, a short read-only consult from the rows - and every answer is written back as a row.
+A question about a domain: read its rows first; if they do not answer, message its owner directly (the
+title its AGENTS.md `**Owner**` line gives, found in the session list); with none live, a short read-only consult from the rows - and every answer is written back as a row.

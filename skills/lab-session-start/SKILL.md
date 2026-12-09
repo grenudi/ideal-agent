@@ -49,8 +49,9 @@ specific - what a tool models, which file a part writes, how a lane's state stan
 1. **The record**: the base's queries (`tad q about`, `tad q find`) and, for a tool, its record - what it
    models (the things and the relations between them) and how to ask it (a library, a command with structured
    output, a query) - then the tool itself (look-around-first, "Ask the model").
-2. **The live agent that owns it**: the session holding that place's role (its AGENTS.md `**Owner**`, its
-   lane coordinator or keeper, found by name in the session list) - one short, specific question, never a stop
+2. **The live agent that owns it**: the session holding that place's role (the title its AGENTS.md
+   `**Owner**` line gives, `ABBR--ROLE--DOMAIN--owner`, or its lane coordinator or keeper, found by that title
+   in the session list) - one short, specific question, never a stop
    of its work; it answers in a few lines or points to the exact record, file or command. Its answer is a
    pointer, not a proof: read what it points to, on main (practice 25).
 3. **Only then read** - only what those answers point to.

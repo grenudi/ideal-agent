@@ -2552,3 +2552,34 @@ Research
 
 Amends
 : 2026-12-09-names-said-at-the-act
+
+
+<a id="2026-12-09-one-lasting-owner-per-project"></a>
+### 2026-12-09-one-lasting-owner-per-project
+
+Date
+: 2026-12-09
+
+Brief
+: One lasting owner per active project, titled ABBR--ROLE--DOMAIN--owner: it takes follow-ups by message, stays lean through subagents, renews by size, is archived when the project goes quiet.
+
+Decision
+: Amends 2026-11-17-experts-written-not-standing in one part: when a session ends. The expertise still lives in the rows; what changes is that each active project now has one lasting owner instead of a session per piece. (1) One owner per active project, its title fixed as ABBR--ROLE--DOMAIN--owner (ROLE the one the project needs - orchestrator for a project with several sessions, builder for one tool). It stays while the project has ranked work or follow-ups are likely, takes follow-ups and questions by message (practice 46's "the live agent that owns it"), and is archived only when the project goes quiet - not after each piece lands. A session started for one piece under another title still ends when its piece lands. (2) It stays lean: small things itself, heavy work - a build, a research, a review - through subagents, fresh contexts thrown away when they report, so that only their results enter its own. (3) It is renewed by size, not by task: it measures its own context (scripts/read-weight on its transcript, keep-the-start-light) and past 150 thousand tokens - its normal wake is after an idle hour, which is when keep-the-start-light already renews over 150k - it writes its hand-over into the project's PROJECT-how-it-stands row, and a fresh session takes the same title. That is practice 44's "a lasting role, not an immortal session". (4) Practice 47: the owner is named once, where every session entering the repository already reads it - its AGENTS.md **Owner** line (the role that keeps it, whichever session holds it), which now also gives the session title; others find the live session by that title in the session list and reach it by its id. The title, not the session id, is the record: ids change at each renewal, the title does not. Archived when the project goes quiet, the line says so ("no live session since DATE"); a repository without the line has no owner yet. The rest of the decision stands: rows over sessions, one writer per domain, questions by the record first, then the owner, then a short consult from the rows.
+
+Why
+: The author, 2026-12-09: "projects we are working on have standing agents that we need and we archive them only when we are sure we will not need them any time soon", then "Yes, write it". Ending sessions per piece made follow-ups churn, and the app refuses start_session in a turn woken by a peer or a timer, so each follow-up became a card waiting on the author (measured 2026-12-09: lab-machine and tad-engine follow-ups, with no owner to message). An idle session costs nothing. Waking one after more than an hour re-reads its context uncached, which is why it must stay lean - the 1000-1800-message sessions the amended decision measured are what a lean owner renewed at 150k never becomes.
+
+Rejected
+: Sessions kept forever (the costs the amended decision measured: thousand-message contexts re-read at full price after each idle hour, expertise lost at compaction, recall worse with length). A builder per piece (today's churn: each follow-up a new start, refused in a peer- or timer-woken turn, so a card waiting on the author). A launcher task that starts sessions from automated turns (it would dodge the app's safety check on starts nobody asked for). A new practice (practices 44, 46 and 47 already say it; only the decision's ending changes). A new file kind listing owners, or an Owner line in the how-it-stands row (AGENTS.md **Owner** already names each repository.s keeping role, and the session start shows it; a second place would be a second owner of the fact).
+
+About
+: organising-agents
+
+Research
+: expert-agents-written-not-standing
+
+Amends
+: 2026-11-17-experts-written-not-standing
+
+Scope
+: ideal-agent roles orchestrator and builder; skills orchestrate-agents, record-the-work, keep-the-start-light, lab-session-start; every repository's AGENTS.md Owner line
