@@ -1921,3 +1921,22 @@ About
 
 Opened
 : 2026-12-09
+
+
+<a id="land-says-its-version"></a>
+### land answers --version, so a pin check can ask it what it runs
+
+Status
+: open
+
+Note
+: Sign from b-lm-o--builder--lab-machine--owner, 2026-12-09: `land --version` fails ("--version is not a declared flag"), so lab.toml's pin check for [tools.land] cannot ask land which version it runs; only the built binary's `ideal-agent --version` answers. Next: declare --version for the land subcommand in src/contract.rs (argenv), printing the crate version the shim built, with a test; until then a check asks `${XDG_DATA_HOME:-~/.local/share}/ideal-agent/V/bin/ideal-agent --version`.
+
+About
+: land
+
+Opened
+: 2026-12-09
+
+Rank
+: 40
