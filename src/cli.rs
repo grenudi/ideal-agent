@@ -875,6 +875,7 @@ pub fn land() -> Result<()> {
         revert_window: get(&Contract::LAND_REVERT_WINDOW)
             .and_then(|v| v.parse().ok())
             .unwrap_or(20),
+        licence_mark_ok: get(&Contract::LAND_LICENCE_MARK_OK).as_deref() == Some("1"),
         regen: get(&Contract::LAND_REGEN).as_deref() != Some("0"),
         waits: ideal_agent::land::github::Waits {
             stuck_after: secs(&Contract::LAND_STUCK_AFTER),

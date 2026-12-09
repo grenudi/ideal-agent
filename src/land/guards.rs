@@ -345,9 +345,188 @@ pub fn workflows_and_titles(dir: &Path) -> Result<(), Stop> {
     )))
 }
 
+crate::realises!(
+    crate::ideas::D_2026_12_09_EVERY_PROJECT_0BSD_SAID_ONCE,
+    "9562627c02e6a6e6"
+);
+
+/// The two marks a file's licence is imprinted with, spelt apart so this file carries neither.
+const LICENCE_MARKS: [&str; 2] = [
+    concat!("SPDX-", "License-Identifier:"),
+    concat!("SPDX-", "FileCopyrightText:"),
+];
+
+/// The comment leaders a licence mark follows, longest first so `//` is taken before `/`.
+const COMMENT_LEADERS: [&str; 13] = [
+    "<!--", "(*", "{-", "/*", "//", "--", ";;", ".\\\"", "..", "#", "*", ";", "%",
+];
+
+/// A line that imprints a licence mark: bare, or after one comment leader (`#`, `//`, `/*`, `*`, `--`, `;`, `%`,
+/// `<!--`, `..`, `(*`, `{-`, `.\"`), it begins with one of the marks. A line that only speaks of a mark
+/// mid-sentence, or a markdown bullet naming one, is no mark.
+fn imprints_a_licence(line: &str) -> bool {
+    let line = line.trim_start();
+    let body = COMMENT_LEADERS
+        .iter()
+        .find_map(|l| line.strip_prefix(l))
+        .unwrap_or(line)
+        .trim_start();
+    LICENCE_MARKS.iter().any(|m| body.starts_with(m))
+}
+
+/// A file whose lines are another diff (a patch headed upstream): its marks belong to the code it patches.
+fn a_patch(path: &str) -> bool {
+    path.ends_with(".patch") || path.ends_with(".diff")
+}
+
+/// git's answer, or land stops: a guard that cannot read the change does not let it through.
+fn git_or_stop(dir: &Path, args: &[&str]) -> Result<String, Stop> {
+    let o = git(dir, args);
+    if o.ok {
+        Ok(o.stdout)
+    } else {
+        Err(Stop::refuse(format!(
+            "land: git {} failed ({}) - the licence-mark guard could not read the change; nothing pushed",
+            args.join(" "),
+            o.stderr
+        )))
+    }
+}
+
+/// The lines a file's diff adds: the `+` lines inside its hunks (after its first `@@`), so a header never counts and
+/// a content line beginning `++` does.
+fn added_lines(diff: &str) -> Vec<&str> {
+    diff.lines()
+        .skip_while(|l| !l.starts_with("@@"))
+        .filter(|l| !l.starts_with("@@"))
+        .filter_map(|l| l.strip_prefix('+'))
+        .collect()
+}
+
+/// A path that is a licence system's own file: REUSE.toml, or one under .reuse/ or LICENSES/.
+fn a_licence_system_file(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    name == "REUSE.toml"
+        || path.starts_with(".reuse/")
+        || path.starts_with("LICENSES/")
+        || path.contains("/.reuse/")
+        || path.contains("/LICENSES/")
+}
+
+/// A change that imprints a licence (decision 2026-12-09-every-project-0bsd-said-once): its own diff adds a line
+/// carrying a licence mark, or adds a licence system's file. The licence is said once, at the root; others' code
+/// keeping its own terms lands with LAND_LICENCE_MARK_OK=1.
+pub fn licence_marks(dir: &Path, mark_ok: bool) -> Result<(), Stop> {
+    if mark_ok || !exists(dir, "origin/main") {
+        return Ok(());
+    }
+    let base = git(dir, &["merge-base", "origin/main", "HEAD"]);
+    if !base.ok {
+        return Ok(());
+    }
+    let base = base.stdout;
+    // -z: paths unquoted, whatever their letters; --no-renames: a file moved into place is added there
+    let names = |filter: &str| {
+        git_or_stop(
+            dir,
+            &[
+                "diff",
+                "--name-only",
+                "-z",
+                "--no-renames",
+                filter,
+                &base,
+                "HEAD",
+            ],
+        )
+    };
+    let mut bad: BTreeSet<String> = names("--diff-filter=A")?
+        .split('\0')
+        .filter(|f| a_licence_system_file(f))
+        .map(|f| format!("{f} (a licence system's file)"))
+        .collect();
+    for f in names("--diff-filter=AM")?.split('\0') {
+        if f.is_empty() || a_patch(f) {
+            continue;
+        }
+        let diff = git_or_stop(
+            dir,
+            &[
+                "diff",
+                "-U0",
+                "--no-color",
+                "--no-ext-diff",
+                "--no-renames",
+                "--src-prefix=a/",
+                "--dst-prefix=b/",
+                &base,
+                "HEAD",
+                "--",
+                f,
+            ],
+        )?;
+        if added_lines(&diff).iter().any(|l| imprints_a_licence(l)) {
+            bad.insert(format!("{f} (a licence mark)"));
+        }
+    }
+    if bad.is_empty() {
+        return Ok(());
+    }
+    Err(Stop::refuse(format!("land: this change imprints a licence - the licence is said once, in the root LICENSE (practice licence-said-once; LAND_LICENCE_MARK_OK=1 for others' code keeping its terms) - nothing pushed:\n{}", bad.into_iter().collect::<Vec<_>>().join("\n"))))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_licence_mark_is_one_that_begins_a_line() {
+        for l in [
+            "// SPDX-License-Identifier: MIT",
+            "# SPDX-FileCopyrightText: 2026 grenudi",
+            " * SPDX-License-Identifier: 0BSD",
+            "/* SPDX-License-Identifier: GPL-2.0-only */",
+            "<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->",
+            "-- SPDX-License-Identifier: MIT",
+            ";; SPDX-License-Identifier: MIT",
+            "SPDX-License-Identifier: MIT",
+        ] {
+            assert!(imprints_a_licence(l), "{l}");
+        }
+        for l in [
+            "no SPDX-License-Identifier line in a file",
+            "let m = \"SPDX-License-Identifier:\";",
+            "SPDX-License-Identifier = \"MIT\"",
+            "// the licence is 0BSD",
+            "- SPDX-License-Identifier: is a mark we never write",
+        ] {
+            assert!(!imprints_a_licence(l), "{l}");
+        }
+    }
+
+    #[test]
+    fn added_lines_are_the_hunks_plus_lines() {
+        let d = "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -0,0 +1,2 @@\n+one\n++ two\n";
+        assert_eq!(added_lines(d), vec!["one", "+ two"]);
+        assert!(a_patch("upstream/linux/x/0001-a.patch"));
+        assert!(!a_patch("src/patch.rs"));
+    }
+
+    #[test]
+    fn a_licence_systems_files() {
+        for p in [
+            "REUSE.toml",
+            "sub/REUSE.toml",
+            ".reuse/dep5",
+            "LICENSES/MIT.txt",
+            "a/LICENSES/x",
+        ] {
+            assert!(a_licence_system_file(p), "{p}");
+        }
+        for p in ["LICENSE", "README.md", "src/licenses.rs"] {
+            assert!(!a_licence_system_file(p), "{p}");
+        }
+    }
 
     #[test]
     fn conventional_titles_as_the_shell_regex_reads_them() {

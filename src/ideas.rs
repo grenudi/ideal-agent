@@ -372,6 +372,7 @@ pub const D_2026_11_19_PYTHON_TOOLS_RUN_NOT_WRITTEN: Idea = Idea {
 };
 
 /// ideal-agent is MIT OR Apache-2.0 throughout - program, scripts, skills, role cards, practices, base - per path in REUSE.toml, held by a shell check in CI
+#[deprecated(note = "superseded by 2026-12-09-every-project-0bsd-said-once")]
 pub const D_2026_11_19_ONE_LICENCE_FOR_THE_PLUGIN: Idea = Idea {
     id: "2026-11-19-one-licence-for-the-plugin",
     table: "decisions",
@@ -700,6 +701,13 @@ pub const D_2026_12_09_RELEASES_MADE_LOCALLY: Idea = Idea {
     id: "2026-12-09-releases-made-locally",
     table: "decisions",
     stamp: "a227a9da3a136559",
+};
+
+/// Every project of the author's is 0BSD, said once: a root LICENSE and a registry's manifest field; land refuses a change that adds an SPDX licence line or a REUSE file
+pub const D_2026_12_09_EVERY_PROJECT_0BSD_SAID_ONCE: Idea = Idea {
+    id: "2026-12-09-every-project-0bsd-said-once",
+    table: "decisions",
+    stamp: "9562627c02e6a6e6",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

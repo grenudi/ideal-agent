@@ -277,3 +277,66 @@ pub fn a_lock_follows_its_manifest() {
         "e: a lock in step with its workspace's manifest was refused"
     );
 }
+
+/// A change that imprints a licence is refused (decision 2026-12-09-every-project-0bsd-said-once): a licence-mark
+/// line added to a file, or a REUSE.toml added; a change that only speaks of the marks lands; LAND_LICENCE_MARK_OK=1
+/// lands others' code keeping its terms. The marks are spelt apart so this file carries neither.
+pub fn a_licence_mark_refused() {
+    let (world, _o, w) = history();
+    let mark = concat!("SPDX-", "License-Identifier: MIT");
+    let says = |w: &Path, ok: &str| {
+        world
+            .land(w)
+            .env("LAND_LICENCE_MARK_OK", ok)
+            .go()
+            .all()
+            .contains("imprints a licence")
+    };
+    // 1. a header line carrying a licence mark
+    git(&w, &["checkout", "-q", "-b", "header", "origin/main"]);
+    write(
+        &w.join("tool.sh"),
+        &format!("#!/bin/sh\n# {mark}\necho hi\n"),
+    );
+    git(&w, &["add", "."]);
+    git(&w, &["commit", "-qm", "feat: a tool"]);
+    assert!(says(&w, "0"), "1: a licence mark was not refused");
+    assert!(!says(&w, "1"), "1: LAND_LICENCE_MARK_OK=1 did not override");
+    // 2. a REUSE.toml added
+    git(&w, &["checkout", "-q", "-b", "reuse", "origin/main"]);
+    write(&w.join("REUSE.toml"), "version = 1\n");
+    git(&w, &["add", "."]);
+    git(&w, &["commit", "-qm", "chore: reuse"]);
+    assert!(says(&w, "0"), "2: a REUSE.toml was not refused");
+    // 3. prose that names a mark mid-sentence, and the 0BSD LICENSE itself, land
+    git(&w, &["checkout", "-q", "-b", "prose", "origin/main"]);
+    write(
+        &w.join("notes.md"),
+        &format!("No {mark} line goes in a file.\n"),
+    );
+    write(&w.join("LICENSE"), "Copyright (C) 2026 grenudi\n");
+    git(&w, &["add", "."]);
+    git(&w, &["commit", "-qm", "docs: the licence"]);
+    assert!(!says(&w, "0"), "3: prose naming a mark was refused");
+    // 4. a patch headed upstream carries its code's marks: it lands
+    git(&w, &["checkout", "-q", "-b", "patch", "origin/main"]);
+    write(
+        &w.join("upstream/0001-a.patch"),
+        &format!("--- /dev/null\n+++ b/a.c\n@@ -0,0 +1 @@\n+// {mark}\n"),
+    );
+    git(&w, &["add", "."]);
+    git(&w, &["commit", "-qm", "feat: a patch"]);
+    assert!(!says(&w, "0"), "4: a patch file was refused");
+    // 5. git set to drop diff prefixes still shows the mark; a REUSE.toml moved into place is still added
+    git(&w, &["checkout", "-q", "-b", "noprefix", "origin/main"]);
+    git(&w, &["config", "diff.noprefix", "true"]);
+    write(&w.join("tool.sh"), &format!("#!/bin/sh\n# {mark}\n"));
+    git(&w, &["add", "."]);
+    git(&w, &["commit", "-qm", "feat: a tool"]);
+    assert!(says(&w, "0"), "5: a mark under diff.noprefix was missed");
+    git(&w, &["config", "--unset", "diff.noprefix"]);
+    git(&w, &["checkout", "-q", "-b", "moved", "origin/main"]);
+    git(&w, &["mv", "h4.txt", "REUSE.toml"]);
+    git(&w, &["commit", "-qm", "chore: move"]);
+    assert!(says(&w, "0"), "5: a REUSE.toml moved into place was missed");
+}

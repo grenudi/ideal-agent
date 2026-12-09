@@ -1,6 +1,6 @@
 {
   "name": "ideal-agent",
-  "version": "0.3.116",
+  "version": "0.3.117",
   "description": "How an agent works in the open commons, written once: the practices at every session start, the ways held by hooks (no push to main, no Python), the shared procedures and role methods as skills, and a read-only researcher.",
   "author": {
     "name": "grenudi",
@@ -8,7 +8,7 @@
   },
   "homepage": "https://github.com/grenudi/ideal-agent",
   "repository": "https://github.com/grenudi/ideal-agent",
-  "license": "MIT OR Apache-2.0",
+  "license": "0BSD",
   "keywords": [
     "open-commons",
     "practices",

@@ -80,6 +80,8 @@ pub struct Options {
     pub release_said: String,
     pub revert_ok: bool,
     pub revert_window: u32,
+    /// LAND_LICENCE_MARK_OK: a change adding licence marks lands (others' code keeping its terms).
+    pub licence_mark_ok: bool,
     pub regen: bool,
     pub waits: github::Waits,
     /// Rust's dist server, where a pinned toolchain the host lacks is fetched from (toolchain.rs).
@@ -138,6 +140,7 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         guards::glimpses(dir)?;
         guards::puts_back(dir, o.revert_ok)?;
         guards::stale_tree(dir, o.revert_ok, o.revert_window)?;
+        guards::licence_marks(dir, o.licence_mark_ok)?;
         match route {
             Route::Github => check_in_place(dir)?,
             Route::Local if !local::declares_check(dir) => {

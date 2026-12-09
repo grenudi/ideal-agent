@@ -69,6 +69,10 @@ const CASES: &[Case] = &[
         guard::a_lock_follows_its_manifest,
     ),
     (
+        "guard::a_licence_mark_refused",
+        guard::a_licence_mark_refused,
+    ),
+    (
         "check::a_failing_check_stops_before_the_push",
         check::a_failing_check_stops_before_the_push,
     ),

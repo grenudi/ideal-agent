@@ -2611,3 +2611,34 @@ Scope
 
 Tracked by
 : releases-made-locally
+
+
+<a id="2026-12-09-every-project-0bsd-said-once"></a>
+### 2026-12-09-every-project-0bsd-said-once
+
+Date
+: 2026-12-09
+
+Brief
+: Every project of the author's is 0BSD, said once: a root LICENSE and a registry's manifest field; land refuses a change that adds an SPDX licence line or a REUSE file
+
+Decision
+: Taken by the author, 2026-12-09 (his turn of 02:06 UTC, and 'Yes, start it' that day). (1) Each repository of his, across his account and organisations, carries the 0BSD text in a root LICENSE and nothing else that speaks of a licence: the manifest's licence field says 0BSD where a registry needs one (Cargo.toml, package.json, our own PKGBUILD); no SPDX-License-Identifier or SPDX-FileCopyrightText line in a file, no licence header, no REUSE.toml, .reuse/ or LICENSES/, no LICENSE-MIT/LICENSE-APACHE pair, no licence-checking script or CI step; a README says it in one line. (2) The canon states it once as practice licence-said-once (creation-guidelines/software-engineering-canon #57); ideal-agent applies it: land refuses a change whose own diff adds a file named REUSE.toml or one under .reuse/ or LICENSES/, or a line that begins (after a comment leader) with SPDX-License-Identifier: or SPDX-FileCopyrightText: - LAND_LICENCE_MARK_OK=1 lands it where the file is others' code keeping its terms. (3) ideal-agent itself is 0BSD: LICENSE, Cargo.toml and plugin.json say so; REUSE.toml and bin/check-licences.sh are gone. (4) Left as they came: forks, copies of others' projects, kernel-derived files headed upstream under GPL-2.0-only, vendored files, and packaging of others' software. crates.io keeps old versions as published; the next release says 0BSD.
+
+Why
+: The author: '0bsd is to exit from the licensing world and its one and only short notice in a projects root and its enough'; he asked that no SPDX line be imprinted in any file and no licence system be used. 0BSD asks nothing of whoever takes the work - no notice to keep - so a per-file mark carries nothing and a tool that checks marks checks nothing. He is the only contributor to his projects (his word, 2026-12-09): no consent is needed. The survey of 2026-12-09 found 1689 SPDX lines in 1184 files across 24 repositories, 16 with REUSE and 17 with a licence check.
+
+Rejected
+: Keeping MIT OR Apache-2.0 with REUSE (decision 2026-11-19-one-licence-for-the-plugin): the licence system he wants gone. A REUSE.toml annotating everything as 0BSD with no per-file lines: still a licence system, and REUSE's lint asks for it to be kept. A CI check that greps a repository for SPDX lines: one more licence tool in every repository; the refusal at land binds every repository it lands without living in any. Relicensing forks and others' copies: not his to relicense.
+
+About
+: relicense-to-0bsd
+
+Supersedes
+: 2026-11-19-one-licence-for-the-plugin
+
+Scope
+: every repository land lands (the refusal), the author's repositories on GitHub (the licence), ideal-agent's land and plugin, the software-engineering canon
+
+Tracked by
+: relicense-to-0bsd
