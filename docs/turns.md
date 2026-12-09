@@ -666,3 +666,38 @@ About
 
 After
 : 2026-12-09-105216
+
+
+<a id="2026-12-09-111013"></a>
+### 2026-12-09-111013
+
+At
+: 2026-12-09T11:10:13+01:00
+
+By
+: author
+
+Text
+: why did we chose makefile for land instead of rust or rust-script ?
+
+About
+: checks-declared-how
+
+
+<a id="2026-12-09-111114"></a>
+### 2026-12-09-111114
+
+At
+: 2026-12-09T11:11:14+01:00
+
+By
+: author
+
+Text
+: just a research. because i feel like making such data file, like edn or whatever would be reimplementing a wheel of what github ci does, jenkins, dokerfile, and the whole platera of this kind of software
+
+About
+: checks-declared-how
+
+After
+: 2026-12-09-111013

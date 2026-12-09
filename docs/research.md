@@ -1253,3 +1253,30 @@ Sources
 
 About
 : organising-agents
+
+
+<a id="checks-declared-how"></a>
+### checks-declared-how
+
+Date
+: 2026-12-09
+
+Brief
+: No decision weighed Make; the wheel exists (Make, just, mise, xtask, nix flake check, act/wrkflw); cargo script still needs nightly; a data file of our own adds little
+
+Question
+: How should a repository declare its checks for land - Make, a tool that runs them alike locally and in CI, Rust (xtask, rust-script, cargo script) or a data file of our own (the author, 2026-12-09; item checks-declared-once in one-research)?
+
+Found
+: Why Make today: no decision weighed it. The shell land ran `make land-check` where a Makefile declared one (one-research's research gham-land-today); 2026-12-09-land-and-its-check-are-one-rust-program kept the check "the repository's own, declared once as land-check", and one-research's item checks-declared-once (in progress: ideal-agent, one-research, tad-engine, ideal-knowledge-base declared; rust-ide-one, rhizoid, lab-tools, argenv asked) took the name over. Counted 2026-12-09 under ~/Projects: 29 Makefiles, six with land-check; workflows call make (7 verify, 3 land-check); no justfile, Taskfile, mise.toml, Earthfile or dagger.json; five flake.nix, none with checks; one xtask (grenudi/rust-analyzer, upstream's). Installed here: make, nix, rust-script; not just, task, mise, act, wrkflw, dagger, earthly, forgejo-runner.
+1. Tools that declare checks once and run them alike. (a) Run the GitHub workflow itself locally: act (Go, Docker containers standing in for runners) and wrkflw (Rust; Docker, Podman or a sandboxed host emulation; 0.9.0 of 2026-11-26 measures its agreement job by job and still differs on several Rust repositories). The workflow stays the one declaration, but then it is the source, not a thin mirror, and parity is approximate; act needs a container daemon. (b) Container pipelines: Dagger (engine container on BuildKit, root and elevated privileges, SDKs in Go, TypeScript, Python and others; CI only calls dagger) and Earthly (maintenance ended 2025-07-16 - out). Both bring a daemon and container images; Dagger's default SDK paths lean on languages we do not use. (c) Command runners: Make (everywhere, no daemon, recipes are shell lines), just (Rust binary, justfile of shell recipes, no daemon, a new install on every machine and CI), Task (Go, YAML), mise tasks (Rust, TOML, also pins toolchains - overlaps land's own pinned-toolchain fetch). All keep the workflow a thin call; none adds Python; none gives more than Make for a list of commands, beyond nicer syntax and argument handling (just, mise). (d) Hermetic: nix flake check - checks are derivations built in Nix's sandbox, the same command locally and in CI (install-nix-action), strongest parity; costs Nix on every machine and CI, a flake per repository, and a sandbox without network (cargo vendoring through crane or naersk). (e) Forge runners: Forgejo's runner (GitHub-Actions-like YAML) and Woodpecker run CI on our own machine - the own-forge-github-as-mirror direction; they run a workflow file, they do not replace declaring it. argenv: none of them declares its surface with argenv; Make, just and mise take variables from the environment, which argenv can declare in the repository's own program, not in the runner.
+2. Make or Rust. cargo script: still unstable - measured 2026-12-09, stable cargo 1.100.1 answers a frontmatter script with "requires -Zscript", and -Z is nightly only; the 2026 project goal is in its stabilization process (front matter passed FCP in January 2026). rust-script: a third-party crate (installed here), caches compiled scripts; one more pinned tool in every CI. cargo xtask: a crate in the workspace and a cargo alias - Rust only, no tool beyond cargo, fits Rust repositories (ideal-agent, rhizoid, argenv, rust-ide-one) and their practice of logic in Rust; not the data-only bases (docs, one-research) and not mixed repositories, and its first run compiles. Make in turn holds shell lines: practice 21 allows them as glue (a few commands in order, no parsing); a recipe with a loop over files (ideal-agent's own land-check runs one over skills and agents) is already past that line.
+3. A data file of our own: reinvention as the author suspects for running steps - order, dependencies, environment, parallelism are what Make, just, Task, mise and CI YAML already do. What a data file alone would give: a list land and checks-declared can read without parsing a Makefile (checks-declared today asks Make for land-check's prerequisites), names per check for GitHub's required contexts (item checks-declared-prereqs), and a check our schema validates. Each of those is also reachable with an existing runner: `make -pn`, `just --dump --dump-format json`, `mise tasks --json`, `nix flake show --json` print their task graphs as data.
+Ways it could go, none decided: A. keep Make land-check (no new tool, already in progress across four repositories; recipes held to practice 21, logic moved into each repository's program); B. Make outside, xtask inside for Rust repositories (`land-check: ; cargo xtask check`); C. just or mise as the declared runner (one install, JSON dump of tasks; mise also pins tools); D. nix flake check (hermetic parity, the costliest switch); E. the GitHub workflow as the declaration, run locally by wrkflw (reverses github-as-a-mirror); F. wait for cargo script to reach stable, then a check script in Rust per repository.
+Read from memory, not fetched today: act, Task, just, mise, xtask and Forgejo runner's properties as stated in their sources.
+
+Sources
+: wrkflw-repo,nektos-act,earthly-shutdown,dagger-intro-ogenki,nix-flake-check,casey-just,go-task,mise-tasks,cargo-xtask,cargo-script-goal-2026,forgejo-runner
+
+About
+: land

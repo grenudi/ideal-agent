@@ -13,15 +13,15 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Moments](moments.md): 6
 - [Practices](practices.md): 49
 - [Producers](producers.md): 5
-- [Research](research.md): 52
+- [Research](research.md): 53
 - [Routes](routes.md): 7
 - [Session Log](session_log.md): 42
-- [Sources](sources.md): 130
+- [Sources](sources.md): 141
 - [Subjects](subjects.md): 14
 - [Summaries](summaries.md): 7
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0
-- [Turns](turns.md): 38
+- [Turns](turns.md): 40
 - [Upstream Items](upstream_items.md): 1
 - [Upstreams](upstreams.md): 1

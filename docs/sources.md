@@ -2065,3 +2065,113 @@ Url
 
 Takes
 : malli to JSON Schema 2020-12 one way; no Rust tool writes malli or spec
+
+
+<a id="wrkflw-repo"></a>
+### wrkflw: validate and run GitHub Actions locally
+
+Url
+: https://github.com/bahdotsh/wrkflw
+
+Takes
+: Rust, runs workflow YAML in Docker, Podman or a sandboxed host emulation; 0.9.0 (2026-11-26) measured job agreement with GitHub per repository, differences remaining in Rust repos
+
+
+<a id="earthly-shutdown"></a>
+### A message about Earthly
+
+Url
+: https://earthly.dev/blog/shutting-down-earthfiles-cloud/
+
+Takes
+: Earthly ended active maintenance of Earthfiles on 2025-07-16; critical fixes only
+
+
+<a id="cargo-script-goal-2026"></a>
+### Rust project goal: stabilize cargo-script
+
+Url
+: https://goals.rust-lang.org/2026/cargo-script.html
+
+Takes
+: cargo script is still a 2026 goal in its stabilization process
+
+
+<a id="nektos-act"></a>
+### act: run your GitHub Actions locally
+
+Url
+: https://github.com/nektos/act
+
+Takes
+: Go binary running workflows in Docker containers that stand in for GitHub's runners
+
+
+<a id="dagger-intro-ogenki"></a>
+### Dagger: the missing piece of the developer experience?
+
+Url
+: https://blog.ogenki.io/post/dagger-intro/
+
+Takes
+: Dagger runs an engine container (BuildKit) that needs root and elevated privileges; CI calls dagger call
+
+
+<a id="nix-flake-check"></a>
+### nix flake check
+
+Url
+: https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-flake-check
+
+Takes
+: a flake's checks are derivations built in the sandbox, the same command locally and in CI
+
+
+<a id="casey-just"></a>
+### just: a command runner
+
+Url
+: https://github.com/casey/just
+
+Takes
+: Rust single binary, recipes are shell lines in a justfile, no daemon
+
+
+<a id="go-task"></a>
+### Task: a task runner and build tool
+
+Url
+: https://taskfile.dev
+
+Takes
+: Go single binary, tasks in Taskfile.yml
+
+
+<a id="mise-tasks"></a>
+### mise tasks
+
+Url
+: https://mise.jdx.dev/tasks/
+
+Takes
+: Rust binary that pins tools and runs tasks declared in mise.toml
+
+
+<a id="cargo-xtask"></a>
+### cargo-xtask
+
+Url
+: https://github.com/matklad/cargo-xtask
+
+Takes
+: a workspace crate run by a cargo alias: automation in Rust, no tool beyond cargo
+
+
+<a id="forgejo-runner"></a>
+### Forgejo Actions runner
+
+Url
+: https://forgejo.org/docs/latest/admin/actions/runner-installation/
+
+Takes
+: a daemon running GitHub-Actions-like workflows for a Forgejo forge, in Docker, Podman or on the host

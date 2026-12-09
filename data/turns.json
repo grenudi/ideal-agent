@@ -36,3 +36,5 @@
 {"id":"2026-12-09-004726","at":"2026-12-09T00:47:26.485+00:00","by":"author","text":"Yes, switch","about":"land-replaces-the-shell","after":null}
 {"id":"2026-12-09-105216","at":"2026-12-09T10:52:16+01:00","by":"author","text":"please use names of agents we agreed upon, and use links to them when you reffer to agents. and lets ask ideal agent to review system, how can that be propagated into claude adapter","about":"names-reach-the-adapter","after":null}
 {"id":"2026-12-09-105804","at":"2026-12-09T10:58:04+01:00","by":"author","text":"Yes, both","about":"names-held-before-start","after":"2026-12-09-105216"}
+{"id":"2026-12-09-111013","at":"2026-12-09T11:10:13+01:00","by":"author","text":"why did we chose makefile for land instead of rust or rust-script ?","about":"checks-declared-how","after":null}
+{"id":"2026-12-09-111114","at":"2026-12-09T11:11:14+01:00","by":"author","text":"just a research. because i feel like making such data file, like edn or whatever would be reimplementing a wheel of what github ci does, jenkins, dokerfile, and the whole platera of this kind of software","about":"checks-declared-how","after":"2026-12-09-111013"}
