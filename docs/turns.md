@@ -647,3 +647,22 @@ Text
 
 About
 : names-reach-the-adapter
+
+
+<a id="2026-12-09-105804"></a>
+### 2026-12-09-105804
+
+At
+: 2026-12-09T10:58:04+01:00
+
+By
+: author
+
+Text
+: Yes, both
+
+About
+: names-held-before-start
+
+After
+: 2026-12-09-105216

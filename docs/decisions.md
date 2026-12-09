@@ -2524,3 +2524,31 @@ About
 
 Research
 : names-reach-the-adapter
+
+
+<a id="2026-12-09-names-held-before-start"></a>
+### 2026-12-09-names-held-before-start
+
+Date
+: 2026-12-09
+
+Brief
+: The guard refuses a start_session or hand_off_to_session title not of four double-dash parts, pointing to ikb name; practice 31 gains the linked name
+
+Decision
+: The guard refuses start_session and hand_off_to_session when the title given is not four parts split by two dashes, each part lowercase words joined by one dash (ABBR--ROLE--DOMAIN--PURPOSE); its refusal gives the form, an example and `ikb name --role R --purpose ID [--domain D]` to print it. A start with no title (a proposal started by its id) is let through. The adapter's PreToolUse matcher gains those two tools. Practice 31 gains the sentence: a session is named so wherever it is mentioned - by its title, linked where the place links sessions ([title](#local_ID)) - never in plain words or by an older handle. The moments of 2026-12-09-names-said-at-the-act stay: the title one now speaks only where a session started untitled by the guard's reach (another harness), the link one at the first message.
+
+Why
+: The author, 2026-12-09 (turn after 2026-12-09-105216): "Yes, both" to the two choices of backlog item names-held-before-start, relayed by the Top coordinator.
+
+Rejected
+: Checking ABBR against the other parts' initials (abbreviations in use, ikb, lpoco, rio, are not initials - the guard would refuse right names); checking PURPOSE against a record of the base (the start names no base, and a lane's purpose lives in its own); a refusal on outgoing prose naming a peer without its link (names in words cannot be told reliably).
+
+About
+: names-held-before-start
+
+Research
+: names-reach-the-adapter
+
+Amends
+: 2026-12-09-names-said-at-the-act

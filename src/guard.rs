@@ -18,6 +18,8 @@
 //!   - `land` of a branch adding a data file that names no schema, or changing one off its schema
 //!     (`ideal-agent schemas --changed-from origin/main`; the canon's practice schema-from-the-types);
 //!     `LAND_SCHEMA_OK=1` lets a deliberate one through
+//!   - a session started (start_session, hand_off_to_session) under a title that is not the agreed name,
+//!     ABBR--ROLE--DOMAIN--PURPOSE (decision 2026-12-09-names-held-before-start)
 //!
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
@@ -68,8 +70,44 @@ pub fn hook(input: &str) -> Option<String> {
                 .map_or_else(|| cwd.clone(), |p| cwd.join(p));
             behind(&path).map(|(top, n)| stale_read("this read", &top, n))
         }
+        Some(SESSION_START | SESSION_HAND_OFF) => event["tool_input"]["title"]
+            .as_str()
+            .filter(|t| !agreed_title(t))
+            .map(title_refused),
         _ => None,
     }
+}
+
+crate::realises!(
+    crate::ideas::D_2026_12_09_NAMES_HELD_BEFORE_START,
+    "d318f12d7307caf3"
+);
+/// The Claude app's tools that start a session under a title.
+pub const SESSION_START: &str = "mcp__ccd_session__start_session";
+pub const SESSION_HAND_OFF: &str = "mcp__ccd_session__hand_off_to_session";
+
+/// Whether a session's title is the agreed name: ABBR--ROLE--DOMAIN--PURPOSE, four parts split by two dashes,
+/// each lowercase letters and digits in words joined by one dash.
+pub fn agreed_title(title: &str) -> bool {
+    let parts: Vec<&str> = title.split("--").collect();
+    parts.len() == 4
+        && parts.iter().all(|p| {
+            p.split('-').all(|w| {
+                !w.is_empty()
+                    && w.chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+            })
+        })
+}
+
+fn title_refused(title: &str) -> String {
+    format!(
+        "this start is refused: the title `{title}` is not the agreed name. A session is titled \
+         ABBR--ROLE--DOMAIN--PURPOSE - four parts split by two dashes, each lowercase words joined by one dash, \
+         as in `b-rio-pp--builder--rust-ide-one--pacman-packages` - its handle the ABBR. Record the purpose in \
+         the base it answers in, then `ikb name --role R --purpose ID [--domain D]` there prints the title \
+         (practice 31; decision 2026-12-09-names-held-before-start)."
+    )
 }
 
 /// Where each `land` of a shell line runs (a `cd` before it moved there, or the DIR it names), unless it runs
@@ -1137,5 +1175,40 @@ mod tests {
         );
         assert!(hook(r#"{"tool_name":"Bash","tool_input":{"command":"pip install x"}}"#).is_some());
         assert!(hook("not json").is_none());
+    }
+
+    #[test]
+    fn a_session_starts_only_under_the_agreed_name() {
+        for good in [
+            "b-rio-pp--builder--rust-ide-one--pacman-packages",
+            "lc-gr-o--lane-coordinator--git-rhizoid--owner",
+            "c-t-o--coordinator--top--owner",
+        ] {
+            assert!(agreed_title(good), "{good}");
+        }
+        for bad in [
+            "rhizoid builder: follow matches idealkb 0.36.2",
+            "rhizoid-coordinator",
+            "b--builder--rhizoid",
+            "b---builder--rhizoid--x",
+            "B--builder--rhizoid--x",
+            "b--builder--rhizoid--x--y",
+            "",
+        ] {
+            assert!(!agreed_title(bad), "{bad}");
+        }
+        let start = |tool: &str, input: &str| {
+            hook(&format!(r#"{{"tool_name":"{tool}","tool_input":{input}}}"#))
+        };
+        let refused = start(SESSION_START, r#"{"title":"rhizoid builder"}"#).unwrap();
+        assert!(
+            refused.contains("ikb name --role R --purpose ID"),
+            "{refused}"
+        );
+        assert!(refused.contains("ABBR--ROLE--DOMAIN--PURPOSE"), "{refused}");
+        assert!(start(SESSION_HAND_OFF, r#"{"title":"fix the land"}"#).is_some());
+        assert!(start(SESSION_START, r#"{"title":"b-l-f--builder--land--fix"}"#).is_none());
+        // a proposal started by its id carries no title
+        assert!(start(SESSION_START, r#"{"proposal_id":"p1"}"#).is_none());
     }
 }

@@ -50,7 +50,9 @@ pub const HOOKS: &[Hook] = &[
     },
     Hook {
         event: "PreToolUse",
-        matcher: Some("Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit"),
+        matcher: Some(
+            "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session",
+        ),
         subcommand: "guard",
         timeout: 10,
         realises: ideas::D_2026_11_17_HOOKS_IN_THE_PLUGIN,

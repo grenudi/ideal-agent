@@ -673,10 +673,18 @@ pub const D_2026_12_09_LAND_IS_THE_RUST_ONE_AND_OWNS_ITS_CACHE: Idea = Idea {
 };
 
 /// The agreed session name and its link are said at the act - after start_session and a session's first message - and the lane-coordinator loads the title rule
+/// Amended in part by 2026-12-09-names-held-before-start.
 pub const D_2026_12_09_NAMES_SAID_AT_THE_ACT: Idea = Idea {
     id: "2026-12-09-names-said-at-the-act",
     table: "decisions",
     stamp: "e564004160bee13a",
+};
+
+/// The guard refuses a start_session or hand_off_to_session title not of four double-dash parts, pointing to ikb name; practice 31 gains the linked name
+pub const D_2026_12_09_NAMES_HELD_BEFORE_START: Idea = Idea {
+    id: "2026-12-09-names-held-before-start",
+    table: "decisions",
+    stamp: "d318f12d7307caf3",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
@@ -1017,11 +1025,11 @@ pub const P_49_KNOW_THE_THING: Idea = Idea {
     stamp: "afc7163b319cee28",
 };
 
-/// For a link, a value or an entry, look it up - tad q find, tad q about, tad q row - and take the id it gives; do not type an id from memory. A purpose - a piece of work, a research, a topic - has one name, its record's id: two to four words in dashes, at most 24 characters (a-programs-surface), made once and carried whole. An agent is ABBR--ROLE--DOMAIN--PURPOSE - DOMAIN the repository or lane it answers in, a domain's standing owner having the purpose owner, ABBR one dashed part of initials per name part (b-rio-pp--builder--rust-ide-one--pacman-packages): its title is that, its handle ABBR, its Name: ROLE--DOMAIN--PURPOSE, its brief ROLE--DOMAIN--PURPOSE.md, its branch ROLE/PURPOSE.
+/// For a link, a value or an entry, look it up - tad q find, tad q about, tad q row - and take the id it gives; do not type an id from memory. A purpose - a piece of work, a research, a topic - has one name, its record's id: two to four words in dashes, at most 24 characters (a-programs-surface), made once and carried whole. An agent is ABBR--ROLE--DOMAIN--PURPOSE - DOMAIN the repository or lane it answers in, a domain's standing owner having the purpose owner, ABBR one dashed part of initials per name part (b-rio-pp--builder--rust-ide-one--pacman-packages): its title is that, its handle ABBR, its Name: ROLE--DOMAIN--PURPOSE, its brief ROLE--DOMAIN--PURPOSE.md, its branch ROLE/PURPOSE. A session is named so wherever it is mentioned - by its title, linked where the place links sessions ([title](#local_ID)) - never in plain words or by an older handle.
 pub const P_31_ASK_WHAT_FITS: Idea = Idea {
     id: "31-ask-what-fits",
     table: "practices",
-    stamp: "f7e667c0244b792f",
+    stamp: "ec5f648dfb7092ae",
 };
 
 /// Research ide-skipped-why (2026-12-08): the IDE rule read at the first prompt was gone by the search; the note at the search worked the first day. Its condition - a text search on Rust with no IDE call yet, a .rs changed by shell - and its marks are in src/ide_hint.rs.

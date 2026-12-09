@@ -1880,10 +1880,10 @@ Proof
 ### The agreed session name held before a start, and the link in practice 31 (the author's choices)
 
 Status
-: open
+: done
 
 Note
-: Landed (decision 2026-12-09-names-said-at-the-act): moments session-titled-at-start and peers-named-by-link; the lane-coordinator loads orchestrate-agents before it starts a session. Waits on the author for two choices: (1) practice 31 gains the link - proposed last sentence: "A session is named so wherever it is mentioned - by its title, linked where the place links sessions ([title](#local_ID)) - never in plain words or by an older handle."; (2) a guard refusal before start_session and hand_off_to_session when the title is not four double-dash parts (src/guard.rs, the adapter's PreToolUse matcher gaining those tools) - it holds the name before the session exists, where the moment only says it after. The standing sessions' old handles go when the coordinator renews each owner (orchestrate-agents step 7), not by this item.
+: The author's 'Yes, both' (2026-12-09): practice 31 gained the linked-name sentence; the guard refuses start_session and hand_off_to_session under a title not of four double-dash parts, pointing to ikb name (decision 2026-12-09-names-held-before-start, 0.3.113).
 
 Waits
 : the author's choice on practice 31's text and on a refusing guard
