@@ -965,22 +965,6 @@ Opened
 : 2026-12-02
 
 
-<a id="licence-check-from-idealkb"></a>
-### ideal-agent drops its own licence check and runs idealkb's generic bin/check-licences.sh
-
-Status
-: done
-
-Note
-: idealkb 0.29.0 (its licence-check-generic). LICENSE-MIT and LICENSE-APACHE named in REUSE.toml: the generic check does not exempt licence texts.
-
-About
-: practices
-
-Opened
-: 2026-12-02
-
-
 <a id="own-forge-github-as-mirror"></a>
 ### Research our own forge on the lab, GitHub as mirror and public outlet (the author's direction, low priority)
 
@@ -1921,22 +1905,6 @@ Opened
 
 Rank
 : 40
-
-
-<a id="relicense-to-0bsd"></a>
-### Relicense our repositories to 0BSD (the author's wish, low priority)
-
-Status
-: in-progress
-
-Note
-: Started 2026-12-09 by b-ia-zbe on the author's go: survey sent to the Top; practice licence-said-once in the canon (#57); ideal-agent 0BSD with land's refusal of licence marks (this change); owners land their own repositories; the 49 repositories on master or dev wait on land reading the default branch.
-
-About
-: practices
-
-Opened
-: 2026-12-02
 
 
 <a id="guard-reads-the-default"></a>

@@ -371,14 +371,6 @@ pub const D_2026_11_19_PYTHON_TOOLS_RUN_NOT_WRITTEN: Idea = Idea {
     stamp: "7fe4765e37238826",
 };
 
-/// ideal-agent is MIT OR Apache-2.0 throughout - program, scripts, skills, role cards, practices, base - per path in REUSE.toml, held by a shell check in CI
-#[deprecated(note = "superseded by 2026-12-09-every-project-0bsd-said-once")]
-pub const D_2026_11_19_ONE_LICENCE_FOR_THE_PLUGIN: Idea = Idea {
-    id: "2026-11-19-one-licence-for-the-plugin",
-    table: "decisions",
-    stamp: "3508da436980be2e",
-};
-
 /// Rust stays the language for our logic and scripts; shell is only one-off glue; Mojo not now (re-check 2027); no second scripting language
 /// Amended in part by 2026-11-19-existing-shell-stays.
 pub const D_2026_11_19_RUST_FOR_SCRIPTS_SHELL_ONLY_GLUE: Idea = Idea {
@@ -530,11 +522,11 @@ pub const D_2026_12_03_A_NAMED_STOP_ENDS_THE_RUN: Idea = Idea {
     stamp: "97ac6556281338e1",
 };
 
-/// The first drift round's signs for ideal-agent: a renewed role keeps its Name; AGENTS.md:14 rejoined; a mid-run way is a backlog item; check-licences.sh's logic is idealkb's
+/// The first drift round's signs for ideal-agent: a renewed role keeps its Name; AGENTS.md:14 rejoined; a mid-run way is a backlog item
 pub const D_2026_12_03_THE_FIRST_DRIFT_ROUNDS_SIGNS: Idea = Idea {
     id: "2026-12-03-the-first-drift-rounds-signs",
     table: "decisions",
-    stamp: "54013475c616cd86",
+    stamp: "bb2f5699f06e7d82",
 };
 
 /// ide_rename passes against rust-ide-one (5.65 s) but stays #[ignore] in ideal-agent, whose CI has no install; the canon skill names asking the language server for renames
@@ -548,7 +540,7 @@ pub const D_2026_12_03_IDE_RENAME_STAYS_IGNORED_HERE: Idea = Idea {
 pub const D_2026_12_03_RUST_IDE_ONE_ENABLED_HERE: Idea = Idea {
     id: "2026-12-03-rust-ide-one-enabled-here",
     table: "decisions",
-    stamp: "5cdc920d0b7b60b0",
+    stamp: "619596cabd7be806",
 };
 
 /// Record text and commit messages go in from a file or a quoted heredoc (<<'EOF': ikb --opt @-, git commit -F -), never in double quotes on the command line
@@ -703,11 +695,11 @@ pub const D_2026_12_09_RELEASES_MADE_LOCALLY: Idea = Idea {
     stamp: "a227a9da3a136559",
 };
 
-/// Every project of the author's is 0BSD, said once: a root LICENSE and a registry's manifest field; land refuses a change that adds an SPDX licence line or a REUSE file
+/// Every project of the author's is 0BSD, said once in its root; land refuses a change that adds a licence mark or a licence-annotation file
 pub const D_2026_12_09_EVERY_PROJECT_0BSD_SAID_ONCE: Idea = Idea {
     id: "2026-12-09-every-project-0bsd-said-once",
     table: "decisions",
-    stamp: "9562627c02e6a6e6",
+    stamp: "59c71734e3d7dbd6",
 };
 
 /// land and branch work on the repository's default branch, read from git's origin/HEAD - main, master or dev - never a typed main

@@ -350,7 +350,7 @@ pub fn workflows_and_titles(dir: &Path) -> Result<(), Stop> {
 
 crate::realises!(
     crate::ideas::D_2026_12_09_EVERY_PROJECT_0BSD_SAID_ONCE,
-    "9562627c02e6a6e6"
+    "59c71734e3d7dbd6"
 );
 
 /// The two marks a file's licence is imprinted with, spelt apart so this file carries neither.

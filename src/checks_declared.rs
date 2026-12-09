@@ -219,7 +219,7 @@ mod tests {
     }
 
     /// ideal-agent's .github/workflows/ci.yml at a766de2, cut to two jobs.
-    const CI: &str = "name: ci\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  rust:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: cargo fmt --check\n  licences:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Every tracked file has a licence (REUSE.toml or an SPDX line)\n        run: sh bin/check-licences.sh\n";
+    const CI: &str = "name: ci\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  rust:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: cargo fmt --check\n  data:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Data valid, canonical, pages fresh\n        run: make verify\n";
 
     #[test]
     fn a_workflow_with_its_own_steps_is_a_second_list() {

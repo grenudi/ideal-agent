@@ -1283,31 +1283,6 @@ Scope
 : all roles; the guard
 
 
-<a id="2026-11-19-one-licence-for-the-plugin"></a>
-### 2026-11-19-one-licence-for-the-plugin
-
-Date
-: 2026-11-19
-
-Brief
-: ideal-agent is MIT OR Apache-2.0 throughout - program, scripts, skills, role cards, practices, base - per path in REUSE.toml, held by a shell check in CI
-
-Decision
-: LICENSE becomes LICENSE-MIT beside LICENSE-APACHE; Cargo.toml and plugin.json say MIT OR Apache-2.0; REUSE.toml annotates every path; README names the licences; scripts/licence-check (shell) fails CI when a tracked file has neither a REUSE.toml path nor an SPDX-License-Identifier line, or a named licence has no text. The prose too is MIT OR Apache-2.0, the call linux-phone-oco docs decision 2026-11-19-licences-for-our-repositories left to the owner.
-
-Why
-: The author's word "Yes, as suggested", relayed by orchestration, on docs decision 2026-11-19-licences-for-our-repositories: code MIT OR Apache-2.0, with the owner choosing for prose. Here the prose is the plugin's behaviour: the program reads data/practices.json and ships it in the crate, and the skills and cards load as the plugin runs - one licence keeps the package whole.
-
-Rejected
-: CC-BY-SA-4.0 for skills, cards and the base: share-alike in a package beside permissive code splits one plugin into two terms, and the crate ships practices.json. REUSE lint: a Python tool, which our work must not depend on (practice 21). One annotation for all paths (**): a new top-level folder would pass unseen; three named groups make it ask.
-
-About
-: ideal-agent
-
-Scope
-: ideal-agent
-
-
 <a id="2026-11-19-rust-for-scripts-shell-only-glue"></a>
 ### 2026-11-19-rust-for-scripts-shell-only-glue
 
@@ -1921,10 +1896,10 @@ Date
 : 2026-12-03
 
 Brief
-: The first drift round's signs for ideal-agent: a renewed role keeps its Name; AGENTS.md:14 rejoined; a mid-run way is a backlog item; check-licences.sh's logic is idealkb's
+: The first drift round's signs for ideal-agent: a renewed role keeps its Name; AGENTS.md:14 rejoined; a mid-run way is a backlog item
 
 Decision
-: From the patrol's first drift round (2026-12-03): (1) a way landed mid-run reaching a running session is item a-new-way-reaches-a-running-session (the guard notes a newer installed version once), not a card line; (2) bin/check-licences.sh, the one new .sh with logic in ideal-agent and in every follower, is idealkb's generic file - sent to its owner to move out of shell; shell-logic keeps counting it until then, as it is logic that runs here; (3) route-check's AGENTS.md:14 reading: the line rejoined so 'Nothing of ocoeco' stands on one line; (4) who-lands reading orchestration-renewed as another role: keep-the-start-light's renewal says the renewed session keeps the role's Name - the run id tells runs apart; who-lands is not taught a suffix. (5) device-template and the labs' AGENTS.md naming landit: docs filed it (agents-md-names-retired-landit), not ideal-agent's.
+: From the patrol's first drift round (2026-12-03): (1) a way landed mid-run reaching a running session is item a-new-way-reaches-a-running-session (the guard notes a newer installed version once), not a card line; (2) route-check's AGENTS.md:14 reading: the line rejoined so 'Nothing of ocoeco' stands on one line; (3) who-lands reading orchestration-renewed as another role: keep-the-start-light's renewal says the renewed session keeps the role's Name - the run id tells runs apart; who-lands is not taught a suffix. (4) device-template and the labs' AGENTS.md naming landit: docs filed it (agents-md-names-retired-landit), not ideal-agent's.
 
 Why
 : The patrol's report to ideal-agent's builder, 2026-12-03 (docs#1228, session-log 2026-12-03-drift-round): counts per place, the walleye drift timed against 0.3.75, three readings that were the tools', not drifts.
@@ -1974,7 +1949,7 @@ Brief
 : ideal-agent's .claude/settings.json enables the rust-ide-one plugin for sessions working here, as in each Rust repository; bridge memory watched in practice
 
 Decision
-: .claude/settings.json, copied byte for byte from grenudi/rust-ide-one main's, names the rust-ide-one marketplace (github grenudi/rust-ide-one) and enables rust-ide-one@rust-ide-one; REUSE.toml covers .claude/**. Needs the composition installed (nix run github:grenudi/rust-ide-one#install), as it is on the lab.
+: .claude/settings.json, copied byte for byte from grenudi/rust-ide-one main's, names the rust-ide-one marketplace (github grenudi/rust-ide-one) and enables rust-ide-one@rust-ide-one. Needs the composition installed (nix run github:grenudi/rust-ide-one#install), as it is on the lab.
 
 Why
 : The author, 2026-12-03, asked per Rust repository or for every session: 'do what best fits our ways' - the Top chose Rust repositories only, each in its own project settings; on memory (about 1.6 GB per bridge, no cap): 'about bridges we'll see on practise'; asked here directly: 'Yes, enable it' (turns 2026-12-03-rust-ide-one-what-fits-our-ways, -bridges-on-practise, -yes-enable-rust-ide-one).
@@ -2620,28 +2595,22 @@ Date
 : 2026-12-09
 
 Brief
-: Every project of the author's is 0BSD, said once: a root LICENSE and a registry's manifest field; land refuses a change that adds an SPDX licence line or a REUSE file
+: Every project of the author's is 0BSD, said once in its root; land refuses a change that adds a licence mark or a licence-annotation file
 
 Decision
-: Taken by the author, 2026-12-09 (his turn of 02:06 UTC, and 'Yes, start it' that day). (1) Each repository of his, across his account and organisations, carries the 0BSD text in a root LICENSE and nothing else that speaks of a licence: the manifest's licence field says 0BSD where a registry needs one (Cargo.toml, package.json, our own PKGBUILD); no SPDX-License-Identifier or SPDX-FileCopyrightText line in a file, no licence header, no REUSE.toml, .reuse/ or LICENSES/, no LICENSE-MIT/LICENSE-APACHE pair, no licence-checking script or CI step; a README says it in one line. (2) The canon states it once as practice licence-said-once (creation-guidelines/software-engineering-canon #57); ideal-agent applies it: land refuses a change whose own diff adds a file named REUSE.toml or one under .reuse/ or LICENSES/, or a line that begins (after a comment leader) with SPDX-License-Identifier: or SPDX-FileCopyrightText: - LAND_LICENCE_MARK_OK=1 lands it where the file is others' code keeping its terms. (3) ideal-agent itself is 0BSD: LICENSE, Cargo.toml and plugin.json say so; REUSE.toml and bin/check-licences.sh are gone. (4) Left as they came: forks, copies of others' projects, kernel-derived files headed upstream under GPL-2.0-only, vendored files, and packaging of others' software. crates.io keeps old versions as published; the next release says 0BSD.
+: (1) Each repository of the author's carries the 0BSD text in a root LICENSE and nothing else that speaks of a licence: the manifest's licence field says 0BSD where a registry needs one (Cargo.toml, package.json, our own PKGBUILD); no per-file licence or copyright line, no licence header, no licence-annotation file, no licence-checking script or CI step; a README says it in one line. (2) The canon states it as practice licence-said-once; ideal-agent applies it: land refuses a change whose own diff adds REUSE.toml or a file under .reuse/ or LICENSES/, or a line that begins, after a comment leader, with an SPDX licence or copyright mark (patch files excepted) - LAND_LICENCE_MARK_OK=1 lands others' code keeping its terms. (3) Others' code - forks, copies of others' projects, files headed to an upstream under its terms, vendored files, packaging of others' software - keeps the terms it came with.
 
 Why
-: The author: '0bsd is to exit from the licensing world and its one and only short notice in a projects root and its enough'; he asked that no SPDX line be imprinted in any file and no licence system be used. 0BSD asks nothing of whoever takes the work - no notice to keep - so a per-file mark carries nothing and a tool that checks marks checks nothing. He is the only contributor to his projects (his word, 2026-12-09): no consent is needed. The survey of 2026-12-09 found 1689 SPDX lines in 1184 files across 24 repositories, 16 with REUSE and 17 with a licence check.
+: The author: 0BSD, one short notice in a project's root, and enough. 0BSD asks nothing of whoever takes the work - no notice to keep - so a per-file mark carries nothing and a tool that checks marks checks nothing.
 
 Rejected
-: Keeping MIT OR Apache-2.0 with REUSE (decision 2026-11-19-one-licence-for-the-plugin): the licence system he wants gone. A REUSE.toml annotating everything as 0BSD with no per-file lines: still a licence system, and REUSE's lint asks for it to be kept. A CI check that greps a repository for SPDX lines: one more licence tool in every repository; the refusal at land binds every repository it lands without living in any. Relicensing forks and others' copies: not his to relicense.
+: A check in each repository: a licence tool in every repository; the refusal lives once, in land.
 
 About
-: relicense-to-0bsd
-
-Supersedes
-: 2026-11-19-one-licence-for-the-plugin
+: land
 
 Scope
 : every repository land lands (the refusal), the author's repositories on GitHub (the licence), ideal-agent's land and plugin, the software-engineering canon
-
-Tracked by
-: relicense-to-0bsd
 
 
 <a id="2026-12-09-land-reads-the-default-branch"></a>

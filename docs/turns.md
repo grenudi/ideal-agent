@@ -37,22 +37,6 @@ After
 : 2026-12-02-the-authors-words-live-with-the-work
 
 
-<a id="2026-12-02-133109"></a>
-### 2026-12-02-133109
-
-At
-: 2026-12-02T13:31:09+00:00
-
-By
-: author
-
-Text
-: on rust-ide-one's licence, after the Top Coordinator explained 0BSD vs MIT OR Apache-2.0 vs GPL-3.0 (relayed by the Top Coordinator; the moment is when it was relayed): "yes, and its more prefferable for our work than what we chose before. and in future i would like to change our licenses to that(low priority)."
-
-About
-: relicense-to-0bsd
-
-
 <a id="2026-12-02-own-forge-with-github-as-mirror"></a>
 ### 2026-12-02-own-forge-with-github-as-mirror
 
@@ -752,22 +736,3 @@ Text
 
 About
 : releases-made-locally
-
-
-<a id="2026-12-09-020651"></a>
-### 2026-12-09-020651
-
-At
-: 2026-12-09T02:06:51Z
-
-By
-: author
-
-Text
-: after all of that stably settles. que to change licensing to 0BSD in all my projects, orgs and repos on github, and to look around each project to make sure that no license bullshit gets imprinted into files, like that SPDX-FileCopyrightText, SPDX-License-Identifier , not imprinted into any file and no system for license shenanigans is used in our projects. as i said before 0bsd is to exit from the licensing world and its one and only short notice in a projects root and its enough.
-
-About
-: relicense-to-0bsd
-
-After
-: 2026-12-02-133109

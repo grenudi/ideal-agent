@@ -799,24 +799,3 @@ Considered
 
 About
 : land
-
----
-
-
-<a id="2026-12-09-every-project-0bsd-said-once-land-refuses"></a>
-### Every project 0BSD, said once; land refuses licence marks
-
-Entry date
-: 2026-12-09
-
-Done
-: Recorded the author's turn of 2026-12-09 and decision 2026-12-09-every-project-0bsd-said-once (superseding 2026-11-19-one-licence-for-the-plugin). ideal-agent is 0BSD: LICENSE, Cargo.toml and plugin.json; LICENSE-MIT, LICENSE-APACHE, REUSE.toml and bin/check-licences.sh with its Makefile line are gone; the README says it in one line. land refuses a change whose own diff adds a licence-mark line or a REUSE.toml, .reuse/ or LICENSES/ file (guards::licence_marks; LAND_LICENCE_MARK_OK=1 for others' code), proven by tests/land guard::a_licence_mark_refused - refused, waived, and allowed cases. Version 0.3.117.
-
-Considered
-: A CI grep in each repository; a REUSE.toml annotating all as 0BSD.
-
-Rejected
-: Both keep a licence system in every repository; the refusal lives once, in land.
-
-About
-: relicense-to-0bsd
