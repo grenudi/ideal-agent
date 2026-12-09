@@ -1911,7 +1911,10 @@ Status
 : in-progress
 
 Note
-: From grenudi/one-research backlog releases-made-locally (research github-as-a-mirror), carried by argenv's lane (argenv backlog releases-made-locally). Built 2026-12-09 (decision 2026-12-09-releases-made-locally, src/land/release.rs, tests/land/release.rs): a repository with a release-plz config and no release-plz workflow is released by land itself - release-plz release-pr in a clone of origin's main in land's cache, with land's GitHub token (the PR is a person's, its checks waited for like any PR's); that PR landed by the repository's route; then release-plz release (tags, GitHub release, cargo publish with the crates.io token the author places by cargo login). Reviewed by the programmer subagent; its findings fixed (a person's release PR's CI waited for, a worktree per run, a failed publish names land --release, no GitHub token refused). Next: release ideal-agent with it, then argenv's first release made so (it waits on a crate change and the author's cargo login). Builder b-ae-rml--builder--argenv--releases-made-locally.
+: From grenudi/one-research backlog releases-made-locally (research github-as-a-mirror), carried by argenv's lane (argenv backlog releases-made-locally). Built and released 2026-12-09: #219, v0.3.116 (#220) - decision 2026-12-09-releases-made-locally, src/land/release.rs, tests/land/release.rs. A repository with a release-plz config and no release-plz workflow is released by land: release-plz release-pr with land's GitHub token in a clone of origin's main in land's cache, the PR landed by the repository's route, then release-plz release; without a crates.io token the PR is left open and `cargo login` named. Measured live on argenv after its #72: release-pr ran with the token (no PR, up to date) and land stopped at no crates.io token. Waits: the author's crates.io token; argenv's next crate change for the first release, read back by argenv's lane owner; and ~/.local/bin/land moved past 0.3.111 by lab-machine's owner (until then land --release from v0.3.116). Builder b-ae-rml--builder--argenv--releases-made-locally.
+
+Waits
+: author: crates.io token (cargo login && chmod 600 ~/.cargo/credentials.toml); argenv's next crate change; ~/.local/bin/land past 0.3.111 (lab-machine's owner)
 
 About
 : land
