@@ -1855,3 +1855,22 @@ Needs
 
 Proof
 : a repository whose land-check: lint test msrv and whose jobs run make lint, make test, make msrv passes checks-declared --check; a job running make other (not a prerequisite) is flagged
+
+
+<a id="toolchain-fetch-command"></a>
+### a command that fetches a named Rust toolchain into land's cache and prints its bin dir, so a Makefile can check with a second toolchain (an MSRV) beside the tree's pin
+
+Status
+: open
+
+Note
+: Raised 2026-12-09 by argenv's builder (b-ae-cdo), filed by argenv's lane owner. src/land/toolchain.rs reaches its fetch only through for_tree(wt, cache, dist), from local.rs:197: it reads the tree's own rust-toolchain.toml and takes no channel. argenv checks on stable and also on 1.75 (its MSRV); pinning 1.75 would move every check off stable, and a Makefile's own fetcher would be a second one (rejected). Asked: e.g. ideal-agent toolchain fetch 1.75.0 - the same fetch, the same cache (~/.cache/land), printing the bin dir. Until then argenv keeps land-check-msrv out of land-check and runs it only in CI's msrv job (argenv backlog checks-declared-once).
+
+Opened
+: 2026-12-09
+
+Needs
+: build
+
+Proof
+: ideal-agent toolchain fetch 1.75.0 prints a dir whose rustc --version says 1.75.0, a second call fetches nothing, and argenv's land-check-msrv passes on the lab machine through it
