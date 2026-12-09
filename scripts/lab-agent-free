@@ -14,7 +14,7 @@ for f in "$here/src" "$here/hooks" "$here/scripts/agent-env" "$here/skills"; do
   [ "$c" -eq 0 ] || echo "$c  $f"
   n=$((n + c))
 done
-for rp in lab-machine:bin lab-machine:systemd lab-machine:setup \
+for rp in grenudi/lab-machine:bin grenudi/lab-machine:systemd grenudi/lab-machine:setup \
           linux-phone-oco/lab-tools:devlab/src linux-phone-oco/lab-tools:host/src; do
   r="$P/${rp%%:*}"; p=${rp#*:}
   git -C "$r" rev-parse -q --verify refs/remotes/origin/main > /dev/null 2>&1 || { echo "not known yet: $r is not here"; continue; }
