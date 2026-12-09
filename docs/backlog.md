@@ -1792,10 +1792,10 @@ Proof
 ### land-local becomes land: lab-machine's [tools.land] takes ideal-agent's scripts/land, the shell land retired, its tests ported to Rust
 
 Status
-: in-progress
+: done
 
 Note
-: 0.3.111 (this change): the shell tests ported to Rust (tests/land/*.rs, 56 cases), the cache's end (src/land/cache.rs, land --cache, LAND_CACHE_LIMIT, LAND_CACHE_DAYS). Next: lab-machine's [tools.land] takes scripts/land at this release, bin/land and tests/land-*.sh removed, lpoco host prepare; then done once a landing by the installed land is read back on each route.
+: Done 2026-12-09 and read back: ideal-agent 0.3.111 (#208, main 011c626, tag v0.3.111) holds the shell tests as Rust and the cache's end. lab-machine#252 installs its scripts/land as land; lpoco host prepare ran and `check` reads land ok at 011c626; bin/land, tests/land-*.sh and land-local are retired. Landed by it: #208 by the local route, lab-machine#252 by the github route, docs#1300 by the installed land. How it stands: research land-how-it-stands.
 
 Blocked by
 : land-honours-the-pin
@@ -1842,10 +1842,10 @@ Proof
 ### checks-declared accepts make T where T is a prerequisite of land-check, so a repository with required per-job contexts keeps its jobs without repeating the whole check
 
 Status
-: in-progress
+: done
 
 Note
-: 0.3.111 (with land-replaces-the-shell, asked by the Top 2026-12-09): checks-declared asks make for land-check's prerequisites (make -pnqr land-check, its "# Files" section, transitively, order-only included) and lets a pull-request step `make T...` through when every T is among them; any other run step is still a second list. Tests: checks_declared::tests (captured make 4.4.1 database; argenv's four-job shape; a real make asked). Next: done once read back from main; argenv's builder (b-ae-cdo) can then run make lint, make msrv... per job.
+: Done in 0.3.111 (#208, read back from main 011c626): checks-declared asks make for land-check's prerequisites (make -pnqr land-check) and lets a pull-request step `make T...` through when every T is among them and the step runs this Makefile: no working-directory, shell, or MAKEFLAGS/MFLAGS/MAKEFILES set by the step, its job or its workflow. argenv's builder (b-ae-cdo) can run make lint, make msrv... per job, each a prerequisite of land-check.
 
 Opened
 : 2026-12-09

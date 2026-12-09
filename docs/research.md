@@ -1201,3 +1201,31 @@ About
 
 Material
 : research/land/2026-12-09/
+
+
+<a id="land-how-it-stands"></a>
+### land-how-it-stands
+
+Date
+: 2026-12-09
+
+Brief
+: land is ideal-agent land 0.3.111, installed as every session's land; Rust tests in tests/land; owns ~/.cache/land; open: manual-repeats, completed-run-at-once
+
+Question
+: How does land stand - what it is, where it is installed, how it is tested, what it owns, and what is open?
+
+Found
+: What it is: ideal-agent land (src/land.rs and src/land/), declared with argenv in src/contract.rs; `land --help` lists every input. Two routes: github (GitHub's checks and squash merge, the shell land's behaviour) and local (the squash checked here with make land-check, in a fresh worktree, with the toolchain the tree pins, fetched when the host's rustc is another one; then GitHub's main moved to it). The route comes from --route, else `git config land.route`, else github.
+Where it is installed: lab-machine's lab.toml [tools.land] installs scripts/land at 011c626 (v0.3.111) as ~/.local/bin/land, through `lpoco host prepare now`. The shim builds ideal-agent of its version once, into ~/.local/share/ideal-agent/VERSION, about 30 s on the first call. A new land is a release here, then a move of that pin in lab-machine, then prepare. Every session, new or already running, runs ~/.local/bin/land afresh at each call, so the switch reached all of them at once. The shell bin/land, its tests and the land-local name are gone: ~/.local/bin/land-local and its lpoco-host stamp were removed by hand on 2026-12-09, because prepare does not remove a tool that is no longer declared.
+How it is tested: tests/land/ is one harness = false program (cargo test --test land [NAME], KEEP=1). It holds the shell land's nine test files case by case, the local route's 17 cases and the cache's 4, 56 cases in all. Its fakes (gh per test file, sleep, rustc, labtool, a git that moves the remote) are the program itself, called by argv[0].
+What it owns: ~/.cache/land, holding a folder per clone (a fresh worktree's place and cargo targets) and toolchains/. Each entry is stamped .used when a landing uses it. After each local landing, an entry unused for LAND_CACHE_DAYS (14) is pruned, then the least lately used while the cache is over LAND_CACHE_LIMIT (8G). Nothing the landing used is pruned, nor anything another landing holds: the lock root/.NAME.lock beside a clone's folder, or a toolchain's .KEY.lock held shared while in use. `land --cache` shows the cache. It held 4.8 GiB in 5 entries after ideal-agent#208.
+Proven on 2026-12-09: ideal-agent#208 by the local route (pin 1.88.0, fetched); lab-machine#252 by the github route (no checks there); docs#1300 by the installed land, github route, one stuck check re-run and then passed.
+Open: land-manual-repeats (waits on argenv's repeatable free-text flag); land-sees-a-completed-run-at-once (linux-phone-oco/docs, project lab-tools: a completed run is re-run only after the limit, and land does not say each minute what it waits on); `--skip` of the test program matches by substring.
+Never again: bending the stale-tree guard instead of naming the files taken out (Takes-out:).
+
+Sources
+: grenudi/ideal-agent#208; grenudi/lab-machine#252; linux-phone-oco/docs#1300
+
+About
+: land
