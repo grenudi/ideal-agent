@@ -54,3 +54,33 @@ Owner
 
 Observed
 : 2026-12-08
+
+
+### Row 4
+
+Data file
+: rhizoid.graph.toml
+
+Producer
+: git-rhizoid/rhizoid
+
+Owner
+: rhizoid's lane coordinator (lc-gr-o--lane-coordinator--git-rhizoid--owner): a message, or an upstream item naming git-rhizoid/rhizoid
+
+Observed
+: 2026-12-09
+
+
+### Row 5
+
+Data file
+: rhizoid.lists.toml
+
+Producer
+: git-rhizoid/rhizoid
+
+Owner
+: rhizoid's lane coordinator (lc-gr-o--lane-coordinator--git-rhizoid--owner): a message, or an upstream item naming git-rhizoid/rhizoid
+
+Observed
+: 2026-12-09

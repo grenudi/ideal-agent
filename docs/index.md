@@ -12,7 +12,7 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Landscape](landscape.md): 12
 - [Moments](moments.md): 4
 - [Practices](practices.md): 49
-- [Producers](producers.md): 3
+- [Producers](producers.md): 5
 - [Research](research.md): 51
 - [Routes](routes.md): 7
 - [Session Log](session_log.md): 42
