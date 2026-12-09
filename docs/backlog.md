@@ -1770,10 +1770,10 @@ Proof
 ### land's local route checks with the toolchain the repository pins: this machine has no rustup, so rust-toolchain.toml is not honoured (ideal-agent #203 was checked with rustc 1.100.1, pin 1.88.0)
 
 Status
-: open
+: done
 
 Note
-: Seen 2026-12-09 on #203's Checked-with. Ways: install rustup on the lab machine (a host change, through lab-machine), or land runs cargo through a toolchain it installs per pin; until then Checked-with says which rustc ran.
+: Done in 0.3.110 (decision 2026-12-09-land-fetches-the-pinned-toolchain): src/land/toolchain.rs fetches the pinned channel from static.rust-lang.org into ~/.cache/land/toolchains, sha256 from the manifest; tests/land/local.sh 13-16; live: cargo test --ignored a_real_pin (1.88.0 + rustfmt, clippy in 21 s). No rustup needed.
 
 About
 : land

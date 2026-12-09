@@ -2446,3 +2446,31 @@ Scope
 
 Tracked by
 : land-merges-locally
+
+
+<a id="2026-12-09-land-fetches-the-pinned-toolchain"></a>
+### 2026-12-09-land-fetches-the-pinned-toolchain
+
+Date
+: 2026-12-09
+
+Brief
+: land's local route checks with the Rust toolchain rust-toolchain.toml pins, fetching it from Rust's dist server into land's cache when the installed rustc is another
+
+Decision
+: When the merged tree pins a channel (rust-toolchain.toml or rust-toolchain) and the installed rustc is not that exact version, land reads the channel's manifest from static.rust-lang.org, fetches rustc, cargo, the host's rust-std, the pin's components (rustfmt and clippy too under rustup's default profile, none more under minimal) and targets, checks each against the manifest's sha256, installs them by their own manifest.in into ~/.cache/land/toolchains/CHANNEL-HOST-HASH (the hash of the components and targets, so a pin asking more never gets less), under a lock per pin, once; then make land-check runs with that bin first on PATH and RUSTC set, cargo's target kept per pin. A moving channel (stable, 1.88) is no pin and refuses; so does a pin that cannot be met. Checked-with says which rustc ran and whether it was the installed one or fetched. LAND_RUST_DIST names a mirror, for the manifest and its packages (file:// in the tests).
+
+Why
+: The author's go 2026-12-09 (turn 2026-12-09-001930, 'Yes, start it') for checks-declared-once with the toolchain pin; the brief asks for the way that needs no new system tool first. #203 was checked with rustc 1.100.1 against a pin of 1.88.0. Measured 2026-12-09: 1.88.0 with rustfmt and clippy fetched and installed in 21-23 s, and ideal-agent's fmt and clippy -D warnings pass with it. The programmer review of the first cut found the cache keyed without components, two installers racing, moving channels cached forever and the mirror covering only the manifest; each is met here.
+
+Rejected
+: rustup on the lab machine: a new system tool and a host change through lab-machine, earlier left as the author's call - not needed, land does the one part of rustup it uses. Refusing on a mismatch: honest, but every landing of a pinned repository would stop on this host (Arch's rustc is newer than every pin). Saying it plainly and going on with the installed rustc: what #203 did; the pin then means nothing here. Running the toolchain's install.sh: a foreign script, where the manifest.in lists are plain data. Following a moving channel by its manifest's date: a pin that moves is not what a check should rest on.
+
+About
+: land
+
+Scope
+: ideal-agent land (local route); every repository with a rust-toolchain file landed by it
+
+Tracked by
+: land-honours-the-pin

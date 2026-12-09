@@ -12,6 +12,7 @@ pub mod guards;
 pub mod local;
 pub mod proc;
 pub mod regen;
+pub mod toolchain;
 
 use std::path::{Path, PathBuf};
 
@@ -72,6 +73,8 @@ pub struct Options {
     pub revert_window: u32,
     pub regen: bool,
     pub waits: github::Waits,
+    /// Rust's dist server, where a pinned toolchain the host lacks is fetched from (toolchain.rs).
+    pub rust_dist: String,
 }
 
 /// The route asked: --route, else the clone's `land.route`, else github.
@@ -130,7 +133,7 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                 github::merge(dir, &pr, &o.landed_by)?;
                 None
             }
-            Route::Local => Some(local::land(dir, &b, &pr, &o.landed_by)?),
+            Route::Local => Some(local::land(dir, &b, &pr, &o.landed_by, &o.rust_dist)?),
         };
         github::back_at_main(dir)?;
         println!("land: merged into {}", github::name_with_owner(dir));

@@ -673,6 +673,17 @@ pub fn schemas(given: &Given) -> Result<()> {
     Ok(())
 }
 
+/// Whether the repository declares its checks once: land-check, and pull-request workflows that only call it.
+pub fn checks_declared(given: &Given) -> Result<()> {
+    let repo = given.repo();
+    let findings = ideal_agent::checks_declared::check(&repo);
+    print!("{}", ideal_agent::checks_declared::report(&repo, &findings));
+    if given.check && !findings.is_empty() {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
 /// Print each problem and exit 1 when there is one.
 fn refuse_any(problems: Vec<String>, what: &str) -> Result<()> {
     if problems.is_empty() {
@@ -853,6 +864,9 @@ pub fn land() -> Result<()> {
             stuck_after: secs(&Contract::LAND_STUCK_AFTER),
             cancel_wait: secs(&Contract::LAND_CANCEL_WAIT).unwrap_or(120),
         },
+        rust_dist: get(&Contract::LAND_RUST_DIST)
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| ideal_agent::land::toolchain::DIST.into()),
     };
     if let Err(stop) = ideal_agent::land::land(&options) {
         eprintln!("{}", stop.said);

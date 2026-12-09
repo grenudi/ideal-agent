@@ -42,6 +42,7 @@ pub enum Command {
     Ideas,
     Adapter,
     Schemas,
+    ChecksDeclared,
     Land,
     Completions,
     Man,
@@ -64,6 +65,7 @@ impl Command {
         Command::Ideas,
         Command::Adapter,
         Command::Schemas,
+        Command::ChecksDeclared,
         Command::Land,
         Command::Completions,
         Command::Man,
@@ -87,6 +89,7 @@ impl Command {
             Command::Ideas => "ideas",
             Command::Adapter => "adapter",
             Command::Schemas => "schemas",
+            Command::ChecksDeclared => "checks-declared",
             Command::Completions => "completions",
             Command::Land => "land",
             Command::Man => "man",
@@ -111,8 +114,9 @@ impl Command {
             Command::Ideas => "The ideas of the base pinned in its code (decision 2026-12-08-the-idea-pinned-in-the-code): --write writes src/ideas.rs, a stamp per decision, practice and moment; --check names each realises! pin whose idea moved (both stamps and how to read the change), each citation of a superseded, retired or unknown idea, and a stale src/ideas.rs, exit 1; --diff ID shows the idea as pinned beside the idea now; --stamp prints each idea's stamp; --realised each idea's pins",
             Command::Adapter => "Claude Code's adapter rendered from the program: hooks/hooks.json from its typed hook list, .claude-plugin/plugin.json and marketplace.json with its version; --write writes them, --check exits 1 naming each that differs",
             Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; the guard runs it before `land`. Each refused file names its producer, the item there and its owner, to escalate to (this base's producers rows; decision 2026-12-08-a-refused-schema-escalates-to-its-producer)",
+            Command::ChecksDeclared => "Whether the repository declares its checks once (backlog item checks-declared-once): its Makefile has land-check - what land's local route runs on the merged tree - and every step of a workflow run on pull requests that runs a command runs only `make land-check` (a `uses:` step, checkout or a toolchain, is let be); one line per place that keeps a second list. --check exits 1 on one",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
-            Command::Land => "Land the current branch (the shell land of lab-machine, moved into Rust): refuse what cannot land (work by hand not recorded, no glimpse, lines main changed put back, a stale tree, a workflow actionlint refuses, a title not conventional), push it, open or reuse its pull request, then by the route: github - wait for every check (one re-run of a check stuck past its usual time, a release bot's held runs approved) and squash-merge there; local - under the repository's landing lock, squash it onto origin/main, run make land-check on that tree in a fresh worktree with the pinned toolchain, write Checked-tree and Checked-with on the commit, push it to the pull request's branch, post the status land/check and move GitHub's main to it (decision 2026-12-09-land-merges-locally-github-a-mirror). Then main read back here, a tag moved where asked, and a release PR landed",
+            Command::Land => "Land the current branch (the shell land of lab-machine, moved into Rust): refuse what cannot land (work by hand not recorded, no glimpse, lines main changed put back, a stale tree, a workflow actionlint refuses, a title not conventional), push it, open or reuse its pull request, then by the route: github - wait for every check (one re-run of a check stuck past its usual time, a release bot's held runs approved) and squash-merge there; local - under the repository's landing lock, squash it onto origin/main, run make land-check on that tree in a fresh worktree with the toolchain its rust-toolchain.toml pins (fetched from Rust's dist server, sha256-checked, into land's cache when the installed rustc is not the pin), write Checked-tree and Checked-with on the commit, push it to the pull request's branch, post the status land/check and move GitHub's main to it (decision 2026-12-09-land-merges-locally-github-a-mirror). Then main read back here, a tag moved where asked, and a release PR landed",
             Command::Man => "Print the man page",
         }
     }
@@ -209,9 +213,9 @@ contract! {
     CHECK: String, Command = Input {
         key:         "check",
         ty:          Type::Bool,
-        subcommands: &[Command::IdeUse, Command::Ideas, Command::Adapter, Command::Schemas],
+        subcommands: &[Command::IdeUse, Command::Ideas, Command::Adapter, Command::Schemas, Command::ChecksDeclared],
         arg:         Some(Arg::long("check")),
-        summary:     "Check, exit 1 on what fails: ide-use, a session read that changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide); ideas, a moved pin, a gone or unknown idea cited, a stale src/ideas.rs; adapter, a file not as rendered; schemas, a data file refused",
+        summary:     "Check, exit 1 on what fails: ide-use, a session read that changed a .rs file by shell (decision 2026-12-08-rust-through-the-ide); ideas, a moved pin, a gone or unknown idea cited, a stale src/ideas.rs; adapter, a file not as rendered; schemas, a data file refused; checks-declared, no land-check or a second list",
         ..Input::EMPTY
     };
     /// Whether ideas and adapter write what they generate.
@@ -254,7 +258,7 @@ contract! {
     REPO: String, Command = Input {
         key:         "repo",
         ty:          Type::Path,
-        subcommands: &[Command::Ideas, Command::Adapter, Command::Schemas],
+        subcommands: &[Command::Ideas, Command::Adapter, Command::Schemas, Command::ChecksDeclared],
         arg:         Some(Arg { value_name: "DIR", ..Arg::long("root") }),
         summary:     "The repository to read and write (default: here)",
         ..Input::EMPTY
@@ -441,6 +445,15 @@ contract! {
         subcommands: &[Command::Land],
         env:         Some(Env { name: "LAND_REGEN", ..Env::EMPTY }),
         summary:     "0: never rebase; else a repository that declares `make land-regen` has its branch rebased on origin/main, its records and pages settled",
+        ..Input::EMPTY
+    };
+    /// Where a pinned Rust toolchain is fetched from.
+    LAND_RUST_DIST: String, Command = Input {
+        key:         "land_rust_dist",
+        ty:          Type::String,
+        subcommands: &[Command::Land],
+        env:         Some(Env { name: "LAND_RUST_DIST", ..Env::EMPTY }),
+        summary:     "Rust's dist server the local route fetches a pinned toolchain from when the installed rustc is not the pin (default https://static.rust-lang.org; a file:// URL for a mirror)",
         ..Input::EMPTY
     };
     /// The man page's date.

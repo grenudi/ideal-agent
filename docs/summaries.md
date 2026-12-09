@@ -101,7 +101,7 @@ Date
 : 2026-12-09
 
 Says
-: land is ideal-agent's command (0.3.109, decision 2026-12-09-land-is-ideal-agents-verb), installed on the lab machine as land-local beside the shell land. Two routes: github (the shell land's, its tests carried over and passing) and local - the repository's lock, the squash on origin/main checked by make land-check in a fresh worktree, Checked-tree and Checked-with on the commit, status land/check, GitHub's main moved to it; chosen by --route or git config land.route (set to local in one-research and ideal-agent). A protected main requiring land/check takes it (research land-protected-main-status). Done: land-merges-locally. Ahead: land-honours-the-pin, then land-replaces-the-shell.
+: land is ideal-agent's command (decision 2026-12-09-land-is-ideal-agents-verb), installed on the lab machine as land-local beside the shell land. Two routes: github (the shell land's) and local - the repository's lock, the squash on origin/main checked by make land-check in a fresh worktree with the toolchain rust-toolchain.toml pins (fetched from Rust's dist server into land's cache when the installed rustc is another: decision 2026-12-09-land-fetches-the-pinned-toolchain), Checked-tree and Checked-with on the commit, status land/check, GitHub's main moved to it (research land-protected-main-status). ideal-agent checks-declared asks whether a repository declares its checks once. Done: land-merges-locally, land-honours-the-pin. Ahead: land-replaces-the-shell.
 
 Condenses
-: 2026-12-09-land-is-ideal-agents-verb, land-protected-main-status
+: 2026-12-09-land-fetches-the-pinned-toolchain, 2026-12-09-land-is-ideal-agents-verb, land-protected-main-status

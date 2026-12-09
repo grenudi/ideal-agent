@@ -180,24 +180,39 @@ impl Drop for Fresh<'_> {
 /// Runs the repository's land-check in a fresh worktree of the candidate: the toolchain its rust-toolchain file
 /// pins (rustup reads it there), cargo's target kept per repository so dependencies are not built again, and the
 /// tree left as it found it - a check that rewrites a tracked file (a Cargo.lock: cargo without --locked) fails.
-fn check(dir: &Path, candidate: &str, tree: &str) -> Result<Checked, Stop> {
+fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked, Stop> {
     let place = place(dir)?;
     let fresh = Fresh::add(dir, place.join("check"), candidate)?;
     let wt = fresh.at.as_path();
     if !run("make", &["-n", "land-check"], wt).ok {
         return Err(Stop::refuse("land: this repository declares no land-check (a Makefile target running its checks) - the local route has nothing to check; nothing landed"));
     }
-    let target = place.join("target").to_string_lossy().to_string();
+    let cache = place.parent().unwrap_or(&place).to_path_buf();
+    let rust = super::toolchain::for_tree(wt, &cache, dist)?;
+    let target = match &rust.bin {
+        Some(_) => place.join(format!("target-{}", rust.key)),
+        None => place.join("target"),
+    };
+    let target = target.to_string_lossy().to_string();
+    let mut env = vec![("CARGO_TARGET_DIR".to_string(), target)];
+    if let Some(bin) = &rust.bin {
+        let path = match std::env::var("PATH").unwrap_or_default() {
+            p if p.is_empty() => bin.display().to_string(),
+            p => format!("{}:{p}", bin.display()),
+        };
+        env.push(("PATH".into(), path));
+        env.push(("RUSTC".into(), bin.join("rustc").to_string_lossy().into()));
+        env.push((
+            "RUSTDOC".into(),
+            bin.join("rustdoc").to_string_lossy().into(),
+        ));
+    }
+    let env: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     println!(
         "land: checking the squash on origin/main (tree {}) in a fresh worktree: make land-check",
         &tree[..12.min(tree.len())]
     );
-    let o: Out = run_env(
-        "make",
-        &["-s", "land-check"],
-        wt,
-        &[("CARGO_TARGET_DIR", target.as_str())],
-    );
+    let o: Out = run_env("make", &["-s", "land-check"], wt, &env);
     if !o.ok {
         return Err(Stop::refuse(format!(
             "land: make land-check failed on the merged tree - nothing landed:\n{}",
@@ -209,11 +224,8 @@ fn check(dir: &Path, candidate: &str, tree: &str) -> Result<Checked, Stop> {
         return Err(Stop::refuse(format!("land: make land-check changed the tree it checked - a check must leave it as it found it (cargo --locked) - nothing landed:\n{left}")));
     }
     let mut with = "make land-check, a fresh worktree".to_string();
-    if wt.join("rust-toolchain.toml").is_file() || wt.join("rust-toolchain").is_file() {
-        let rustc = run("rustc", &["--version"], wt);
-        if rustc.ok {
-            with.push_str(&format!(", {}", rustc.stdout));
-        }
+    if !rust.said.is_empty() {
+        with.push_str(&format!(", {}", rust.said));
     }
     println!("land: make land-check passed on the merged tree ({with})");
     Ok(Checked { with })
@@ -233,7 +245,7 @@ pub fn declares_check(dir: &Path) -> bool {
 }
 
 /// Lands pull request `pr` of branch `b` by the local route: the commit main was moved to.
-pub fn land(dir: &Path, b: &str, pr: &str, landed_by: &str) -> Result<String, Stop> {
+pub fn land(dir: &Path, b: &str, pr: &str, landed_by: &str, dist: &str) -> Result<String, Stop> {
     let _lock = Lock::take(dir)?;
     if !git(dir, &["fetch", "-q", "origin", "main"]).ok {
         return Err(Stop::refuse(
@@ -249,7 +261,7 @@ pub fn land(dir: &Path, b: &str, pr: &str, landed_by: &str) -> Result<String, St
         ));
     }
     let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
-    let checked = check(dir, &candidate, &tree)?;
+    let checked = check(dir, &candidate, &tree, dist)?;
     let title = github::squash_title(dir, pr).unwrap_or_else(|| {
         git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
     });

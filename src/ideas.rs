@@ -658,6 +658,13 @@ pub const D_2026_12_09_LAND_IS_IDEAL_AGENTS_VERB: Idea = Idea {
     stamp: "49a2d651a2a93a7c",
 };
 
+/// land's local route checks with the Rust toolchain rust-toolchain.toml pins, fetching it from Rust's dist server into land's cache when the installed rustc is another
+pub const D_2026_12_09_LAND_FETCHES_THE_PINNED_TOOLCHAIN: Idea = Idea {
+    id: "2026-12-09-land-fetches-the-pinned-toolchain",
+    table: "decisions",
+    stamp: "4e1133d34a2448a1",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

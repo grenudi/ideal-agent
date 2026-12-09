@@ -25,7 +25,14 @@ verify: check     ## what CI runs: data is valid and canonical, docs are fresh
 	  echo "data/ or docs/ was not canonical/fresh and has been rewritten. Review and commit:"; \
 	  diff <(echo "$$before") <(echo "$$after") || true; exit 1; \
 	fi; echo "verify: data canonical, docs fresh"
-land-check: verify ## what land runs on the merged tree before main moves (land --route local): CI's jobs, here
+# The checks, declared once (backlog item checks-declared-once): what land runs on the merged tree before main moves
+# (land --route local, with the toolchain rust-toolchain.toml pins) and all the shallow ci.yml runs on GitHub. tad is
+# the pinned one (scripts/install-tad.sh, its checksum checked), kept under the cache, one folder per pin.
+TOOLS := $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/ideal-agent/tools/$(shell sha256sum scripts/install-tad.sh | cut -c1-16)
+$(TOOLS)/tad:
+	TAD_DEST=$(TOOLS) sh scripts/install-tad.sh
+land-check: $(TOOLS)/tad ## what land runs on the merged tree before main moves, and all CI runs
+	$(MAKE) -s verify TAD=$(TOOLS)/tad
 	cargo fmt --check
 	cargo clippy --all-targets --locked -- -D warnings
 	cargo test --locked
@@ -33,3 +40,4 @@ land-check: verify ## what land runs on the merged tree before main moves (land 
 	for f in skills/*/SKILL.md agents/*.md; do head -n 5 "$$f" | grep -q '^name: ' && head -n 5 "$$f" | grep -q '^description: ' || { echo "$$f has no name or description"; exit 1; }; done
 	sh -n scripts/ideal-agent && sh -n scripts/install-tad.sh && sh -n scripts/land && shellcheck scripts/ideal-agent scripts/install-tad.sh scripts/land
 	sh bin/check-licences.sh
+	cargo run --locked --quiet -- checks-declared --check

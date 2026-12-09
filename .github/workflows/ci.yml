@@ -1,4 +1,7 @@
 name: ci
+# The checks are declared once, in the Makefile's land-check (backlog item checks-declared-once): what land's local
+# route runs on the merged tree here, and what this shallow workflow runs on GitHub - checkout, the pinned
+# toolchain (rustup reads rust-toolchain.toml), make land-check. `ideal-agent checks-declared --check` holds it so.
 on:
   push:
     branches: [main]
@@ -6,40 +9,9 @@ on:
 permissions:
   contents: read
 jobs:
-  data:
+  land-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: tad, from its pinned release
-        run: TAD_DEST="$HOME/.local/bin" ./scripts/install-tad.sh && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Data valid, canonical, pages fresh
-        run: make verify
-  rust:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
-      - name: layout (the README's Map against the tracked folders)
-        run: cargo run --locked --quiet -- layout-check
-  plugin:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # hooks.json, plugin.json (its version Cargo's) and marketplace.json are rendered by the program and
-      # checked fresh by cargo test (tests/idea_pins.rs: ideal-agent adapter claude --check)
-      - name: Every skill and agent has a name and a description
-        run: |
-          for f in skills/*/SKILL.md agents/*.md; do
-            head -n 5 "$f" | grep -q '^name: ' && head -n 5 "$f" | grep -q '^description: ' || { echo "$f"; exit 1; }
-          done
-      - name: Scripts are sound
-        run: sh -n scripts/ideal-agent && sh -n scripts/install-tad.sh && shellcheck scripts/ideal-agent scripts/install-tad.sh
-  licences:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Every tracked file has a licence (REUSE.toml or an SPDX line)
-        run: sh bin/check-licences.sh
+      - run: make land-check
