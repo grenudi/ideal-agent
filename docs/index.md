@@ -6,7 +6,7 @@ How an agent works in the open commons, written once: the practices every sessio
 
 - [Backlog](backlog.md): 95
 - [Composed Pages](composed_pages.md): 0
-- [Decisions](decisions.md): 92
+- [Decisions](decisions.md): 93
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Landscape](landscape.md): 12
@@ -15,13 +15,13 @@ How an agent works in the open commons, written once: the practices every sessio
 - [Producers](producers.md): 3
 - [Research](research.md): 50
 - [Routes](routes.md): 7
-- [Session Log](session_log.md): 41
+- [Session Log](session_log.md): 42
 - [Sources](sources.md): 130
 - [Subjects](subjects.md): 14
 - [Summaries](summaries.md): 7
 - [Thing Answers](thing_answers.md): 0
 - [Thing Questions](thing_questions.md): 11
 - [Things](things.md): 0
-- [Turns](turns.md): 35
+- [Turns](turns.md): 36
 - [Upstream Items](upstream_items.md): 1
 - [Upstreams](upstreams.md): 1

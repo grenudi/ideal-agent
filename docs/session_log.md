@@ -781,3 +781,21 @@ Rejected
 
 About
 : hooks
+
+---
+
+
+<a id="2026-12-09-land-s-shell-tests-in-rust-and-its-cache-s-end"></a>
+### land's shell tests in Rust, and its cache's end
+
+Entry date
+: 2026-12-09
+
+Done
+: Every case of the nine shell tests (trace-guard, guard, check, regen, title, push, approve, stuck, local) carried into tests/land/*.rs: one harness = false program that is also its fakes (gh per test file, sleep, rustc, labtool, a git that moves the remote), called by argv[0]; the dist server of the pin cases made in Rust (sha2, tar). 52 cases passed against land 0.3.110 as it was before any code changed; then the cache's four cases were written failing and src/land/cache.rs made them pass. make land-check passes.
+
+Considered
+: Keeping the fakes as small shell stubs written by the Rust tests (they parse their arguments with case: logic in shell, practice 21). A libtest test with a separate fake binary target (a [[bin]] shipped to every install for tests only). Typed-out gh JSON fixtures in place of the shell stubs' answers (the stubs answer plain text; their answers are carried over as they were).
+
+About
+: land

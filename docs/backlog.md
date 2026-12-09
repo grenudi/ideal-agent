@@ -1792,10 +1792,10 @@ Proof
 ### land-local becomes land: lab-machine's [tools.land] takes ideal-agent's scripts/land, the shell land retired, its tests ported to Rust
 
 Status
-: open
+: in-progress
 
 Note
-: Once a few more repositories land by land-local and read back. The shell tests run today as tests/land/*.sh against the program (decision 2026-12-09-land-is-ideal-agents-verb); argenv 0.4 cannot declare a repeated free-text flag, so --manual takes one action (a gap sent to argenv's owner through the Top).
+: 0.3.111 (this change): the shell tests ported to Rust (tests/land/*.rs, 56 cases), the cache's end (src/land/cache.rs, land --cache, LAND_CACHE_LIMIT, LAND_CACHE_DAYS). Next: lab-machine's [tools.land] takes scripts/land at this release, bin/land and tests/land-*.sh removed, lpoco host prepare; then done once a landing by the installed land is read back on each route.
 
 Blocked by
 : land-honours-the-pin
@@ -1842,10 +1842,10 @@ Proof
 ### checks-declared accepts make T where T is a prerequisite of land-check, so a repository with required per-job contexts keeps its jobs without repeating the whole check
 
 Status
-: open
+: in-progress
 
 Note
-: Raised 2026-12-09 by argenv's lane owner (lc-a-o), from builder--ideal-agent--checks-declared-once's answer (one-research backlog checks-declared-once): ideal-agent checks-declared --check (0.3.110) accepts only the exact step make land-check. argenv's main requires 4 contexts from GitHub Actions (build, test, lint; minimum supported Rust version; independent schema conformance; conventional commit format), so its jobs keep their names; each running make land-check would repeat the whole check 3 times, and the MSRV job runs another toolchain, on which land-check as a whole is not the check. Asked: a step make T is not a second list when T is land-check or one of its prerequisites (read from the Makefile, transitively). argenv's builder (b-ae-cdo) waits on it: argenv-opencommons/argenv backlog checks-declared-once.
+: 0.3.111 (with land-replaces-the-shell, asked by the Top 2026-12-09): checks-declared asks make for land-check's prerequisites (make -pnqr land-check, its "# Files" section, transitively, order-only included) and lets a pull-request step `make T...` through when every T is among them; any other run step is still a second list. Tests: checks_declared::tests (captured make 4.4.1 database; argenv's four-job shape; a real make asked). Next: done once read back from main; argenv's builder (b-ae-cdo) can then run make lint, make msrv... per job.
 
 Opened
 : 2026-12-09

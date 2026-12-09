@@ -1,0 +1,396 @@
+//! The fakes land meets on PATH, carried over from the shell tests' stub scripts, each answer as the stub gave it.
+//! A case links a fake's name to this program (World::fake); FAKE_GH says which GitHub the case stands in front of,
+//! FAKE_DIR is where the fake keeps its state and what it was asked, the other FAKE_* switch a behaviour.
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// When this program was called by a fake's name: that fake's exit code.
+pub fn called_as_a_fake() -> Option<i32> {
+    let argv0 = std::env::args_os().next()?;
+    let name = Path::new(&argv0).file_name()?.to_string_lossy().to_string();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match name.as_str() {
+        "gh" => Some(gh(&args)),
+        "sleep" => Some(0),
+        "rustc" => Some(rustc(&args)),
+        "labtool" => Some(labtool()),
+        "git" => Some(git_moving_the_remote(&args)),
+        _ => None,
+    }
+}
+
+fn var(k: &str) -> String {
+    std::env::var(k).unwrap_or_default()
+}
+
+/// The shell's `[ -n "${K:-}" ]`.
+fn set(k: &str) -> bool {
+    !var(k).is_empty()
+}
+
+fn state(name: &str) -> PathBuf {
+    Path::new(&var("FAKE_DIR")).join(name)
+}
+
+fn touch(name: &str) {
+    std::fs::write(state(name), "").expect("fake state");
+}
+
+fn has(name: &str) -> bool {
+    state(name).exists()
+}
+
+/// Appends a line to a record of what the fake was asked.
+fn record(name: &str, line: &str) {
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(state(name))
+        .expect("fake record");
+    writeln!(f, "{line}").expect("fake record");
+}
+
+fn real_git(dir: Option<&str>, args: &[&str]) -> bool {
+    let mut c = Command::new(var("FAKE_REAL_GIT"));
+    if let Some(d) = dir {
+        c.arg("-C").arg(d);
+    }
+    c.args(args).status().map(|s| s.success()).unwrap_or(false)
+}
+
+/// A failure GitHub would print, and its exit code.
+fn refuse(said: &str) -> i32 {
+    eprintln!("{said}");
+    1
+}
+
+fn gh(args: &[String]) -> i32 {
+    let verb = format!(
+        "{} {}",
+        args.first().map_or("", |s| s.as_str()),
+        args.get(1).map_or("", |s| s.as_str())
+    );
+    let all = args.join(" ");
+    match var("FAKE_GH").as_str() {
+        "push" => gh_push(&verb, &all),
+        "title" => gh_title(&verb, &all, args),
+        "approve" => gh_approve(&verb, &all),
+        "stuck" => gh_stuck(&verb, &all, args),
+        "local" => gh_local(&verb, &all, args),
+        // check, guard, regen: a gh that refuses everything (nothing can reach GitHub)
+        _ => 1,
+    }
+}
+
+/// The state of PR 1 as the shell stubs kept it: merged once the file "merged" is there.
+fn merged_or_open() -> &'static str {
+    if has("merged") {
+        "MERGED"
+    } else {
+        "OPEN"
+    }
+}
+
+/// push.sh's gh: a PR is open once "pr" is there; FAKE_CREATE_FAIL, FAKE_MERGE_* switch the failures.
+fn gh_push(verb: &str, all: &str) -> i32 {
+    match verb {
+        "pr view" if all.contains("url") => {
+            if !has("pr") {
+                return 1;
+            }
+            println!("https://example.test/pr/1");
+        }
+        "pr view" if all.contains("state") => println!("{}", merged_or_open()),
+        "pr view" => println!("{}", var("FAKE_BRANCH")),
+        "pr create" => {
+            if set("FAKE_CREATE_FAIL") {
+                return refuse("boom: pr create refused");
+            }
+            touch("pr");
+            println!("https://example.test/pr/1");
+        }
+        "pr checks" => return refuse("no checks reported on the branch"),
+        "pr merge" => {
+            if set("FAKE_MERGE_PLAIN_FAIL") && !all.contains("--admin") {
+                return 1;
+            }
+            if set("FAKE_MERGE_FAIL_BUT_MERGED") {
+                touch("merged");
+                return 1;
+            }
+            if set("FAKE_MERGE_FAIL") {
+                return 1;
+            }
+            touch("merged");
+            if set("FAKE_MERGE_BREAKS_ORIGIN") {
+                let gone = state("gone").to_string_lossy().to_string();
+                real_git(None, &["remote", "set-url", "origin", &gone]);
+            }
+        }
+        "pr list" if all.contains("--head") => {
+            if has("pr") {
+                println!("1");
+            }
+        }
+        "pr list" => return 1,
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// title.sh's gh: PR 1 titled FAKE_TITLE; each merge's arguments go to "merge", one per line.
+fn gh_title(verb: &str, all: &str, args: &[String]) -> i32 {
+    match verb {
+        "pr view" if all.contains("url") => println!("https://example.test/pr/1"),
+        "pr view" if all.contains("state") => println!("{}", merged_or_open()),
+        "pr view" if all.contains("title") => println!("{}", var("FAKE_TITLE")),
+        "pr view" if all.contains("body") => println!("a body"),
+        "pr view" => println!("{}", var("FAKE_BRANCH")),
+        "pr create" => {
+            touch("pr");
+            println!("https://example.test/pr/1");
+        }
+        "pr list" => {
+            if has("pr") {
+                println!("1");
+            }
+        }
+        "pr checks" => return refuse("no checks reported on the branch"),
+        "pr merge" => {
+            for a in &args[2..] {
+                record("merge", a);
+            }
+            if set("FAKE_MERGE_PLAIN_FAIL") && !all.contains("--admin") {
+                return 1;
+            }
+            touch("merged");
+        }
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// approve.sh's gh: release PR 7 on head abc123 by FAKE_AUTHOR; runs 901 and 902 held (action_required) until
+/// approved, then its checks register and pass; every api call goes to "api".
+fn gh_approve(verb: &str, all: &str) -> i32 {
+    match verb {
+        "pr list" => println!("7"),
+        "pr view" if all.contains("author") => println!("{}", var("FAKE_AUTHOR")),
+        "pr view" if all.contains("headRefOid") => println!("abc123"),
+        "pr view" if all.contains("headRefName") => println!("release-plz-2026-12-08T18-12-24Z"),
+        "pr view" if all.contains("state") => println!("{}", merged_or_open()),
+        "pr view" if all.contains("title") => println!("chore: release v0.2.0"),
+        "run list" => {
+            let held = all
+                .find("--commit abc123")
+                .is_some_and(|i| all[i..].contains("--status action_required"));
+            if !held {
+                return 0;
+            }
+            record("looks", "x");
+            let looks = std::fs::read_to_string(state("looks"))
+                .unwrap_or_default()
+                .lines()
+                .count();
+            if set("FAKE_LIST_FAILS_ONCE") && looks <= 1 {
+                return refuse("HTTP 502");
+            }
+            let from: usize = var("FAKE_HELD_FROM").parse().unwrap_or(1);
+            if looks < from {
+                return 0;
+            }
+            for id in ["901", "902"] {
+                if !has(&format!("approved-{id}")) {
+                    println!("{id}");
+                }
+            }
+        }
+        v if v.starts_with("api ") => {
+            record("api", all);
+            if set("FAKE_APPROVE_REFUSED") {
+                return refuse("HTTP 403: Must have admin rights");
+            }
+            let Some(rest) = all.strip_prefix("api -X POST repos/{owner}/{repo}/actions/runs/")
+            else {
+                return 1;
+            };
+            let Some(id) = rest.strip_suffix("/approve") else {
+                return 1;
+            };
+            touch(&format!("approved-{id}"));
+        }
+        "pr checks" => {
+            if !(has("approved-901") && has("approved-902")) {
+                return refuse(
+                    "no checks reported on the 'release-plz-2026-12-08T18-12-24Z' branch",
+                );
+            }
+            if !all.contains("--watch") {
+                println!("CI\tpass\t1m\thttps://example.test/r/1");
+            }
+        }
+        "pr merge" => touch("merged"),
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// stuck.sh's gh: the check "build" in_progress at run 77, job 88. Its watch blocks (a real wait, longer than the
+/// limit land sets) until a re-run happened, then passes - except under FAKE_STUCK_FOR_EVER. FAKE_LOG_ENDED: the
+/// job's log is complete. GitHub refuses a re-run of a run not completed, and a cancel of a completed one.
+fn gh_stuck(verb: &str, all: &str, args: &[String]) -> i32 {
+    match verb {
+        "pr view" if all.contains("url") => println!("https://example.test/pr/1"),
+        "pr view" if all.contains("state") => println!("{}", merged_or_open()),
+        "pr view" => println!("{}", var("FAKE_BRANCH")),
+        "pr create" => {
+            touch("pr");
+            println!("https://example.test/pr/1");
+        }
+        "pr list" => {
+            if has("pr") {
+                println!("1");
+            }
+        }
+        "pr checks" if all.contains("--watch") => {
+            if has("rerun") && !set("FAKE_STUCK_FOR_EVER") {
+                return 0;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(6));
+            return 1;
+        }
+        "pr checks" if all.contains("--json") => {
+            println!("https://example.test/o/r/actions/runs/77/job/88")
+        }
+        "pr checks" => {
+            println!("build\tpending\t0\thttps://example.test/o/r/actions/runs/77/job/88")
+        }
+        "run list" => {
+            record("run-list", all);
+            println!("60");
+        }
+        "run view" if all.contains("--json") => {
+            let done =
+                set("FAKE_RUN_COMPLETED") || (has("cancelled") && !set("FAKE_NEVER_COMPLETES"));
+            println!("{}", if done { "completed" } else { "in_progress" });
+        }
+        "run view" => {
+            if !set("FAKE_LOG_ENDED") {
+                return refuse(
+                    "run is still in progress; logs will be available when it is complete",
+                );
+            }
+            println!("build  step  done");
+        }
+        "run cancel" => {
+            if set("FAKE_RUN_COMPLETED") || set("FAKE_CANCEL_REFUSED") {
+                return refuse("HTTP 409: cannot cancel");
+            }
+            record("events", "cancel");
+            touch("cancelled");
+        }
+        "run rerun" => {
+            if !(has("cancelled") || set("FAKE_RUN_COMPLETED")) {
+                return refuse("HTTP 403: cannot rerun a run that has not completed");
+            }
+            record("reruns", args.get(2).map_or("", |s| s.as_str()));
+            record("events", "rerun");
+            touch("rerun");
+        }
+        "pr merge" => touch("merged"),
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// local.sh's gh: PR 1 open once created, MERGED once origin's main holds the PR branch's head; api calls and
+/// merges recorded (a merge moves origin's main, as GitHub's would).
+fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
+    let bare = var("FAKE_BARE");
+    let branch = var("FAKE_BRANCH");
+    match verb {
+        "pr view" if all.contains("url") => println!("https://example.test/pr/1"),
+        "pr view" if all.contains("state") => {
+            let merged = real_git(
+                Some(&bare),
+                &[
+                    "merge-base",
+                    "--is-ancestor",
+                    &format!("refs/heads/{branch}"),
+                    "refs/heads/main",
+                ],
+            );
+            println!("{}", if merged { "MERGED" } else { "OPEN" });
+        }
+        "pr view" if all.contains("title") => println!("{branch}"),
+        "pr view" if all.contains("body") => println!("a body"),
+        "pr view" => println!("{branch}"),
+        "pr create" => {
+            touch("pr");
+            println!("https://example.test/pr/1");
+        }
+        "pr list" => {
+            if has("pr") {
+                println!("1");
+            }
+        }
+        "pr checks" => return refuse("no checks reported on the branch"),
+        "pr merge" => {
+            record("merge", all);
+            real_git(
+                Some(&bare),
+                &[
+                    "update-ref",
+                    "refs/heads/main",
+                    &format!("refs/heads/{branch}"),
+                ],
+            );
+        }
+        v if v.starts_with("api ") => record("api", all),
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// local.sh's rustc: the installed one, never the pin.
+fn rustc(args: &[String]) -> i32 {
+    println!("rustc 9.9.9 (land-local test)");
+    if args.first().is_some_and(|a| a == "-vV") {
+        println!("host: x86_64-test-linux");
+    }
+    0
+}
+
+/// check.sh's tool only some hosts have: FAKE_LABTOOL=pass passes, else it says why it cannot.
+fn labtool() -> i32 {
+    if var("FAKE_LABTOOL") == "pass" {
+        return 0;
+    }
+    eprintln!("graph unreadable: unknown field pins");
+    2
+}
+
+/// push.sh's git: under FAKE_MOVE_REMOTE, another hand (the clone FAKE_O) pushes to the branch "lease" just before
+/// land's leased push; then the real git runs.
+fn git_moving_the_remote(args: &[String]) -> i32 {
+    use std::os::unix::process::CommandExt;
+    if set("FAKE_MOVE_REMOTE") && args.iter().any(|a| a.starts_with("--force-with-lease")) {
+        let o = var("FAKE_O");
+        let moved = real_git(Some(&o), &["fetch", "-q", "origin"])
+            && real_git(Some(&o), &["checkout", "-q", "-B", "lease", "origin/lease"])
+            && std::fs::write(Path::new(&o).join("x"), "x\n").is_ok()
+            && real_git(Some(&o), &["add", "x"])
+            && real_git(Some(&o), &["commit", "-q", "-m", "feat: x"])
+            && real_git(Some(&o), &["push", "-q", "origin", "lease"]);
+        assert!(moved, "the other hand could not push");
+    }
+    let e = Command::new(var("FAKE_REAL_GIT")).args(args).exec();
+    eprintln!("git: {e}");
+    127
+}

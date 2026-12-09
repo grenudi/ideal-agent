@@ -11,7 +11,6 @@ use super::Stop;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::os::unix::io::AsRawFd;
 use std::path::{Path, PathBuf};
 
 crate::realises!(
@@ -277,6 +276,9 @@ pub struct Use {
     pub bin: Option<PathBuf>,
     pub key: String,
     pub said: String,
+    /// The fetched toolchain's folder in the cache, held while this Use lives.
+    pub home: Option<PathBuf>,
+    _held: Option<File>,
 }
 
 /// The toolchain for the tree at `wt`, fetched into `cache` (land's own folder) when the installed one is not the
@@ -287,6 +289,8 @@ pub fn for_tree(wt: &Path, cache: &Path, dist: &str) -> Result<Use, Stop> {
             bin: None,
             key: String::new(),
             said: String::new(),
+            home: None,
+            _held: None,
         });
     };
     let Some((line, host)) = installed(wt) else {
@@ -297,17 +301,15 @@ pub fn for_tree(wt: &Path, cache: &Path, dist: &str) -> Result<Use, Stop> {
             bin: None,
             key: String::new(),
             said: format!("{line}, the pin"),
+            home: None,
+            _held: None,
         });
     }
     let key = key(&pin, &host);
     let toolchains = cache.join("toolchains");
     let home = toolchains.join(&key);
-    {
-        let _lock = lock(&toolchains, &key)?;
-        if !home.join(".installed").is_file() {
-            install(&pin, &host, dist, &home)?;
-        }
-    }
+    let held = held_installed(&pin, &host, dist, &toolchains, &key)?;
+    super::cache::mark_used(&home);
     let bin = home.join("bin");
     for tool in tools_of(&pin) {
         if !bin.join(tool).is_file() {
@@ -328,23 +330,46 @@ pub fn for_tree(wt: &Path, cache: &Path, dist: &str) -> Result<Use, Stop> {
     Ok(Use {
         said: format!("{}, the pin, fetched (installed: {line})", o.stdout.trim()),
         bin: Some(bin),
+        home: Some(home),
         key,
+        _held: Some(held),
     })
 }
 
-/// The lock of one pin's folder: one installer at a time, and none while another installs; let go when dropped.
-fn lock(toolchains: &Path, key: &str) -> Result<File, Stop> {
-    std::fs::create_dir_all(toolchains).map_err(io(toolchains))?;
-    let path = toolchains.join(format!(".{key}.lock"));
-    let file = File::create(&path).map_err(io(&path))?;
-    // SAFETY: flock on a file descriptor this File owns; it is let go when the File closes.
-    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) } != 0 {
-        return Err(Stop::refuse(format!(
+/// The pin installed and held shared, so the cache's pruning leaves it while the check runs with it. Installed
+/// under the pin's lock taken alone: one installer at a time, none while another installs. A pruning that took it
+/// between the two locks is seen, and it is installed again.
+fn held_installed(
+    pin: &Pin,
+    host: &str,
+    dist: &str,
+    toolchains: &Path,
+    key: &str,
+) -> Result<File, Stop> {
+    let path = super::cache::toolchain_lock(toolchains, key);
+    let home = toolchains.join(key);
+    let refused = || {
+        Stop::refuse(format!(
             "land: the toolchain lock {} could not be taken - nothing landed",
             path.display()
-        )));
+        ))
+    };
+    for _ in 0..3 {
+        // shared first: landings of other repositories with the same pin check side by side
+        let shared = super::cache::hold(&path, true, true).ok_or_else(refused)?;
+        if home.join(".installed").is_file() {
+            return Ok(shared);
+        }
+        drop(shared);
+        let _alone = super::cache::hold(&path, false, true).ok_or_else(refused)?;
+        if !home.join(".installed").is_file() {
+            install(pin, host, dist, &home)?;
+        }
     }
-    Ok(file)
+    Err(Stop::refuse(format!(
+        "land: the toolchain in {} was taken away three times while it was installed - nothing landed",
+        home.display()
+    )))
 }
 
 /// Fetches and installs the pin's packages into `home`, built aside and moved into place whole (the caller holds

@@ -72,14 +72,9 @@ fn place(dir: &Path) -> Result<PathBuf, Stop> {
         .file_name()
         .map(|n| n.to_string_lossy().trim_end_matches(".git").to_string())
         .unwrap_or_else(|| "repository".into());
-    let cache = std::env::var_os("XDG_CACHE_HOME")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
-        .unwrap_or_else(std::env::temp_dir);
     let hash = sha2::Sha256::digest(common.to_string_lossy().as_bytes());
     let short: String = hash.iter().take(6).map(|b| format!("{b:02x}")).collect();
-    Ok(cache.join("land").join(format!("{name}-{short}")))
+    Ok(super::cache::root().join(format!("{name}-{short}")))
 }
 
 /// The squash of `head` onto `main` (both commits, read once), as a tree: git merges the two in memory; a conflict
@@ -134,9 +129,10 @@ fn commit_tree(dir: &Path, tree: &str, parent: &str, message: &str) -> Result<St
     Ok(o.stdout)
 }
 
-/// What the check ran with, for the Checked-with trailer.
+/// What the check ran with, for the Checked-with trailer, and what of the cache it used.
 struct Checked {
     with: String,
+    used: Vec<PathBuf>,
 }
 
 /// A fresh worktree of `commit`, removed when dropped.
@@ -182,6 +178,16 @@ impl Drop for Fresh<'_> {
 /// tree left as it found it - a check that rewrites a tracked file (a Cargo.lock: cargo without --locked) fails.
 fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked, Stop> {
     let place = place(dir)?;
+    // held while the check runs, so the cache's pruning by another landing leaves this folder
+    let _held =
+        super::cache::hold(&super::cache::place_lock(&place), false, true).ok_or_else(|| {
+            Stop::refuse(format!(
+                "land: the cache folder {} could not be locked - nothing landed",
+                place.display()
+            ))
+        })?;
+    let _ = std::fs::create_dir_all(&place);
+    super::cache::mark_used(&place);
     let fresh = Fresh::add(dir, place.join("check"), candidate)?;
     let wt = fresh.at.as_path();
     if !run("make", &["-n", "land-check"], wt).ok {
@@ -228,7 +234,10 @@ fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked,
         with.push_str(&format!(", {}", rust.said));
     }
     println!("land: make land-check passed on the merged tree ({with})");
-    Ok(Checked { with })
+    let used = std::iter::once(place.clone())
+        .chain(rust.home.clone())
+        .collect();
+    Ok(Checked { with, used })
 }
 
 /// The landing's message: the conventional title, the PR's body, who landed it, and what was checked.
@@ -244,8 +253,15 @@ pub fn declares_check(dir: &Path) -> bool {
     dir.join("Makefile").is_file() && run("make", &["-n", "land-check"], dir).ok
 }
 
-/// Lands pull request `pr` of branch `b` by the local route: the commit main was moved to.
-pub fn land(dir: &Path, b: &str, pr: &str, landed_by: &str, dist: &str) -> Result<String, Stop> {
+/// Lands pull request `pr` of branch `b` by the local route: the commit main was moved to, and what of land's
+/// cache its check used (kept when the cache is pruned after, cache.rs).
+pub fn land(
+    dir: &Path,
+    b: &str,
+    pr: &str,
+    landed_by: &str,
+    dist: &str,
+) -> Result<(String, Vec<PathBuf>), Stop> {
     let _lock = Lock::take(dir)?;
     if !git(dir, &["fetch", "-q", "origin", "main"]).ok {
         return Err(Stop::refuse(
@@ -336,7 +352,7 @@ pub fn land(dir: &Path, b: &str, pr: &str, landed_by: &str, dist: &str) -> Resul
     } else {
         println!("land: GitHub does not show {pr} merged yet - main holds the change; its branch {b} is kept");
     }
-    Ok(landed)
+    Ok((landed, checked.used))
 }
 
 #[cfg(test)]

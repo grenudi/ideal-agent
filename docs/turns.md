@@ -615,3 +615,19 @@ Text
 
 About
 : land-honours-the-pin
+
+
+<a id="2026-12-09-004726"></a>
+### 2026-12-09-004726
+
+At
+: 2026-12-09T00:47:26.485+00:00
+
+By
+: author
+
+Text
+: Yes, switch
+
+About
+: land-replaces-the-shell

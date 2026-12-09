@@ -7,6 +7,7 @@
 //! and squash-merges there; `local` checks the squash on origin/main here, in a fresh worktree under the
 //! repository's lock, and moves GitHub's main to that same commit (local.rs). A release PR is landed after, by
 //! GitHub's route, as before. `--route`, else the clone's `git config land.route`, else `github`, says which.
+pub mod cache;
 pub mod github;
 pub mod guards;
 pub mod local;
@@ -75,6 +76,10 @@ pub struct Options {
     pub waits: github::Waits,
     /// Rust's dist server, where a pinned toolchain the host lacks is fetched from (toolchain.rs).
     pub rust_dist: String,
+    /// The cache's end: its limit and the days after which an unused entry goes (cache.rs).
+    pub cache: cache::Rules,
+    /// --cache: show land's cache, change nothing, land nothing.
+    pub show_cache: bool,
 }
 
 /// The route asked: --route, else the clone's `land.route`, else github.
@@ -94,6 +99,10 @@ fn route_of(dir: &Path, asked: Option<Route>) -> Result<Route, Stop> {
 
 /// One landing, read top to bottom.
 pub fn land(o: &Options) -> Result<(), Stop> {
+    if o.show_cache {
+        print!("{}", cache::show(&cache::root(), &o.cache));
+        return Ok(());
+    }
     let dir = o.dir.as_path();
     if !dir.is_dir() {
         return Err(Stop {
@@ -126,17 +135,26 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         guards::workflows_and_titles(dir)?;
         github::push_branch(dir, &b)?;
         let pr = github::pull_request(dir, &b)?;
-        let landed = match route {
+        let (landed, used) = match route {
             Route::Github => {
                 proc::pause(8); // let the checks register
                 github::checks(dir, &pr, &o.waits)?;
                 github::merge(dir, &pr, &o.landed_by)?;
-                None
+                (None, None)
             }
-            Route::Local => Some(local::land(dir, &b, &pr, &o.landed_by, &o.rust_dist)?),
+            Route::Local => {
+                let (landed, used) = local::land(dir, &b, &pr, &o.landed_by, &o.rust_dist)?;
+                (Some(landed), Some(used))
+            }
         };
         github::back_at_main(dir)?;
         println!("land: merged into {}", github::name_with_owner(dir));
+        if let Some(used) = used {
+            // the cache's end (cache.rs): only the local route writes the cache
+            for line in cache::prune(&cache::root(), &o.cache, &used) {
+                println!("{line}");
+            }
+        }
         move_tags(dir, &b, &pr, landed.as_deref(), o)?;
     }
     land_release(dir, o)

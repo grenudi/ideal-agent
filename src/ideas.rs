@@ -665,6 +665,13 @@ pub const D_2026_12_09_LAND_FETCHES_THE_PINNED_TOOLCHAIN: Idea = Idea {
     stamp: "4e1133d34a2448a1",
 };
 
+/// land on PATH is ideal-agent land; the shell land and its tests retire; land owns ~/.cache/land and prunes it by age and size after each local landing
+pub const D_2026_12_09_LAND_IS_THE_RUST_ONE_AND_OWNS_ITS_CACHE: Idea = Idea {
+    id: "2026-12-09-land-is-the-rust-one-and-owns-its-cache",
+    table: "decisions",
+    stamp: "d482659478e94274",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

@@ -456,6 +456,33 @@ contract! {
         summary:     "Rust's dist server the local route fetches a pinned toolchain from when the installed rustc is not the pin (default https://static.rust-lang.org; a file:// URL for a mirror)",
         ..Input::EMPTY
     };
+    /// Whether land only shows its cache.
+    LAND_CACHE: String, Command = Input {
+        key:         "show_cache",
+        ty:          Type::Bool,
+        subcommands: &[Command::Land],
+        arg:         Some(Arg::long("cache")),
+        summary:     "Show land's cache ($XDG_CACHE_HOME/land, else ~/.cache/land: a folder per clone the local route checks in, the toolchains fetched for pins) - each entry, its size and last use, the whole against its limit - and change nothing, land nothing",
+        ..Input::EMPTY
+    };
+    /// The size land's cache is pruned to.
+    LAND_CACHE_LIMIT: String, Command = Input {
+        key:         "land_cache_limit",
+        ty:          Type::String,
+        subcommands: &[Command::Land],
+        env:         Some(Env { name: "LAND_CACHE_LIMIT", ..Env::EMPTY }),
+        summary:     "The size land's cache is held to (8G; bytes, or K, M, G, T): each landing by the local route then removes what was used least lately, never what it used or another landing holds, and says so",
+        ..Input::EMPTY
+    };
+    /// The days after which an unused cache entry goes.
+    LAND_CACHE_DAYS: String, Command = Input {
+        key:         "land_cache_days",
+        ty:          Type::String,
+        subcommands: &[Command::Land],
+        env:         Some(Env { name: "LAND_CACHE_DAYS", ..Env::EMPTY }),
+        summary:     "Days after which a cache entry no landing used is removed, by each landing by the local route (14)",
+        ..Input::EMPTY
+    };
     /// The man page's date.
     DATE: String, Command = Input {
         key:         "date",

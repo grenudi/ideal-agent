@@ -838,6 +838,16 @@ pub fn land() -> Result<()> {
         eprintln!("land: --manual takes one action, not empty, e.g. --manual \"patch source code by matching text\" (more than one: land once per action)");
         std::process::exit(2);
     }
+    let cache = match ideal_agent::land::cache::Rules::read(
+        get(&Contract::LAND_CACHE_LIMIT).as_deref(),
+        get(&Contract::LAND_CACHE_DAYS).as_deref(),
+    ) {
+        Ok(rules) => rules,
+        Err(said) => {
+            eprintln!("{said}");
+            std::process::exit(2);
+        }
+    };
     let release = get(&Contract::LAND_RELEASE);
     // seconds; 0 is no limit, as timeout(1) reads it
     let secs = |input: &Input<String, Command>| {
@@ -867,6 +877,8 @@ pub fn land() -> Result<()> {
         rust_dist: get(&Contract::LAND_RUST_DIST)
             .filter(|v| !v.is_empty())
             .unwrap_or_else(|| ideal_agent::land::toolchain::DIST.into()),
+        cache,
+        show_cache: get(&Contract::LAND_CACHE).is_some_and(|v| v == "true"),
     };
     if let Err(stop) = ideal_agent::land::land(&options) {
         eprintln!("{}", stop.said);

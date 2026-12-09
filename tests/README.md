@@ -17,8 +17,10 @@ idea-pins and claude-adapter-generated land (decision 2026-12-08-the-idea-pinned
 allowed with it, a URL into its own repository read from the working tree, and the moment said for every
 data-file extension - ignored until items data-schema-check and moment-path-alternatives land (decision
 2026-12-08-a-data-file-names-its-generated-schema); `cargo test --test data_schemas -- --ignored` shows where they stand.
-`land.rs` runs `land/*.sh` against the program cargo built, through `scripts/land`: the shell land's own tests
-carried over from grenudi/lab-machine (trace-guard, guard, check, regen, title, push, approve, stuck - fake `gh`,
-`git` and `sleep` on PATH, bare repositories as origin), holding the Rust land to what the shell land did, and
-`local.sh`, the local route's: main moved only to the checked squash, its trailers, the status, the lock, the
-route chosen (decision 2026-12-09-land-is-ideal-agents-verb). Each runs alone too: `IDEAL_AGENT_BIN=target/debug/ideal-agent sh tests/land/local.sh`.
+`land/` (one program, `harness = false`) holds land to what the shell land of grenudi/lab-machine guaranteed - its
+tests/land-*.sh carried over case by case into Rust (trace, guard, check, regen, title, push, approve, stuck) - and
+to the local route (main moved only to the checked squash, its trailers, the status, the lock, the route chosen,
+the pinned toolchain fetched; decision 2026-12-09-land-is-ideal-agents-verb) and the cache's end (cache.rs). Each
+case lands in bare repositories through `scripts/land`, the shim the lab machine installs; the fakes in front of
+PATH (`gh`, `git`, `sleep`, `rustc`) are the same program called by their names (fakes.rs). One case:
+`cargo test --test land local::the_lock`; KEEP=1 keeps its folders.

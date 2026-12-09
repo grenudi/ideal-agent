@@ -2474,3 +2474,28 @@ Scope
 
 Tracked by
 : land-honours-the-pin
+
+
+<a id="2026-12-09-land-is-the-rust-one-and-owns-its-cache"></a>
+### 2026-12-09-land-is-the-rust-one-and-owns-its-cache
+
+Date
+: 2026-12-09
+
+Brief
+: land on PATH is ideal-agent land; the shell land and its tests retire; land owns ~/.cache/land and prunes it by age and size after each local landing
+
+Decision
+: Every session's land is ideal-agent land: lab-machine's [tools.land] installs ideal-agent's scripts/land (the shim that builds ideal-agent of its version once and runs its land); the default route stays github, a clone opts into the local route with git config land.route local. The shell bin/land, its tests/land-*.sh and the separate land-local name retire; the tests live on as Rust in ideal-agent's tests/land/ (one harness-less program that is also its fakes). land owns its cache: each entry (a clone's folder, a fetched toolchain) is stamped when used; at the end of each local-route landing what was unused for LAND_CACHE_DAYS (14) goes, then while the cache is over LAND_CACHE_LIMIT (8G) what was used least lately - never what the landing used, never what another landing holds by its lock; each removal and the total are said, and land --cache shows the cache.
+
+Why
+: The author's word, 2026-12-09T00:47Z ("Yes, switch"), answering the Top's question after 0.3.110 whether the Rust land-local becomes land. ~/.cache/land held 4.1 GB that day (ideal-agent 2.3 GB, tad-engine 742 MB, ideal-knowledge-base 565 MB, toolchains 574 MB) and nothing ever removed any of it: a limit with no owner (practice 48).
+
+Rejected
+: Keeping the shell land beside the Rust one: two programs to keep in step, its tests in shell (practice 21). A separate cleanup timer or a host job for the cache: a second owner of what land alone writes, and one that cannot know which entry a landing holds. Pruning at every landing of either route: the github route never writes the cache, and walking 4 GB on each landing costs time for nothing. Size alone, or age alone: age keeps a cache that grows within two weeks, size alone keeps a pin no repository asks any more until the limit bites.
+
+About
+: land
+
+Tracked by
+: land-replaces-the-shell

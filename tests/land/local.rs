@@ -1,0 +1,553 @@
+//! The local route (decision 2026-12-09-land-merges-locally-github-a-mirror): main moves only to a tree checked
+//! here, and the commit says so. A local bare repository is origin; the fake gh records each api call and merge (a PR
+//! shows MERGED once origin's main holds its branch), a fake rustc is the installed one (9.9.9), and a pin it is not
+//! is fetched from a dist server made here in Rust's layout (item land-honours-the-pin).
+use crate::world::{commit_file, git, git_ok, run, write, Landed, Repo, World};
+use std::path::{Path, PathBuf};
+
+/// A fresh origin whose main declares `land-check: CHECK` (no land-check when empty), a clone on `branch` with one
+/// commit (file a), and a second clone `o`.
+fn scenario(world: &World, branch: &str, check: &str) -> (Repo, PathBuf) {
+    let r = Repo::new(world, branch);
+    let makefile = if check.is_empty() {
+        "all:\n\ttrue\n".to_string()
+    } else {
+        format!("land-check:\n\t{check}\n")
+    };
+    commit_file(&r.w, "Makefile", &makefile, "chore: init");
+    git(&r.w, &["push", "-q", "origin", "main"]);
+    let o = r.other();
+    git(&r.w, &["checkout", "-q", "-b", branch]);
+    commit_file(&r.w, "a", "a\n", "feat: a");
+    (r, o)
+}
+
+/// Another hand lands `file` on origin's main.
+fn main_gains(o: &Path, file: &str) {
+    commit_file(o, file, &format!("{file}\n"), &format!("chore: {file}"));
+    git(o, &["push", "-q", "origin", "HEAD:main"]);
+}
+
+fn local_world() -> World {
+    let w = World::new("local");
+    w.fake("rustc");
+    w
+}
+
+fn land(world: &World, r: &Repo, branch: &str, args: &[&str], dist: Option<&str>) -> Landed {
+    let mut run = world
+        .land(&r.w)
+        .env("FAKE_DIR", &r.fake)
+        .env("FAKE_BARE", &r.bare)
+        .env("FAKE_BRANCH", branch)
+        .env("LAND_RELEASE", "0")
+        .args(args)
+        .args(&["."]);
+    if let Some(d) = dist {
+        run = run.env("LAND_RUST_DIST", d);
+    }
+    run.go()
+}
+
+/// A trailer of origin's main.
+fn trailer(r: &Repo, key: &str) -> String {
+    let v = git(
+        &r.bare,
+        &[
+            "log",
+            "-1",
+            &format!("--format=%(trailers:key={key},valueonly)"),
+            "refs/heads/main",
+        ],
+    );
+    v.lines().next().unwrap_or("").to_string()
+}
+
+/// Case 1, it lands: origin's main is the checked squash, and says so; status land/check posted on it; no GitHub
+/// merge; the branch deleted; the fresh worktree removed.
+pub fn main_moves_to_the_checked_squash() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "one", "test -f a");
+    let before = r.main_at();
+    let l = land(&world, &r, "one", &["--route", "local"], None);
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    let main = r.main_at();
+    assert_ne!(main, before, "main did not move");
+    assert_eq!(
+        git(&r.bare, &["rev-parse", "refs/heads/main^"]),
+        before,
+        "main's new commit is not on the old main"
+    );
+    assert_eq!(
+        trailer(&r, "Checked-tree"),
+        git(&r.bare, &["rev-parse", "refs/heads/main^{tree}"]),
+        "Checked-tree is not the commit's tree"
+    );
+    assert!(
+        trailer(&r, "Checked-with").contains("make land-check"),
+        "Checked-with: {}",
+        trailer(&r, "Checked-with")
+    );
+    assert_eq!(trailer(&r, "Landed-by"), "tester.abc123");
+    assert_eq!(
+        git(&r.bare, &["log", "-1", "--format=%s", "refs/heads/main"]),
+        "feat: a (#1)"
+    );
+    assert!(
+        r.fake_lines("api").iter().any(|a| crate::world::said_in(
+            a,
+            &[
+                &format!("statuses/{main} "),
+                "state=success",
+                "context=land/check"
+            ]
+        )),
+        "no status land/check on the commit: {:?}",
+        r.fake_lines("api")
+    );
+    assert!(
+        r.fake_lines("merge").is_empty(),
+        "GitHub was asked to merge"
+    );
+    assert!(
+        !git_ok(&r.bare, &["rev-parse", "-q", "--verify", "refs/heads/one"]),
+        "the branch was not deleted"
+    );
+    for place in std::fs::read_dir(world.cache.join("land"))
+        .expect("land's cache")
+        .flatten()
+    {
+        if place.file_name().to_string_lossy().starts_with("w-") {
+            assert!(
+                !place.path().join("check").exists(),
+                "the fresh worktree was left in {}",
+                place.path().display()
+            );
+        }
+    }
+    assert_eq!(
+        git(&r.w, &["worktree", "list"]).lines().count(),
+        1,
+        "a worktree is left registered"
+    );
+    assert!(
+        l.said(&["land: merged into owner/repo"]),
+        "no merged line: {}",
+        l.all()
+    );
+}
+
+/// 2. the check runs on the merged tree, not the branch: a file main gained after the cut is there.
+pub fn the_merged_tree_is_checked() {
+    let world = local_world();
+    let (r, o) = scenario(&world, "two", "test -f a && test -f m");
+    main_gains(&o, "m");
+    let l = land(&world, &r, "two", &["--route", "local"], None);
+    assert_eq!(
+        l.rc,
+        0,
+        "the merged tree was not what was checked: {}",
+        l.all()
+    );
+    for f in ["m", "a"] {
+        assert!(
+            git_ok(
+                &r.bare,
+                &["cat-file", "-e", &format!("refs/heads/main:{f}")]
+            ),
+            "main lacks {f}"
+        );
+    }
+}
+
+/// 3. the check runs in a fresh worktree: an untracked file of the session's worktree is not there.
+pub fn a_fresh_worktree_is_checked() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "three", "test ! -e leak");
+    write(&r.w.join("leak"), "x\n");
+    let l = land(&world, &r, "three", &["--route", "local"], None);
+    assert_eq!(
+        l.rc,
+        0,
+        "the check saw the session's untracked file: {}",
+        l.all()
+    );
+}
+
+/// 4. a failing check moves nothing: main as it was, no status, its reason passed on.
+pub fn a_failing_check_moves_nothing() {
+    let world = local_world();
+    let (r, _) = scenario(
+        &world,
+        "four",
+        "echo \"the graph does not hold\" >&2; false",
+    );
+    let before = r.main_at();
+    let l = land(&world, &r, "four", &["--route", "local"], None);
+    assert_eq!(l.rc, 1, "land exited {}", l.rc);
+    assert_eq!(r.main_at(), before, "main moved");
+    assert!(r.fake_lines("api").is_empty(), "a status was posted");
+    assert!(
+        l.said(&["make land-check failed on the merged tree - nothing landed"]),
+        "no refusal line: {}",
+        l.all()
+    );
+    assert!(
+        l.said(&["the graph does not hold"]),
+        "the check's reason was not passed on"
+    );
+}
+
+/// 5. a branch that conflicts with main moves nothing.
+pub fn a_conflict_moves_nothing() {
+    let world = local_world();
+    let (r, o) = scenario(&world, "five", "true");
+    commit_file(&o, "a", "theirs\n", "chore: a");
+    git(&o, &["push", "-q", "origin", "HEAD:main"]);
+    let before = r.main_at();
+    let l = land(&world, &r, "five", &["--route", "local"], None);
+    assert_eq!(l.rc, 1, "land exited {}", l.rc);
+    assert_eq!(r.main_at(), before, "main moved");
+    assert!(
+        l.said(&["conflicts with main"]),
+        "no conflict line: {}",
+        l.all()
+    );
+}
+
+/// 6. a repository that declares no land-check is refused on the local route, before anything is pushed.
+pub fn no_land_check_is_refused() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "six", "");
+    let before = r.main_at();
+    let l = land(&world, &r, "six", &["--route", "local"], None);
+    assert!(
+        l.rc == 1 && l.said(&["declares no land-check", "nothing pushed"]),
+        "rc={} {}",
+        l.rc,
+        l.all()
+    );
+    assert_eq!(r.main_at(), before, "main moved");
+    assert!(
+        !git_ok(&r.bare, &["rev-parse", "-q", "--verify", "refs/heads/six"]),
+        "the branch was pushed though it cannot land"
+    );
+}
+
+/// 7. a check that rewrites a tracked file (cargo without --locked) is refused.
+pub fn a_check_that_rewrites_the_tree_is_refused() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "seven", "echo changed >a");
+    let before = r.main_at();
+    let l = land(&world, &r, "seven", &["--route", "local"], None);
+    assert!(
+        l.rc == 1 && l.said(&["changed the tree it checked"]),
+        "rc={} {}",
+        l.rc,
+        l.all()
+    );
+    assert_eq!(r.main_at(), before, "main moved");
+}
+
+/// 8. a landing waits for the repository's lock another lander holds, says so, then lands.
+pub fn the_lock_is_waited_for() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "eight", "true");
+    let common = git(
+        &r.w,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    );
+    // another lander holds the lock before land starts, and lets go 3 s later
+    let held = crate::world::hold(&Path::new(&common).join("land.lock"));
+    let holder = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        drop(held);
+    });
+    let l = land(&world, &r, "eight", &["--route", "local"], None);
+    holder.join().expect("the holder ends");
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        l.said(&["waiting for this repository's landing lock"]),
+        "the wait is not said: {}",
+        l.all()
+    );
+}
+
+/// 9. `git config land.route local` chooses the route; with none, GitHub's route (gh pr merge) as before.
+pub fn the_route_comes_from_git_config() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "nine", "true");
+    git(&r.w, &["config", "land.route", "local"]);
+    let l = land(&world, &r, "nine", &[], None);
+    assert!(
+        l.rc == 0 && r.fake_lines("merge").is_empty() && !trailer(&r, "Checked-tree").is_empty(),
+        "land.route local was not followed: rc={} {}",
+        l.rc,
+        l.all()
+    );
+    let (r, _) = scenario(&world, "nine-github", "true");
+    let l = land(&world, &r, "nine-github", &[], None);
+    assert!(
+        l.rc == 0 && !r.fake_lines("merge").is_empty(),
+        "without a route, GitHub's merge was not used: rc={} {}",
+        l.rc,
+        l.all()
+    );
+}
+
+/// 10. with a rust-toolchain.toml the installed rustc meets, Checked-with names it.
+pub fn the_pinned_toolchain_is_named() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "ten", "true");
+    commit_file(
+        &r.w,
+        "rust-toolchain.toml",
+        "[toolchain]\nchannel = \"9.9.9\"\n",
+        "build: pin",
+    );
+    let l = land(&world, &r, "ten", &["--route", "local"], None);
+    assert!(
+        trailer(&r, "Checked-with").contains("rustc 9.9.9 (land-local test), the pin"),
+        "Checked-with does not name the toolchain: '{}' {}",
+        trailer(&r, "Checked-with"),
+        l.all()
+    );
+}
+
+/// 11. a branch that changes nothing on main is refused, not landed as an empty commit.
+pub fn an_empty_change_is_refused() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "eleven", "true");
+    git(&r.w, &["rm", "-q", "a"]);
+    git(&r.w, &["commit", "-q", "-m", "fix: take a back"]);
+    let before = r.main_at();
+    let l = land(&world, &r, "eleven", &["--route", "local"], None);
+    assert!(
+        l.rc == 1 && l.said(&["changes nothing on origin/main"]),
+        "rc={} {}",
+        l.rc,
+        l.all()
+    );
+    assert_eq!(r.main_at(), before, "main moved");
+}
+
+/// 12. --tag goes on the very commit main was moved to.
+pub fn the_tag_goes_on_mains_commit() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "twelve", "true");
+    let l = land(
+        &world,
+        &r,
+        "twelve",
+        &["--route", "local", "--tag", "v9.9.9"],
+        None,
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert_eq!(
+        git(
+            &r.bare,
+            &["rev-parse", "-q", "--verify", "refs/tags/v9.9.9^{commit}"]
+        ),
+        r.main_at(),
+        "the tag is not on main's commit"
+    );
+}
+
+/// A package laid out as Rust's are (components, NAME/manifest.in, its file bin/NAME printing "NAME VERSION
+/// (fetched)"), its tarball under DIST/dist/; its sha256.
+fn dist_package(dist: &Path, name: &str, version: &str) -> String {
+    use sha2::Digest;
+    let base = format!("{name}-{version}-x86_64-test-linux");
+    let pk = dist.join("src").join(&base);
+    write(&pk.join("components"), &format!("{name}\n"));
+    write(
+        &pk.join(name).join("manifest.in"),
+        &format!("file:bin/{name}\n"),
+    );
+    crate::world::executable(
+        &pk.join(name).join("bin").join(name),
+        &format!("#!/bin/sh\necho \"{name} {version} (fetched)\"\n"),
+    );
+    std::fs::create_dir_all(dist.join("dist")).expect("dist");
+    let tarball = dist.join("dist").join(format!("{base}.tar.xz"));
+    run(
+        dist,
+        "tar",
+        &[
+            "-cJf",
+            &tarball.to_string_lossy(),
+            "-C",
+            &dist.join("src").to_string_lossy(),
+            &base,
+        ],
+    );
+    let bytes = std::fs::read(&tarball).expect("the tarball");
+    sha2::Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+/// A dist server for Rust `version` with rustc, cargo and rust-std, its manifest in the shape of
+/// tests/land/channel-rust-1.88.0.cut.toml (captured); `bad` gives rustc a wrong sha256. Its URL.
+fn dist(world: &World, version: &str, bad: bool) -> String {
+    let d = world.at(&format!("dist-{version}{}", if bad { "-bad" } else { "" }));
+    let mut manifest = String::new();
+    for p in ["rustc", "cargo", "rust-std"] {
+        let mut h = dist_package(&d, p, version);
+        if p == "rustc" && bad {
+            h = "0".repeat(64);
+        }
+        manifest.push_str(&format!(
+            "[pkg.{p}]\nversion = \"{version} (fetched)\"\n\n[pkg.{p}.target.x86_64-test-linux]\navailable = true\nxz_url = \"file://{}/dist/{p}-{version}-x86_64-test-linux.tar.xz\"\nxz_hash = \"{h}\"\n\n",
+            d.display()
+        ));
+    }
+    write(
+        &d.join(format!("dist/channel-rust-{version}.toml")),
+        &manifest,
+    );
+    format!("file://{}", d.display())
+}
+
+fn pinned(r: &Repo, channel: &str) {
+    commit_file(
+        &r.w,
+        "rust-toolchain.toml",
+        &format!("[toolchain]\nchannel = \"{channel}\"\nprofile = \"minimal\"\n"),
+        &format!("build: pin {channel}"),
+    );
+}
+
+fn toolchains(world: &World) -> Vec<String> {
+    std::fs::read_dir(world.cache.join("land/toolchains"))
+        .map(|d| {
+            d.flatten()
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Case 13, a pin the installed rustc is not is fetched from the dist server, checked against the manifest's
+/// sha256, installed into land's cache, and the check runs with it; Checked-with says so.
+pub fn a_pin_is_fetched_checked_and_installed() {
+    let world = local_world();
+    let check = "test \"$$(rustc --version)\" = \"rustc 8.8.8 (fetched)\" && test \"$$(cargo)\" = \"cargo 8.8.8 (fetched)\"";
+    let (r, _) = scenario(&world, "thirteen", check);
+    pinned(&r, "8.8.8");
+    let url = dist(&world, "8.8.8", false);
+    let l = land(&world, &r, "thirteen", &["--route", "local"], Some(&url));
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        trailer(&r, "Checked-with").contains(
+            "rustc 8.8.8 (fetched), the pin, fetched (installed: rustc 9.9.9 (land-local test))"
+        ),
+        "Checked-with: '{}'",
+        trailer(&r, "Checked-with")
+    );
+    assert!(
+        toolchains(&world)
+            .iter()
+            .any(|t| t.starts_with("8.8.8-x86_64-test-linux-")
+                && world
+                    .cache
+                    .join("land/toolchains")
+                    .join(t)
+                    .join("bin/rustc")
+                    .is_file()),
+        "the toolchain is not in land's cache: {:?}",
+        toolchains(&world)
+    );
+}
+
+/// Case 14, once installed a pin is used again, the dist server not asked.
+pub fn an_installed_pin_is_used_again() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "fourteen-first", "true");
+    pinned(&r, "8.8.8");
+    let url = dist(&world, "8.8.8", false);
+    let l = land(
+        &world,
+        &r,
+        "fourteen-first",
+        &["--route", "local"],
+        Some(&url),
+    );
+    assert_eq!(l.rc, 0, "the first landing: {}", l.all());
+    let (r, _) = scenario(
+        &world,
+        "fourteen",
+        "test \"$$(rustc --version)\" = \"rustc 8.8.8 (fetched)\"",
+    );
+    pinned(&r, "8.8.8");
+    let nowhere = format!("file://{}", world.at("nowhere").display());
+    let l = land(
+        &world,
+        &r,
+        "fourteen",
+        &["--route", "local"],
+        Some(&nowhere),
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+}
+
+/// 15. a package whose sha256 is not the manifest's refuses, nothing is installed, and main does not move.
+pub fn a_wrong_sha256_refuses() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "fifteen", "true");
+    pinned(&r, "7.7.7");
+    let before = r.main_at();
+    let url = dist(&world, "7.7.7", true);
+    let l = land(&world, &r, "fifteen", &["--route", "local"], Some(&url));
+    assert!(
+        l.rc == 1 && l.said(&["the manifest says 0000"]),
+        "rc={} {}",
+        l.rc,
+        l.all()
+    );
+    assert_eq!(r.main_at(), before, "main moved");
+    assert!(
+        !toolchains(&world)
+            .iter()
+            .any(|t| t.starts_with("7.7.7") || (t.starts_with(".7.7.7") && t.contains("part"))),
+        "a toolchain that failed its hash was installed: {:?}",
+        toolchains(&world)
+    );
+}
+
+/// 16. a pin that cannot be fetched refuses, saying where it looked.
+pub fn an_unreachable_pin_refuses() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "sixteen", "true");
+    pinned(&r, "6.6.6");
+    let nowhere = format!("file://{}", world.at("nowhere").display());
+    let l = land(&world, &r, "sixteen", &["--route", "local"], Some(&nowhere));
+    assert!(
+        l.rc == 1 && l.said(&["could not fetch file://", "channel-rust-6.6.6.toml"]),
+        "rc={} {}",
+        l.rc,
+        l.all()
+    );
+}
+
+/// 17. a moving channel is no pin: refused, nothing fetched.
+pub fn a_moving_channel_refuses() {
+    let world = local_world();
+    let (r, _) = scenario(&world, "seventeen", "true");
+    pinned(&r, "stable");
+    let nowhere = format!("file://{}", world.at("nowhere").display());
+    let l = land(
+        &world,
+        &r,
+        "seventeen",
+        &["--route", "local"],
+        Some(&nowhere),
+    );
+    assert!(
+        l.rc == 1 && l.said(&["not one toolchain"]),
+        "rc={} {}",
+        l.rc,
+        l.all()
+    );
+}
