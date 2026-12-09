@@ -1943,10 +1943,10 @@ Opened
 ### The guard and stop read the default branch, as land does
 
 Status
-: open
+: done
 
 Note
-: Review of decision 2026-12-09-land-reads-the-default-branch (land now reads origin/HEAD): the guard still names main. src/guard.rs is_main (main|master) lets a direct push to a dev default through; the stale-read check (behind_main, refs/remotes/origin/main) and the schema base (origin/main) are off on master/dev repositories; stop.rs counts commits not on origin/main. Next: the guard and stop take the default branch as land does (proc::default_branch or origin/HEAD), each proven live on a master clone, a refused case and an allowed one.
+: Landed 0.3.119: guard (push refusal adds the repository's own default, schema base, stale-read check) and session_work (stop hook, start) read origin/HEAD offline via land::proc::default_branch_here. Proven live: on a dev-default clone 'git push origin dev' exits 2, 'git push origin feat/x' exits 0.
 
 About
 : land

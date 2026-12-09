@@ -23,6 +23,7 @@
 //!
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
+use crate::land::proc::default_branch_here;
 use crate::shell::{simple_commands, unwrapped};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -164,9 +165,10 @@ crate::realises!(
 /// hook's time; a check that cannot run lets the land through and says so on standard error. Each refused file
 /// names its producer, to escalate to (decision 2026-12-08-a-refused-schema-escalates-to-its-producer).
 fn off_schema(dir: &Path) -> Option<String> {
+    let base = format!("origin/{}", default_branch_here(dir));
     let (asked, findings) = match crate::schemas::check(
         dir,
-        Some("origin/main"),
+        Some(&base),
         crate::schemas::Reach::Offline,
         &crate::producers::known(),
     ) {
@@ -212,9 +214,8 @@ pub fn behind_main(path: &Path) -> Option<(PathBuf, u32)> {
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
     };
-    let n: u32 = git(&["rev-list", "--count", "HEAD..refs/remotes/origin/main"])?
-        .parse()
-        .ok()?;
+    let main = format!("HEAD..refs/remotes/origin/{}", default_branch_here(dir));
+    let n: u32 = git(&["rev-list", "--count", &main])?.parse().ok()?;
     let top = git(&["rev-parse", "--show-toplevel"])?;
     (n > 0).then(|| (PathBuf::from(top), n))
 }
@@ -222,9 +223,9 @@ pub fn behind_main(path: &Path) -> Option<(PathBuf, u32)> {
 fn stale_read(what: &str, top: &Path, n: u32) -> String {
     let t = top.display();
     format!(
-        "{what} is refused: {t} is a shared clone {n} commit(s) behind its origin/main, and what a role acts on is \
-         main. Read main in a worktree of your own - `branch --read {t}` makes one at origin/main in \
-         the worktree home and moves you there - or one file with `git -C {t} show origin/main:PATH`; \
+        "{what} is refused: {t} is a shared clone {n} commit(s) behind its origin's default branch, and what a role \
+         acts on is main. Read main in a worktree of your own - `branch --read {t}` makes one at origin/HEAD in \
+         the worktree home and moves you there - or one file with `git -C {t} show origin/HEAD:PATH`; \
          the brief your start named is whole in the file it gave. `git pull --ff-only` there brings the clone to \
          main (SHARED_CLONE_OK=1 for a deliberate read)."
     )
@@ -754,7 +755,9 @@ fn git_push_to_main(
         j += 1;
     }
     let here = || branch_of(&dir);
-    let is_main = |b: &str| matches!(b, "main" | "master");
+    // main and master always; the repository's own default (dev, trunk) too, read offline from origin/HEAD
+    let default = default_branch_here(&dir);
+    let is_main = |b: &str| matches!(b, "main" | "master") || b == default;
     let refspecs = positional.get(1..).unwrap_or(&[]);
     if refspecs.is_empty() {
         return match here() {

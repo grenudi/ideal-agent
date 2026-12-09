@@ -199,13 +199,24 @@ pub fn worked_in(transcript: Option<&Path>, cwd: Option<&Path>, touched: Touched
     tops.into_iter().map(|top| what_is_unlanded(&top)).collect()
 }
 
+crate::realises!(
+    crate::ideas::D_2026_12_09_LAND_READS_THE_DEFAULT_BRANCH,
+    "501a7077dde82bd9"
+);
+/// origin's default branch as a revision (origin/main, origin/master; main in the texts here means it), read
+/// offline (decision 2026-12-09-land-reads-the-default-branch).
+fn origin_main(top: &Path) -> String {
+    format!("origin/{}", crate::land::proc::default_branch_here(top))
+}
+
 /// What is not landed in one working tree.
 pub fn what_is_unlanded(top: &Path) -> Place {
     let branch = git(top, &["symbolic-ref", "--short", "-q", "HEAD"]);
     // one line per path in --porcelain, a rename included
     let uncommitted = git_out(top, &["status", "--porcelain"])
         .map(|s| s.lines().filter(|l| !l.is_empty()).count());
-    let ahead = git(top, &["rev-list", "--count", "origin/main..HEAD"])
+    let main = origin_main(top);
+    let ahead = git(top, &["rev-list", "--count", &format!("{main}..HEAD")])
         .and_then(|n| n.parse::<usize>().ok());
     let unlanded_commits = match ahead {
         Some(n) if n > 0 && content_on_main(top) => Some(0),
@@ -223,7 +234,9 @@ pub fn what_is_unlanded(top: &Path) -> Place {
 /// branch landed by squash keeps its commits, but its content is there. Main changing one of those files after
 /// the landing reads as not landed: said once, then answered.
 fn content_on_main(top: &Path) -> bool {
-    let Some(changed) = git_out(top, &["diff", "-z", "--name-only", "origin/main...HEAD"]) else {
+    let main = origin_main(top);
+    let range = format!("{main}...HEAD");
+    let Some(changed) = git_out(top, &["diff", "-z", "--name-only", &range]) else {
         return false;
     };
     let files: Vec<&str> = changed.split('\0').filter(|f| !f.is_empty()).collect();
@@ -234,7 +247,7 @@ fn content_on_main(top: &Path) -> bool {
         "--literal-pathspecs",
         "diff",
         "--quiet",
-        "origin/main",
+        main.as_str(),
         "HEAD",
         "--",
     ];

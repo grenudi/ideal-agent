@@ -79,38 +79,50 @@ crate::realises!(
 /// the answer. When the remote cannot answer either (offline), the first of main and master this clone has seen;
 /// else main.
 pub fn default_branch(dir: &Path) -> String {
-    let seen = |b: &str| {
-        git(
-            dir,
-            &[
-                "rev-parse",
-                "-q",
-                "--verify",
-                &format!("refs/remotes/origin/{b}"),
-            ],
-        )
-        .ok
-    };
-    let read = || {
-        git_says(dir, &["symbolic-ref", "-q", "refs/remotes/origin/HEAD"])
-            .strip_prefix("refs/remotes/origin/")
-            .map(str::to_string)
-            .filter(|b| !b.is_empty() && seen(b))
-    };
-    read()
+    origin_head(dir)
         .or_else(|| {
             git(dir, &["remote", "set-head", "origin", "--auto"])
                 .ok
-                .then(read)
+                .then(|| origin_head(dir))
                 .flatten()
         })
-        .or_else(|| {
-            ["main", "master"]
-                .into_iter()
-                .find(|b| seen(b))
-                .map(str::to_string)
-        })
-        .unwrap_or_else(|| "main".to_string())
+        .unwrap_or_else(|| default_seen(dir))
+}
+
+/// The default branch from what this clone already holds, never asking the remote - for a hook, which must answer
+/// at once and offline: origin/HEAD's branch when it is still here, else the first of main and master this clone
+/// has seen, else main.
+pub fn default_branch_here(dir: &Path) -> String {
+    origin_head(dir).unwrap_or_else(|| default_seen(dir))
+}
+
+/// The branch origin/HEAD names, when that branch is here.
+fn origin_head(dir: &Path) -> Option<String> {
+    git_says(dir, &["symbolic-ref", "-q", "refs/remotes/origin/HEAD"])
+        .strip_prefix("refs/remotes/origin/")
+        .map(str::to_string)
+        .filter(|b| !b.is_empty() && seen(dir, b))
+}
+
+fn default_seen(dir: &Path) -> String {
+    ["main", "master"]
+        .into_iter()
+        .find(|b| seen(dir, b))
+        .unwrap_or("main")
+        .to_string()
+}
+
+fn seen(dir: &Path, b: &str) -> bool {
+    git(
+        dir,
+        &[
+            "rev-parse",
+            "-q",
+            "--verify",
+            &format!("refs/remotes/origin/{b}"),
+        ],
+    )
+    .ok
 }
 
 /// gh in `dir` (the GitHub token is in the environment: land puts it there at its start).
