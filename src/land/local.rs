@@ -5,7 +5,7 @@
 //! Checked-tree and Checked-with; it goes to the pull request's branch, the status land/check is posted on it,
 //! and then GitHub's main is moved to it - the pull request shows merged. On a failure nothing moves.
 use super::github;
-use super::proc::{git, git_says, oneline, pause, run, run_env, Out};
+use super::proc::{default_branch, git, git_says, oneline, pause, run, run_env, Out};
 use super::Stop;
 use std::fs::File;
 use std::os::unix::io::AsRawFd;
@@ -87,7 +87,8 @@ fn merged_tree(dir: &Path, main: &str, head: &str) -> Result<String, Stop> {
     let tree = o.stdout.lines().next().unwrap_or("").to_string();
     if !o.ok || tree.is_empty() {
         let files: Vec<&str> = o.stdout.lines().skip(1).filter(|l| !l.is_empty()).collect();
-        return Err(Stop::refuse(format!("land: the branch conflicts with main (rebase on origin/main and land again) - nothing landed{}", if files.is_empty() { String::new() } else { format!(":\n{}", files.join("\n")) })));
+        let main = default_branch(dir);
+        return Err(Stop::refuse(format!("land: the branch conflicts with {main} (rebase on origin/{main} and land again) - nothing landed{}", if files.is_empty() { String::new() } else { format!(":\n{}", files.join("\n")) })));
     }
     Ok(tree)
 }
@@ -215,7 +216,8 @@ fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked,
     }
     let env: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     println!(
-        "land: checking the squash on origin/main (tree {}) in a fresh worktree: make land-check",
+        "land: checking the squash on origin/{} (tree {}) in a fresh worktree: make land-check",
+        default_branch(dir),
         &tree[..12.min(tree.len())]
     );
     let o: Out = run_env("make", &["-s", "land-check"], wt, &env);
@@ -263,18 +265,19 @@ pub fn land(
     dist: &str,
 ) -> Result<(String, Vec<PathBuf>), Stop> {
     let _lock = Lock::take(dir)?;
-    if !git(dir, &["fetch", "-q", "origin", "main"]).ok {
-        return Err(Stop::refuse(
-            "land: git fetch origin main failed - nothing landed",
-        ));
+    let trunk = default_branch(dir);
+    if !git(dir, &["fetch", "-q", "origin", &trunk]).ok {
+        return Err(Stop::refuse(format!(
+            "land: git fetch origin {trunk} failed - nothing landed"
+        )));
     }
-    let main = git_says(dir, &["rev-parse", "origin/main"]);
+    let main = git_says(dir, &["rev-parse", &format!("origin/{trunk}")]);
     let head = git_says(dir, &["rev-parse", "HEAD"]);
     let tree = merged_tree(dir, &main, &head)?;
     if tree == git_says(dir, &["rev-parse", &format!("{main}^{{tree}}")]) {
-        return Err(Stop::refuse(
-            "land: the branch changes nothing on origin/main - nothing to land",
-        ));
+        return Err(Stop::refuse(format!(
+            "land: the branch changes nothing on origin/{trunk} - nothing to land"
+        )));
     }
     let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
     let checked = check(dir, &candidate, &tree, dist)?;
@@ -328,13 +331,18 @@ pub fn land(
     }
     let o = git(
         dir,
-        &["push", "-q", "origin", &format!("{landed}:refs/heads/main")],
+        &[
+            "push",
+            "-q",
+            "origin",
+            &format!("{landed}:refs/heads/{trunk}"),
+        ],
     );
     if !o.ok {
-        return Err(Stop::refuse(format!("land: GitHub's main did not take the checked commit ({}) - main moved by another hand, or a rule refused it; main not moved, the pull request's branch holds the checked squash: land again", oneline(&o.stderr))));
+        return Err(Stop::refuse(format!("land: GitHub's {trunk} did not take the checked commit ({}) - {trunk} moved by another hand, or a rule refused it; {trunk} not moved, the pull request's branch holds the checked squash: land again", oneline(&o.stderr))));
     }
     println!(
-        "land: main moved to {} - checked here, status {STATUS} posted",
+        "land: {trunk} moved to {} - checked here, status {STATUS} posted",
         &landed[..7]
     );
     let mut merged = false;

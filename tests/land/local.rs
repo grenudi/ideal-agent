@@ -63,6 +63,63 @@ fn trailer(r: &Repo, key: &str) -> String {
     v.lines().next().unwrap_or("").to_string()
 }
 
+/// A repository whose default branch is master (61 of the author's, decision
+/// 2026-12-09-land-reads-the-default-branch): its pull request is opened on master, master moves to the checked
+/// squash, and no main is made on origin. The clone's origin/HEAD names a main that is gone, so land asks the remote.
+pub fn a_master_repository_lands_on_master() {
+    let world = local_world();
+    let s = world.at("m");
+    let bare = s.join("origin.git");
+    let w = s.join("w");
+    let fake = s.join("fake");
+    std::fs::create_dir_all(&fake).expect("fake");
+    git(&s, &["init", "-q", "--bare", "-b", "master", "origin.git"]);
+    git(&s, &["clone", "-q", "origin.git", "w"]);
+    git_ok(&w, &["checkout", "-q", "-b", "master"]);
+    commit_file(&w, "Makefile", "land-check:\n\ttest -f a\n", "chore: init");
+    git(&w, &["push", "-q", "origin", "master"]);
+    // origin/HEAD left naming a main the remote no longer has (a renamed default): land must ask the remote
+    git_ok(
+        &w,
+        &[
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/main",
+        ],
+    );
+    git(&w, &["checkout", "-q", "-b", "one"]);
+    commit_file(&w, "a", "a\n", "feat: a");
+    let before = git(&bare, &["rev-parse", "refs/heads/master"]);
+    let l = world
+        .land(&w)
+        .env("FAKE_DIR", &fake)
+        .env("FAKE_BARE", &bare)
+        .env("FAKE_BRANCH", "one")
+        .env("FAKE_TRUNK", "master")
+        .env("LAND_RELEASE", "0")
+        .args(&["--route", "local", "."])
+        .go();
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert_eq!(
+        git(&bare, &["rev-parse", "refs/heads/master^"]),
+        before,
+        "master did not move to a commit on the old master"
+    );
+    assert_eq!(
+        git(&bare, &["log", "-1", "--format=%s", "refs/heads/master"]),
+        "feat: a (#1)"
+    );
+    assert!(
+        !git_ok(&bare, &["rev-parse", "-q", "--verify", "refs/heads/main"]),
+        "land made a main on origin"
+    );
+    let created = crate::world::read(&fake.join("create"));
+    assert!(
+        created.contains("--base master"),
+        "the pull request was not opened on master: {created}"
+    );
+}
+
 /// Case 1, it lands: origin's main is the checked squash, and says so; status land/check posted on it; no GitHub
 /// merge; the branch deleted; the fresh worktree removed.
 pub fn main_moves_to_the_checked_squash() {

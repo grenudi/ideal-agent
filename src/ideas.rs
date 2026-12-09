@@ -710,6 +710,13 @@ pub const D_2026_12_09_EVERY_PROJECT_0BSD_SAID_ONCE: Idea = Idea {
     stamp: "9562627c02e6a6e6",
 };
 
+/// land and branch work on the repository's default branch, read from git's origin/HEAD - main, master or dev - never a typed main
+pub const D_2026_12_09_LAND_READS_THE_DEFAULT_BRANCH: Idea = Idea {
+    id: "2026-12-09-land-reads-the-default-branch",
+    table: "decisions",
+    stamp: "501a7077dde82bd9",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

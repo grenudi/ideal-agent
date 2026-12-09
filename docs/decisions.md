@@ -2642,3 +2642,28 @@ Scope
 
 Tracked by
 : relicense-to-0bsd
+
+
+<a id="2026-12-09-land-reads-the-default-branch"></a>
+### 2026-12-09-land-reads-the-default-branch
+
+Date
+: 2026-12-09
+
+Brief
+: land and branch work on the repository's default branch, read from git's origin/HEAD - main, master or dev - never a typed main
+
+Decision
+: Wherever land (src/land) and branch (scripts/agent-env) said main, they say the repository's default branch: what refs/remotes/origin/HEAD points to (git symbolic-ref --short), git's own record of the remote's default, set at clone. When a clone lacks it, `git remote set-head origin --auto` asks the remote over git's protocol once and keeps the answer; when neither answers, main. One function in land's proc.rs (default_branch) gives it; every fetch, rev-list range, merge-base, pull request base, push to the default's ref, back-at-default checkout, refusal text and release step takes it from there. Proven on a master repository before the held 0BSD batch lands.
+
+Why
+: b-ia-zbe--builder--ideal-agent--zero-bsd-everywhere, 2026-12-09: on grenudi/all-tasks (default master) land pushed the branch and stopped at gh pr create (ambiguous argument origin/main...BRANCH); 61 of the author's repositories default to master and 2 to dev, 50 in the 0BSD batch, held until land handles them. git sets origin/HEAD at clone; git remote set-head --auto and ls-remote --symref read it over git, without GitHub's REST budget (practice 36).
+
+Rejected
+: gh repo view --json defaultBranchRef per landing (a GitHub API request each time where git already holds the answer; practice 36). Renaming the 61 master repositories to main (outward, changes others' clones and links; the author's call, not a fix for land). A --base flag (every caller would type what the repository already says). Treating master like main by name only (dev and any other default still fail).
+
+About
+: land
+
+Scope
+: land in every repository it lands; branch in scripts/agent-env

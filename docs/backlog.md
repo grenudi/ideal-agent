@@ -1937,3 +1937,22 @@ About
 
 Opened
 : 2026-12-02
+
+
+<a id="guard-reads-the-default"></a>
+### The guard and stop read the default branch, as land does
+
+Status
+: open
+
+Note
+: Review of decision 2026-12-09-land-reads-the-default-branch (land now reads origin/HEAD): the guard still names main. src/guard.rs is_main (main|master) lets a direct push to a dev default through; the stale-read check (behind_main, refs/remotes/origin/main) and the schema base (origin/main) are off on master/dev repositories; stop.rs counts commits not on origin/main. Next: the guard and stop take the default branch as land does (proc::default_branch or origin/HEAD), each proven live on a master clone, a refused case and an allowed one.
+
+About
+: land
+
+Opened
+: 2026-12-09
+
+Rank
+: 25

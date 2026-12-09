@@ -108,11 +108,12 @@ impl MainClone {
         let at = c.at.to_string_lossy().to_string();
         // the clone's objects come from this one, so only what main gained since is fetched
         let src = git_says(dir, &["rev-parse", "--show-toplevel"]);
+        let main = super::proc::default_branch(dir);
         let steps: [(&Path, Vec<&str>); 4] = [
             (place, vec!["clone", "-q", "--no-checkout", &src, &at]),
             (&c.at, vec!["remote", "set-url", "origin", &url]),
-            (&c.at, vec!["fetch", "-q", "origin", "main"]),
-            (&c.at, vec!["checkout", "-q", "-B", "main", "FETCH_HEAD"]),
+            (&c.at, vec!["fetch", "-q", "origin", &main]),
+            (&c.at, vec!["checkout", "-q", "-B", &main, "FETCH_HEAD"]),
         ];
         for (in_dir, args) in steps {
             let o = git(in_dir, &args);
@@ -244,7 +245,15 @@ fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), 
     println!(
         "land: release PR {} landed - {}",
         pr.number,
-        git_says(dir, &["log", "-1", "--format=%s", "origin/main"])
+        git_says(
+            dir,
+            &[
+                "log",
+                "-1",
+                "--format=%s",
+                &format!("origin/{}", super::proc::default_branch(dir)),
+            ],
+        )
     );
     Ok(())
 }

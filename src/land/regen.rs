@@ -3,7 +3,7 @@
 //! land when main moved: data/*.json settle by keeping both sides' lines, generated pages by taking main's and
 //! regenerating, then `make land-regen` once more. Any other conflict is real: the rebase is undone and the branch
 //! left as it was (tests/land/regen.sh).
-use super::proc::{commit_all, git, git_says, run};
+use super::proc::{commit_all, default_branch, git, git_says, run};
 use super::Stop;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -45,19 +45,19 @@ pub fn rebase(dir: &Path, on: bool) -> Result<(), Stop> {
     if !on || !declares(dir, "land-regen") {
         return Ok(());
     }
-    if !git(dir, &["rev-parse", "-q", "--verify", "origin/main"]).ok {
+    let om = format!("origin/{}", default_branch(dir));
+    let om = om.as_str();
+    if !git(dir, &["rev-parse", "-q", "--verify", om]).ok {
         return Ok(());
     }
-    if git_says(dir, &["merge-base", "origin/main", "HEAD"])
-        == git_says(dir, &["rev-parse", "origin/main"])
-    {
+    if git_says(dir, &["merge-base", om, "HEAD"]) == git_says(dir, &["rev-parse", om]) {
         return Ok(());
     }
     if !git_says(dir, &["status", "--porcelain"]).is_empty() {
         eprintln!("land: the tree holds uncommitted work - not rebased");
         return Ok(());
     }
-    if git(dir, &["rebase", "-q", "origin/main"]).ok {
+    if git(dir, &["rebase", "-q", om]).ok {
         if !run("make", &["-s", "land-regen"], dir).ok {
             return Err(Stop::refuse(
                 "land: make land-regen failed after the rebase - nothing pushed",
@@ -111,7 +111,7 @@ pub fn rebase(dir: &Path, on: bool) -> Result<(), Stop> {
     if !git_says(dir, &["status", "--porcelain"]).is_empty() {
         commit_all(dir, "chore: regenerate after the rebase");
     }
-    println!("land: rebased on origin/main, its records kept and its pages regenerated (make land-regen)");
+    println!("land: rebased on {om}, its records kept and its pages regenerated (make land-regen)");
     Ok(())
 }
 

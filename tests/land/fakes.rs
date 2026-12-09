@@ -310,11 +310,12 @@ fn gh_stuck(verb: &str, all: &str, args: &[String]) -> i32 {
     0
 }
 
-/// local.sh's gh: PR 1 open once created, MERGED once origin's main holds the PR branch's head; api calls and
-/// merges recorded (a merge moves origin's main, as GitHub's would).
+/// local.sh's gh: PR 1 open once created, MERGED once origin's default branch (FAKE_TRUNK, else main) holds the PR
+/// branch's head; the creation, api calls and merges recorded (a merge moves origin's default, as GitHub's would).
 fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
     let bare = var("FAKE_BARE");
     let branch = var("FAKE_BRANCH");
+    let trunk = std::env::var("FAKE_TRUNK").unwrap_or_else(|_| "main".into());
     match verb {
         "pr view" if all.contains("url") => println!("https://example.test/pr/1"),
         "pr view" if all.contains("state") => {
@@ -324,7 +325,7 @@ fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
                     "merge-base",
                     "--is-ancestor",
                     &format!("refs/heads/{branch}"),
-                    "refs/heads/main",
+                    &format!("refs/heads/{trunk}"),
                 ],
             );
             println!("{}", if merged { "MERGED" } else { "OPEN" });
@@ -333,6 +334,7 @@ fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
         "pr view" if all.contains("body") => println!("a body"),
         "pr view" => println!("{branch}"),
         "pr create" => {
+            record("create", all);
             touch("pr");
             println!("https://example.test/pr/1");
         }
@@ -348,7 +350,7 @@ fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
                 Some(&bare),
                 &[
                     "update-ref",
-                    "refs/heads/main",
+                    &format!("refs/heads/{trunk}"),
                     &format!("refs/heads/{branch}"),
                 ],
             );

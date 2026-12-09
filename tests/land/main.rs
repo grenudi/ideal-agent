@@ -196,6 +196,10 @@ const CASES: &[Case] = &[
         local::main_moves_to_the_checked_squash,
     ),
     (
+        "local::a_master_repository_lands_on_master",
+        local::a_master_repository_lands_on_master,
+    ),
+    (
         "local::the_merged_tree_is_checked",
         local::the_merged_tree_is_checked,
     ),

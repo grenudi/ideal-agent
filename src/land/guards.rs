@@ -2,10 +2,15 @@
 //! asking for care): work done by hand not recorded, a change without its glimpse, a change that puts back what
 //! main changed or takes out what main landed lately, a workflow actionlint refuses, a title that is not a
 //! conventional commit. Each carried over from the shell land, its tests with it (tests/land/guard.sh).
-use super::proc::{commit_all, git, git_says, run_env};
+use super::proc::{commit_all, default_branch, git, git_says, run_env};
 use super::Stop;
 use std::collections::BTreeSet;
 use std::path::Path;
+
+/// origin's default branch as a revision - `origin/main`, `origin/master` (main in the texts below means it).
+fn origin_main(dir: &Path) -> String {
+    format!("origin/{}", default_branch(dir))
+}
 
 /// `^[a-z]+(\([a-z0-9._/-]+\))?!?: .+` - a conventional commit title (the guard and the squash title read it alike).
 pub fn conventional(t: &str) -> bool {
@@ -66,7 +71,10 @@ pub fn glimpses(dir: &Path) -> Result<(), Stop> {
     }) else {
         return Ok(());
     };
-    let log = git_says(dir, &["log", "--format=%B", "origin/main..HEAD"]);
+    let log = git_says(
+        dir,
+        &["log", "--format=%B", &format!("{}..HEAD", origin_main(dir))],
+    );
     let ids: BTreeSet<&str> = log
         .lines()
         .filter_map(|l| l.strip_prefix("Glimpse: "))
@@ -101,11 +109,13 @@ fn long(l: &str) -> bool {
 /// A change that puts back what main changed since its branch was cut: for each file the change modifies, a line
 /// main dropped since the merge base that the change still carries and main no longer has.
 pub fn puts_back(dir: &Path, revert_ok: bool) -> Result<(), Stop> {
-    if revert_ok || !exists(dir, "origin/main") {
+    let om = origin_main(dir);
+    let om = om.as_str();
+    if revert_ok || !exists(dir, om) {
         return Ok(());
     }
-    let base = git(dir, &["merge-base", "origin/main", "HEAD"]);
-    if !base.ok || base.stdout == git_says(dir, &["rev-parse", "origin/main"]) {
+    let base = git(dir, &["merge-base", om, "HEAD"]);
+    if !base.ok || base.stdout == git_says(dir, &["rev-parse", om]) {
         return Ok(());
     }
     let base = base.stdout;
@@ -116,15 +126,12 @@ pub fn puts_back(dir: &Path, revert_ok: bool) -> Result<(), Stop> {
     )
     .lines()
     {
-        if git(dir, &["diff", "--quiet", &base, "origin/main", "--", f]).ok {
+        if git(dir, &["diff", "--quiet", &base, om, "--", f]).ok {
             continue;
         }
-        let diff = git_says(
-            dir,
-            &["diff", "-U0", "--no-color", &base, "origin/main", "--", f],
-        );
+        let diff = git_says(dir, &["diff", "-U0", "--no-color", &base, om, "--", f]);
         let head = lines_of(dir, &format!("HEAD:{f}")).unwrap_or_default();
-        let main = lines_of(dir, &format!("origin/main:{f}")).unwrap_or_default();
+        let main = lines_of(dir, &format!("{om}:{f}")).unwrap_or_default();
         let dropped = diff
             .lines()
             .filter(|l| !l.starts_with("--- "))
@@ -139,7 +146,7 @@ pub fn puts_back(dir: &Path, revert_ok: bool) -> Result<(), Stop> {
     if reverted.is_empty() {
         return Ok(());
     }
-    Err(Stop::refuse(format!("land: this change puts back lines that main changed since it was cut (rebase on origin/main, read git diff --stat origin/main...HEAD; LAND_REVERT_OK=1 if meant) - nothing pushed:\n{}", reverted.join("\n"))))
+    Err(Stop::refuse(format!("land: this change puts back lines that main changed since it was cut (rebase on {om}, read git diff --stat {om}...HEAD; LAND_REVERT_OK=1 if meant) - nothing pushed:\n{}", reverted.join("\n"))))
 }
 
 /// The lines a diff takes out with nothing put in their place (a hunk `@@ -a,b +c,0 @@`).
@@ -170,10 +177,12 @@ fn purely_removed(diff: &str) -> Vec<&str> {
 /// files that main gained in its last `window` commits. A `Takes-out: PATH` line in a commit message names a file
 /// taken out on purpose; a Cargo.lock changed beside a Cargo.toml in its folder or under it follows the manifest.
 pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> {
-    if revert_ok || !exists(dir, "origin/main") {
+    let om = origin_main(dir);
+    let om = om.as_str();
+    if revert_ok || !exists(dir, om) {
         return Ok(());
     }
-    let base = git(dir, &["merge-base", "origin/main", "HEAD"]);
+    let base = git(dir, &["merge-base", om, "HEAD"]);
     if !base.ok {
         return Ok(());
     }
@@ -181,24 +190,19 @@ pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> 
     let recent = {
         let r = git(
             dir,
-            &[
-                "rev-parse",
-                "-q",
-                "--verify",
-                &format!("origin/main~{window}"),
-            ],
+            &["rev-parse", "-q", "--verify", &format!("{om}~{window}")],
         );
         if r.ok {
             r.stdout
         } else {
-            git_says(dir, &["rev-list", "--max-parents=0", "origin/main"])
+            git_says(dir, &["rev-list", "--max-parents=0", om])
                 .lines()
                 .last()
                 .unwrap_or("")
                 .to_string()
         }
     };
-    let span = format!("{recent}..origin/main");
+    let span = format!("{recent}..{om}");
     let log = git_says(dir, &["log", "--format=%B", &format!("{base}..HEAD")]);
     let declared: BTreeSet<&str> = log
         .lines()
@@ -242,10 +246,8 @@ pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> 
                 taken.push(format!("{f} (added back; main deleted it recently)"))
             }
             "M" => {
-                let added_diff = git_says(
-                    dir,
-                    &["diff", "-U0", "--no-color", &recent, "origin/main", "--", f],
-                );
+                let added_diff =
+                    git_says(dir, &["diff", "-U0", "--no-color", &recent, om, "--", f]);
                 let main_added: BTreeSet<&str> = added_diff
                     .lines()
                     .filter(|l| !l.starts_with("+++ "))
@@ -266,13 +268,14 @@ pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> 
     if taken.is_empty() {
         return Ok(());
     }
-    Err(Stop::refuse(format!("land: this change takes out what main landed in its last {window} commits - a branch on a stale tree? (rebase on origin/main and read git diff --stat origin/main...HEAD; a file taken out on purpose is named by a `Takes-out: PATH` line in a commit message, or LAND_REVERT_OK=1 for all) - nothing pushed:\n{}", taken.join("\n"))))
+    Err(Stop::refuse(format!("land: this change takes out what main landed in its last {window} commits - a branch on a stale tree? (rebase on {om} and read git diff --stat {om}...HEAD; a file taken out on purpose is named by a `Takes-out: PATH` line in a commit message, or LAND_REVERT_OK=1 for all) - nothing pushed:\n{}", taken.join("\n"))))
 }
 
 /// A workflow the change touches passes actionlint (where actionlint is installed); every commit title is a
 /// conventional commit of at most 100 characters, of the standard types where the repository has commitlint.
 pub fn workflows_and_titles(dir: &Path) -> Result<(), Stop> {
-    if !exists(dir, "origin/main") {
+    let om = origin_main(dir);
+    if !exists(dir, &om) {
         return Ok(());
     }
     let wf: Vec<String> = git_says(
@@ -281,7 +284,7 @@ pub fn workflows_and_titles(dir: &Path) -> Result<(), Stop> {
             "diff",
             "--name-only",
             "--diff-filter=d",
-            "origin/main...HEAD",
+            &format!("{om}...HEAD"),
         ],
     )
     .lines()
@@ -311,7 +314,7 @@ pub fn workflows_and_titles(dir: &Path) -> Result<(), Stop> {
         })
     });
     let mut bad = Vec::new();
-    for t in git_says(dir, &["log", "--format=%s", "origin/main..HEAD"]).lines() {
+    for t in git_says(dir, &["log", "--format=%s", &format!("{om}..HEAD")]).lines() {
         let n = t.chars().count();
         if n > 100 {
             bad.push(format!(

@@ -4,7 +4,8 @@
 //!
 //! Both routes refuse what cannot land before anything is pushed, push the branch and open (or reuse) its pull
 //! request. Then the route: `github` (the shell land's, until the local one is proven) waits for GitHub's checks
-//! and squash-merges there; `local` checks the squash on origin/main here, in a fresh worktree under the
+//! and squash-merges there; `local` checks the squash on origin's default branch (main below: whatever
+//! origin/HEAD names, proc::default_branch) here, in a fresh worktree under the
 //! repository's lock, and moves GitHub's main to that same commit (local.rs). `--route`, else the clone's
 //! `git config land.route`, else `github`, says which. Then the release: a repository released here (a release-plz
 //! config, no release-plz workflow) gets its release PR made here, landed by its route, and released from main
@@ -127,14 +128,15 @@ pub fn land(o: &Options) -> Result<(), Stop> {
     }
     let b = proc::git_says(dir, &["rev-parse", "--abbrev-ref", "HEAD"]);
     if !o.release_only {
-        if b == "main" {
+        let main = proc::default_branch(dir);
+        if b == main {
             return Err(Stop {
                 code: 2,
-                said: "land: on main - nothing to land".into(),
+                said: format!("land: on {main} - nothing to land"),
             });
         }
         let route = route_of(dir, o.route)?;
-        proc::git(dir, &["fetch", "-q", "origin", "main"]);
+        proc::git(dir, &["fetch", "-q", "origin", &main]);
         regen::rebase(dir, o.regen)?;
         guards::record_manual(dir, &b, &o.manual)?;
         guards::glimpses(dir)?;

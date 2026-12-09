@@ -4,7 +4,7 @@
 //! tests (tests/land/push.sh, stuck.sh, approve.sh, title.sh); the local route (local.rs) uses the push, the pull
 //! request and the title, and leaves GitHub's checks and merge out.
 use super::guards::conventional;
-use super::proc::{gh, gh_says, git, git_says, oneline, pause, status_within};
+use super::proc::{default_branch, gh, gh_says, git, git_says, oneline, pause, status_within};
 use super::Stop;
 use std::path::Path;
 
@@ -18,7 +18,7 @@ pub fn push_branch(dir: &Path, b: &str) -> Result<(), Stop> {
         return Ok(());
     }
     let mut err = first.stderr;
-    let tip = if b == "main" || b == "master" {
+    let tip = if b == "main" || b == "master" || b == default_branch(dir) {
         String::new()
     } else {
         git_says(dir, &["ls-remote", "origin", &format!("refs/heads/{b}")])
@@ -80,7 +80,15 @@ pub fn pull_request(dir: &Path, b: &str) -> Result<String, Stop> {
     if pr.is_empty() {
         let out = gh(
             dir,
-            &["pr", "create", "--fill", "--head", b, "--base", "main"],
+            &[
+                "pr",
+                "create",
+                "--fill",
+                "--head",
+                b,
+                "--base",
+                &default_branch(dir),
+            ],
         );
         if !out.ok {
             return Err(Stop::refuse(format!(
@@ -110,7 +118,12 @@ pub fn squash_title(dir: &Path, pr: &str) -> Option<String> {
     if !conventional(&t) {
         t = git_says(
             dir,
-            &["log", "--reverse", "--format=%s", "origin/main..HEAD"],
+            &[
+                "log",
+                "--reverse",
+                "--format=%s",
+                &format!("origin/{}..HEAD", default_branch(dir)),
+            ],
         )
         .lines()
         .find(|l| conventional(l))
@@ -168,19 +181,24 @@ pub fn state(dir: &Path, pr: &str) -> String {
     gh_says(dir, &["pr", "view", pr, "--json", "state", "-q", ".state"])
 }
 
-/// Back at main once merged: on main itself where this clone may check it out, or - in a worktree, where another
-/// clone holds main - at origin's main, detached.
+/// Back at the default branch (main below) once merged: on it where this clone may check it out, or - in a
+/// worktree, where another clone holds it - at origin's, detached.
 pub fn back_at_main(dir: &Path) -> Result<(), Stop> {
-    let ok = git(dir, &["fetch", "-q", "origin", "main"]).ok
-        && if git(dir, &["checkout", "-q", "main"]).ok {
+    let main = default_branch(dir);
+    let ok = git(dir, &["fetch", "-q", "origin", &main]).ok
+        && if git(dir, &["checkout", "-q", &main]).ok {
             git(dir, &["pull", "-q", "--ff-only"]).ok
         } else {
-            git(dir, &["checkout", "-q", "--detach", "origin/main"]).ok
+            git(
+                dir,
+                &["checkout", "-q", "--detach", &format!("origin/{main}")],
+            )
+            .ok
         };
     if ok {
         Ok(())
     } else {
-        Err(Stop::refuse("land: the merge went through, but updating main here failed (git fetch / checkout / pull of origin main) - read git status"))
+        Err(Stop::refuse(format!("land: the merge went through, but updating {main} here failed (git fetch / checkout / pull of origin {main}) - read git status")))
     }
 }
 

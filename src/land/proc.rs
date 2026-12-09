@@ -68,6 +68,51 @@ pub fn git_says(dir: &Path, args: &[&str]) -> String {
     }
 }
 
+crate::realises!(
+    crate::ideas::D_2026_12_09_LAND_READS_THE_DEFAULT_BRANCH,
+    "501a7077dde82bd9"
+);
+
+/// The repository's default branch - main, master, dev - as git's origin/HEAD names it (set at clone), taken only
+/// when the branch it names is still here. A clone without it, or with one left pointing at a branch the remote
+/// renamed, asks the remote once over git (`git remote set-head origin --auto`, no GitHub API request) and keeps
+/// the answer. When the remote cannot answer either (offline), the first of main and master this clone has seen;
+/// else main.
+pub fn default_branch(dir: &Path) -> String {
+    let seen = |b: &str| {
+        git(
+            dir,
+            &[
+                "rev-parse",
+                "-q",
+                "--verify",
+                &format!("refs/remotes/origin/{b}"),
+            ],
+        )
+        .ok
+    };
+    let read = || {
+        git_says(dir, &["symbolic-ref", "-q", "refs/remotes/origin/HEAD"])
+            .strip_prefix("refs/remotes/origin/")
+            .map(str::to_string)
+            .filter(|b| !b.is_empty() && seen(b))
+    };
+    read()
+        .or_else(|| {
+            git(dir, &["remote", "set-head", "origin", "--auto"])
+                .ok
+                .then(read)
+                .flatten()
+        })
+        .or_else(|| {
+            ["main", "master"]
+                .into_iter()
+                .find(|b| seen(b))
+                .map(str::to_string)
+        })
+        .unwrap_or_else(|| "main".to_string())
+}
+
 /// gh in `dir` (the GitHub token is in the environment: land puts it there at its start).
 pub fn gh(dir: &Path, args: &[&str]) -> Out {
     run("gh", args, dir)
