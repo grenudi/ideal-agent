@@ -15,6 +15,7 @@ pub fn called_as_a_fake() -> Option<i32> {
         "rustc" => Some(rustc(&args)),
         "labtool" => Some(labtool()),
         "git" => Some(git_moving_the_remote(&args)),
+        "release-plz" => Some(release_plz(&args)),
         _ => None,
     }
 }
@@ -78,6 +79,7 @@ fn gh(args: &[String]) -> i32 {
         "approve" => gh_approve(&verb, &all),
         "stuck" => gh_stuck(&verb, &all, args),
         "local" => gh_local(&verb, &all, args),
+        "release" => gh_release(&verb, &all, args),
         // check, guard, regen: a gh that refuses everything (nothing can reach GitHub)
         _ => 1,
     }
@@ -354,6 +356,147 @@ fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
         v if v.starts_with("api ") => record("api", all),
         "repo view" => println!("owner/repo"),
         _ => {}
+    }
+    0
+}
+
+/// The branch the fake release-plz pushes its release PR to (PR 7).
+pub const RELEASE_BRANCH: &str = "release-plz-2026-12-09T13-00-00Z";
+
+/// release.rs's gh: the change's PR 1 on FAKE_BRANCH and release-plz's PR 7 on RELEASE_BRANCH, by the token's
+/// owner; a PR shows MERGED once origin's main holds its branch; a merge moves origin's main to the branch, as
+/// GitHub's would; api calls and merges recorded.
+fn gh_release(verb: &str, all: &str, args: &[String]) -> i32 {
+    let bare = var("FAKE_BARE");
+    let n = args.get(2).map_or("", |s| s.as_str());
+    let branch = if n == "7" {
+        RELEASE_BRANCH.to_string()
+    } else {
+        var("FAKE_BRANCH")
+    };
+    match verb {
+        "pr view" if all.contains("url") => println!("https://example.test/pr/1"),
+        "pr view" if all.contains("author") => println!("the-author"),
+        "pr view" if all.contains("headRefName") => println!("{branch}"),
+        "pr view" if all.contains("state") => {
+            let merged = real_git(
+                Some(&bare),
+                &[
+                    "merge-base",
+                    "--is-ancestor",
+                    &format!("refs/heads/{branch}"),
+                    "refs/heads/main",
+                ],
+            );
+            println!("{}", if merged { "MERGED" } else { "OPEN" });
+        }
+        "pr view" if all.contains("title") && n == "7" => println!("chore: release v0.2.0"),
+        "pr view" if all.contains("title") => println!("{branch}"),
+        "pr view" if all.contains("body") => println!("a body"),
+        "pr view" => println!("{branch}"),
+        "pr create" => {
+            touch("pr");
+            println!("https://example.test/pr/1");
+        }
+        "pr list" => {
+            if has("pr") {
+                println!("1");
+            }
+        }
+        // FAKE_CI: the repository's CI registers on a PR only after two looks (land looks twice before it decides
+        // there are none, so one look would not tell a wait from none), then passes
+        "pr checks" if set("FAKE_CI") => {
+            record(&format!("checks-{n}"), all);
+            let looks = std::fs::read_to_string(state(&format!("checks-{n}")))
+                .unwrap_or_default()
+                .lines()
+                .count();
+            if looks <= 2 {
+                return refuse("no checks reported on the branch");
+            }
+            if !all.contains("--watch") {
+                println!("CI\tpass\t1m\thttps://example.test/r/1");
+            }
+        }
+        "pr checks" => return refuse("no checks reported on the branch"),
+        "pr merge" => {
+            record("merge", all);
+            real_git(
+                Some(&bare),
+                &[
+                    "update-ref",
+                    "refs/heads/main",
+                    &format!("refs/heads/{branch}"),
+                ],
+            );
+        }
+        v if v.starts_with("api ") => record("api", all),
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// release.rs's release-plz, each call recorded in "release-plz" with what it was given (its git token set or not,
+/// its TMPDIR and CARGO_TARGET_DIR, the branch it ran on, the commit). release-pr refuses a detached HEAD as the real
+/// one does; it opens PR 7 - a commit on RELEASE_BRANCH pushed to the clone's origin - unless FAKE_NOTHING says
+/// every package is up to date. release says it released x 0.2.0. Logs on stderr, the JSON alone on stdout, as the
+/// real one prints them.
+fn release_plz(args: &[String]) -> i32 {
+    let here = std::env::current_dir().expect("a folder");
+    let here = here.to_string_lossy().to_string();
+    let says = |a: &[&str]| -> String {
+        Command::new(var("FAKE_REAL_GIT"))
+            .arg("-C")
+            .arg(&here)
+            .args(a)
+            .output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            .unwrap_or_default()
+    };
+    let verb = args.first().map_or("", |s| s.as_str());
+    let branch = says(&["rev-parse", "--abbrev-ref", "HEAD"]);
+    record(
+        "release-plz",
+        &format!(
+            "{verb} token={} tmp={} target={} branch={branch} at={}",
+            if set("GIT_TOKEN") { "set" } else { "unset" },
+            var("TMPDIR"),
+            var("CARGO_TARGET_DIR"),
+            says(&["rev-parse", "HEAD"])
+        ),
+    );
+    eprintln!("INFO using release-plz config file ./release-plz.toml");
+    match verb {
+        "release-pr" => {
+            if branch == "HEAD" {
+                return refuse("release-pr requires a branch. Check out the target branch instead of a detached HEAD");
+            }
+            if set("FAKE_NOTHING") {
+                eprintln!("INFO x: already up to date");
+                println!("{{\"prs\":[]}}");
+                return 0;
+            }
+            let made = real_git(Some(&here), &["checkout", "-q", "-b", RELEASE_BRANCH])
+                && std::fs::write(Path::new(&here).join("VERSION"), "0.2.0\n").is_ok()
+                && real_git(Some(&here), &["add", "VERSION"])
+                && real_git(
+                    Some(&here),
+                    &["commit", "-q", "-m", "chore: release v0.2.0"],
+                )
+                && real_git(Some(&here), &["push", "-q", "origin", RELEASE_BRANCH]);
+            if !made {
+                return refuse("the release PR's branch could not be pushed");
+            }
+            println!("{{\"prs\":[{{\"head_branch\":\"{RELEASE_BRANCH}\",\"base_branch\":\"{branch}\",\"html_url\":\"https://example.test/pr/7\",\"number\":7,\"releases\":[{{\"package_name\":\"x\",\"version\":\"0.2.0\"}}]}}]}}");
+        }
+        "release" => {
+            if set("FAKE_RELEASE_FAILS") {
+                return refuse("ERROR failed to publish x: the remote server responded with an error (status 403)");
+            }
+            println!("{{\"releases\":[{{\"package_name\":\"x\",\"prs\":[],\"tag\":\"v0.2.0\",\"version\":\"0.2.0\"}}]}}");
+        }
+        _ => return refuse("release-plz: no such verb in the fake"),
     }
     0
 }

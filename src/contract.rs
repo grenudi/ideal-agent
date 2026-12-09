@@ -116,7 +116,7 @@ impl Command {
             Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; the guard runs it before `land`. Each refused file names its producer, the item there and its owner, to escalate to (this base's producers rows; decision 2026-12-08-a-refused-schema-escalates-to-its-producer)",
             Command::ChecksDeclared => "Whether the repository declares its checks once (backlog item checks-declared-once): its Makefile has land-check - what land's local route runs on the merged tree - and every step of a workflow run on pull requests that runs a command runs only `make land-check` (a `uses:` step, checkout or a toolchain, is let be); one line per place that keeps a second list. --check exits 1 on one",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
-            Command::Land => "Land the current branch (the shell land of lab-machine, moved into Rust): refuse what cannot land (work by hand not recorded, no glimpse, lines main changed put back, a stale tree, a workflow actionlint refuses, a title not conventional), push it, open or reuse its pull request, then by the route: github - wait for every check (one re-run of a check stuck past its usual time, a release bot's held runs approved) and squash-merge there; local - under the repository's landing lock, squash it onto origin/main, run make land-check on that tree in a fresh worktree with the toolchain its rust-toolchain.toml pins (fetched from Rust's dist server, sha256-checked, into land's cache when the installed rustc is not the pin), write Checked-tree and Checked-with on the commit, push it to the pull request's branch, post the status land/check and move GitHub's main to it (decision 2026-12-09-land-merges-locally-github-a-mirror). Then main read back here, a tag moved where asked, and a release PR landed",
+            Command::Land => "Land the current branch (the shell land of lab-machine, moved into Rust): refuse what cannot land (work by hand not recorded, no glimpse, lines main changed put back, a stale tree, a workflow actionlint refuses, a title not conventional), push it, open or reuse its pull request, then by the route: github - wait for every check (one re-run of a check stuck past its usual time, a release bot's held runs approved) and squash-merge there; local - under the repository's landing lock, squash it onto origin/main, run make land-check on that tree in a fresh worktree with the toolchain its rust-toolchain.toml pins (fetched from Rust's dist server, sha256-checked, into land's cache when the installed rustc is not the pin), write Checked-tree and Checked-with on the commit, push it to the pull request's branch, post the status land/check and move GitHub's main to it (decision 2026-12-09-land-merges-locally-github-a-mirror). Then main read back here, a tag moved where asked, and the release: a repository released here (a release-plz config, no release-plz workflow) gets its release PR made by release-plz release-pr with this token, landed by its route, then release-plz release on main (tags, GitHub release, cargo publish with the crates.io token `cargo login` placed); else a bot's release PR landed",
             Command::Man => "Print the man page",
         }
     }
@@ -325,7 +325,7 @@ contract! {
         ty:          Type::Bool,
         subcommands: &[Command::Land],
         arg:         Some(Arg::long("release")),
-        summary:     "Land only a waiting release PR (release-plz or release-please), whatever LAND_RELEASE says; its runs held for approval are approved first",
+        summary:     "Land only the release, whatever LAND_RELEASE says: in a repository released here, make its release PR, land it and release main (or release main when no PR is due); else land a waiting release PR (release-plz or release-please), its runs held for approval approved first",
         ..Input::EMPTY
     };
     /// The tag land moves onto what landed.
@@ -382,6 +382,24 @@ contract! {
         subcommands: &[Command::Land],
         env:         Some(Env { name: "GH_TOKEN", ..Env::EMPTY }),
         summary:     "The GitHub token gh uses; else read from ~/.config/ideal-agent/token (mode 600). Never printed",
+        ..Input::EMPTY
+    };
+    /// Where cargo keeps the crates.io token `cargo login` writes.
+    CARGO_HOME: String, Command = Input {
+        key:         "cargo_home",
+        ty:          Type::Path,
+        subcommands: &[Command::Land],
+        env:         Some(Env { name: "CARGO_HOME", ..Env::EMPTY }),
+        summary:     "Cargo's home (default ~/.cargo): a repository released here is released only when its credentials.toml - the crates.io token `cargo login` writes, mode 600 - is there, or CARGO_REGISTRY_TOKEN is set. land asks only whether it is there, never reads it",
+        ..Input::EMPTY
+    };
+    /// The crates.io token cargo publish may take from the environment.
+    CARGO_REGISTRY_TOKEN: String, Command = Input {
+        key:         "cargo_registry_token",
+        ty:          Type::String,
+        subcommands: &[Command::Land],
+        env:         Some(Env { name: "CARGO_REGISTRY_TOKEN", ..Env::EMPTY }),
+        summary:     "A crates.io token in the environment, for cargo publish under release-plz release; land asks only whether it is set, never reads or prints it",
         ..Input::EMPTY
     };
     /// Who signs the landing.

@@ -1902,3 +1902,19 @@ Proof
 
 Rank
 : 25
+
+
+<a id="releases-made-locally"></a>
+### land releases a release-plz repository on the lab machine: release-plz release-pr, the release PR landed like any change, then release-plz release
+
+Status
+: in-progress
+
+Note
+: From grenudi/one-research backlog releases-made-locally (research github-as-a-mirror), carried by argenv's lane (argenv backlog releases-made-locally). Built 2026-12-09 (decision 2026-12-09-releases-made-locally, src/land/release.rs, tests/land/release.rs): a repository with a release-plz config and no release-plz workflow is released by land itself - release-plz release-pr in a clone of origin's main in land's cache, with land's GitHub token (the PR is a person's, its checks waited for like any PR's); that PR landed by the repository's route; then release-plz release (tags, GitHub release, cargo publish with the crates.io token the author places by cargo login). Reviewed by the programmer subagent; its findings fixed (a person's release PR's CI waited for, a worktree per run, a failed publish names land --release, no GitHub token refused). Next: release ideal-agent with it, then argenv's first release made so (it waits on a crate change and the author's cargo login). Builder b-ae-rml--builder--argenv--releases-made-locally.
+
+About
+: land
+
+Opened
+: 2026-12-09

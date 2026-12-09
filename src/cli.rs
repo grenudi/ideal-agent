@@ -849,6 +849,12 @@ pub fn land() -> Result<()> {
         }
     };
     let release = get(&Contract::LAND_RELEASE);
+    let cargo_home = get(&Contract::CARGO_HOME)
+        .map(PathBuf::from)
+        .or_else(|| home.as_ref().map(|h| h.join(".cargo")))
+        .unwrap_or_else(|| PathBuf::from(".cargo"));
+    let registry_token = get(&Contract::CARGO_REGISTRY_TOKEN).is_some()
+        || cargo_home.join("credentials.toml").is_file();
     // seconds; 0 is no limit, as timeout(1) reads it
     let secs = |input: &Input<String, Command>| {
         get(input)
@@ -879,6 +885,8 @@ pub fn land() -> Result<()> {
             .unwrap_or_else(|| ideal_agent::land::toolchain::DIST.into()),
         cache,
         show_cache: get(&Contract::LAND_CACHE).is_some_and(|v| v == "true"),
+        cargo_home,
+        registry_token,
     };
     if let Err(stop) = ideal_agent::land::land(&options) {
         eprintln!("{}", stop.said);

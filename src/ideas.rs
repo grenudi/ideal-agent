@@ -695,6 +695,13 @@ pub const D_2026_12_09_ONE_LASTING_OWNER_PER_PROJECT: Idea = Idea {
     stamp: "2ef3bed20206af4e",
 };
 
+/// A release-plz repository with no release workflow is released by land here: release-pr with land's token, the PR landed by its route, then release-plz release; crates.io token via cargo login
+pub const D_2026_12_09_RELEASES_MADE_LOCALLY: Idea = Idea {
+    id: "2026-12-09-releases-made-locally",
+    table: "decisions",
+    stamp: "a227a9da3a136559",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

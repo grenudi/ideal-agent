@@ -2583,3 +2583,31 @@ Amends
 
 Scope
 : ideal-agent roles orchestrator and builder; skills orchestrate-agents, record-the-work, keep-the-start-light, lab-session-start; every repository's AGENTS.md Owner line
+
+
+<a id="2026-12-09-releases-made-locally"></a>
+### 2026-12-09-releases-made-locally
+
+Date
+: 2026-12-09
+
+Brief
+: A release-plz repository with no release workflow is released by land here: release-pr with land's token, the PR landed by its route, then release-plz release; crates.io token via cargo login
+
+Decision
+: A repository that keeps a release-plz config and no release-plz workflow is released by land on the lab machine (src/land/release.rs). After a landing (unless LAND_RELEASE says no), or on land --release: release-plz release-pr in a clone of origin's main kept in land's cache, on the branch main, with land's GitHub token as its git token; the release PR it opens is landed by the repository's own route like any change (the local route checks it and posts land/check); then release-plz release on the main it landed makes the tags, the GitHub release and cargo publish. The crates.io token is the author's: he places it once with cargo login (cargo's credentials.toml, mode 600); land asks only whether it is there (or CARGO_REGISTRY_TOKEN is set), never reads it, and without it leaves the release PR open and names the command, so main never holds a version that cannot be published. release-plz's copies and cargo's target stay under land's cache on disk, never in /tmp. A repository whose workflow releases it keeps the old way: the bot's release PR landed by GitHub's route, its held runs approved.
+
+Why
+: grenudi/one-research research github-as-a-mirror decided that GitHub is a mirror and releases are made on the lab machine; its backlog releases-made-locally (rank 3) was handed to argenv's lane, and the author said "Yes, start it" (turn 2026-12-09-132047), knowing one step needs a crates.io token he places himself. Measured 2026-12-08 (argenv research release-pr-ci-fails): the bot's release PRs had their CI held for approval (approval_policy first_time_contributors counts github-actions[bot] as a first-time contributor) and failing when the approval expired. A release PR opened with the token land holds is the token owner's, so its checks run with nothing held. release-plz's own behaviour read from its source (release_plz_core 0.43.0): release-pr refuses a detached HEAD and opens its PR against the branch it is on; it copies the project into TMPDIR; --output json prints {"prs": [...]} and {"releases": [...]}.
+
+Rejected
+: Keeping release-plz's GitHub workflow and approving its held runs from land (the author's fourth way of 2026-12-08): it works, but leaves the release on GitHub's runners with a repository secret, against github-as-a-mirror. A GitHub App or PAT secret for the workflow: a new secret on GitHub; the author chose no new secret on 2026-12-08 (argenv session log 2026-12-08-release-pr-runs-approved). Running release-plz release after every landing: it would ask crates.io each time for nothing; it runs only after a release PR landed, or on land --release (which also finishes a release whose publish failed). Running release-pr in a detached worktree: release-plz refuses it. A clone in the temporary folder: /tmp is a shared RAM tmpfs that filled on 2026-12-09. A timer that releases (as lpoco-host-releases lands bot release PRs every five minutes): a release follows the landing that causes it, in the landing's own run, signed by its lander; the timer is left to repositories whose workflow still releases them.
+
+About
+: land
+
+Scope
+: land; repositories released with release-plz (argenv first)
+
+Tracked by
+: releases-made-locally

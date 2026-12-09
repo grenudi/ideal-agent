@@ -14,6 +14,7 @@ mod guard;
 mod local;
 mod push;
 mod regen;
+mod release;
 mod stuck;
 mod title;
 mod trace;
@@ -26,6 +27,38 @@ type Case = (&'static str, fn());
 
 /// Every case, by the name `cargo test --test land NAME` picks it with.
 const CASES: &[Case] = &[
+    (
+        "release::the_release_is_made_here_by_githubs_route",
+        release::the_release_is_made_here_by_githubs_route,
+    ),
+    (
+        "release::the_release_pr_lands_by_the_local_route",
+        release::the_release_pr_lands_by_the_local_route,
+    ),
+    (
+        "release::no_token_leaves_the_release_pr",
+        release::no_token_leaves_the_release_pr,
+    ),
+    (
+        "release::nothing_to_release_is_said",
+        release::nothing_to_release_is_said,
+    ),
+    (
+        "release::land_release_0_makes_none",
+        release::land_release_0_makes_none,
+    ),
+    (
+        "release::a_release_prs_ci_is_waited_for",
+        release::a_release_prs_ci_is_waited_for,
+    ),
+    (
+        "release::land_release_with_no_pr_releases_main",
+        release::land_release_with_no_pr_releases_main,
+    ),
+    (
+        "release::a_failed_publish_names_land_release",
+        release::a_failed_publish_names_land_release,
+    ),
     (
         "trace::never_prints_the_token",
         trace::never_prints_the_token,

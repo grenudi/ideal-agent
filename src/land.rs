@@ -5,14 +5,18 @@
 //! Both routes refuse what cannot land before anything is pushed, push the branch and open (or reuse) its pull
 //! request. Then the route: `github` (the shell land's, until the local one is proven) waits for GitHub's checks
 //! and squash-merges there; `local` checks the squash on origin/main here, in a fresh worktree under the
-//! repository's lock, and moves GitHub's main to that same commit (local.rs). A release PR is landed after, by
-//! GitHub's route, as before. `--route`, else the clone's `git config land.route`, else `github`, says which.
+//! repository's lock, and moves GitHub's main to that same commit (local.rs). `--route`, else the clone's
+//! `git config land.route`, else `github`, says which. Then the release: a repository released here (a release-plz
+//! config, no release-plz workflow) gets its release PR made here, landed by its route, and released from main
+//! (release.rs, decision 2026-12-09-releases-made-locally); a repository whose workflow releases it has the bot's
+//! release PR landed by GitHub's route, as before.
 pub mod cache;
 pub mod github;
 pub mod guards;
 pub mod local;
 pub mod proc;
 pub mod regen;
+pub mod release;
 pub mod toolchain;
 
 use std::path::{Path, PathBuf};
@@ -21,6 +25,10 @@ crate::realises!(crate::ideas::P_07_LAND, "56aa9a62f8aecd8e");
 crate::realises!(
     crate::ideas::D_2026_12_09_LAND_IS_IDEAL_AGENTS_VERB,
     "49a2d651a2a93a7c"
+);
+crate::realises!(
+    crate::ideas::D_2026_12_09_RELEASES_MADE_LOCALLY,
+    "a227a9da3a136559"
 );
 
 /// Why land stopped: what it says, and its exit code (1 a refusal, 2 a wrong call).
@@ -80,6 +88,11 @@ pub struct Options {
     pub cache: cache::Rules,
     /// --cache: show land's cache, change nothing, land nothing.
     pub show_cache: bool,
+    /// Cargo's home, where `cargo login` keeps the crates.io token (credentials.toml).
+    pub cargo_home: PathBuf,
+    /// Whether a crates.io token is here - CARGO_REGISTRY_TOKEN set, or cargo's credentials.toml there; its value is
+    /// never read by land.
+    pub registry_token: bool,
 }
 
 /// The route asked: --route, else the clone's `land.route`, else github.
@@ -208,9 +221,13 @@ fn move_tags(dir: &Path, b: &str, pr: &str, landed: Option<&str>, o: &Options) -
     Ok(())
 }
 
-/// A repository that releases with release-plz or release-please gets a release PR for what just landed: land it
-/// too, once its checks pass, with this token, so the release workflow runs on the merge.
+/// The release after a landing: made here for a repository released here (release.rs); else a repository whose
+/// release-plz or release-please workflow opens a release PR for what just landed gets it landed too, once its
+/// checks pass, with this token, so the release workflow runs on the merge.
 fn land_release(dir: &Path, o: &Options) -> Result<(), Stop> {
+    if release::here(dir) {
+        return release::release(dir, o, route_of(dir, o.route)?);
+    }
     let rp = github::has_workflow_with(dir, &["release-plz", "release-please"], false);
     if o.release_only && !rp {
         return Err(Stop::refuse("land: no release-plz or release-please workflow in this repository - no release PR to land"));

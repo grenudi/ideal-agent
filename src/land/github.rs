@@ -454,6 +454,11 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits) -> Result<(), Stop> {
                     if a.approved {
                         expect = true;
                     }
+                    // a release PR a person opened (land's own token, release.rs) runs its checks like any PR:
+                    // GitHub takes a moment to register them, so none yet is not none at all
+                    if !a.bot {
+                        expect = ci;
+                    }
                 }
             }
         }

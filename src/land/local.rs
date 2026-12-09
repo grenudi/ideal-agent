@@ -60,7 +60,7 @@ fn common_dir(dir: &Path) -> Result<PathBuf, Stop> {
 /// Where the local route checks: a folder per clone under the cache - named by the clone's folder and a hash of
 /// its git dir, so two clones of one name never share it while each holds its own lock - with the worktree and the
 /// cargo target.
-fn place(dir: &Path) -> Result<PathBuf, Stop> {
+pub(super) fn place(dir: &Path) -> Result<PathBuf, Stop> {
     use sha2::Digest;
     let common = common_dir(dir)?;
     let top = if common.file_name().is_some_and(|n| n == ".git") {
@@ -136,13 +136,13 @@ struct Checked {
 }
 
 /// A fresh worktree of `commit`, removed when dropped.
-struct Fresh<'a> {
+pub(super) struct Fresh<'a> {
     clone: &'a Path,
-    at: PathBuf,
+    pub(super) at: PathBuf,
 }
 
 impl<'a> Fresh<'a> {
-    fn add(clone: &'a Path, at: PathBuf, commit: &str) -> Result<Fresh<'a>, Stop> {
+    pub(super) fn add(clone: &'a Path, at: PathBuf, commit: &str) -> Result<Fresh<'a>, Stop> {
         let f = Fresh { clone, at };
         f.remove();
         if let Some(p) = f.at.parent() {
@@ -152,7 +152,7 @@ impl<'a> Fresh<'a> {
         let o = git(clone, &["worktree", "add", "-q", "--detach", &at, commit]);
         if !o.ok {
             return Err(Stop::refuse(format!(
-                "land: a fresh worktree for the check could not be made ({}) - nothing landed",
+                "land: a fresh worktree of {commit} could not be made ({}) - nothing landed",
                 oneline(&o.stderr)
             )));
         }
