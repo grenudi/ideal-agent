@@ -1,0 +1,162 @@
+//! The commands land runs - git, gh, make - and how it waits. Every one is found on PATH, so a test stands its own
+//! `gh`, `git` or `sleep` in front of the real one (tests/land/*.sh).
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+/// What a command did: whether it succeeded, and what it printed (trailing newlines cut, as `$(...)` does).
+pub struct Out {
+    pub ok: bool,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+impl Out {
+    /// Both streams, as `2>&1` would give them.
+    pub fn both(&self) -> String {
+        match (self.stdout.is_empty(), self.stderr.is_empty()) {
+            (_, true) => self.stdout.clone(),
+            (true, false) => self.stderr.clone(),
+            (false, false) => format!("{}\n{}", self.stdout, self.stderr),
+        }
+    }
+}
+
+fn cut(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes)
+        .trim_end_matches('\n')
+        .to_string()
+}
+
+/// Runs `prog args` in `dir` with `env` added, and waits for it.
+pub fn run_env(prog: &str, args: &[&str], dir: &Path, env: &[(&str, &str)]) -> Out {
+    let mut c = Command::new(prog);
+    c.args(args).current_dir(dir).stdin(Stdio::null());
+    for (k, v) in env {
+        c.env(k, v);
+    }
+    match c.output() {
+        Ok(o) => Out {
+            ok: o.status.success(),
+            stdout: cut(&o.stdout),
+            stderr: cut(&o.stderr),
+        },
+        Err(e) => Out {
+            ok: false,
+            stdout: String::new(),
+            stderr: format!("{prog} did not start: {e}"),
+        },
+    }
+}
+
+pub fn run(prog: &str, args: &[&str], dir: &Path) -> Out {
+    run_env(prog, args, dir, &[])
+}
+
+/// git in `dir`.
+pub fn git(dir: &Path, args: &[&str]) -> Out {
+    run("git", args, dir)
+}
+
+/// git's answer, or nothing when it failed.
+pub fn git_says(dir: &Path, args: &[&str]) -> String {
+    let o = git(dir, args);
+    if o.ok {
+        o.stdout
+    } else {
+        String::new()
+    }
+}
+
+/// gh in `dir` (the GitHub token is in the environment: land puts it there at its start).
+pub fn gh(dir: &Path, args: &[&str]) -> Out {
+    run("gh", args, dir)
+}
+
+/// gh's answer, or nothing when it failed.
+pub fn gh_says(dir: &Path, args: &[&str]) -> String {
+    let o = gh(dir, args);
+    if o.ok {
+        o.stdout
+    } else {
+        String::new()
+    }
+}
+
+/// Runs a command with its output thrown away, killing it after `limit` seconds: its exit code, 124 when it was
+/// killed (as timeout(1) says it), 1 when it could not start.
+pub fn status_within(prog: &str, args: &[&str], dir: &Path, limit: Option<u64>) -> i32 {
+    let child = Command::new(prog)
+        .args(args)
+        .current_dir(dir)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+    let Ok(mut child) = child else { return 1 };
+    let Some(limit) = limit else {
+        return child.wait().ok().and_then(|s| s.code()).unwrap_or(1);
+    };
+    let end = Instant::now() + Duration::from_secs(limit);
+    loop {
+        match child.try_wait() {
+            Ok(Some(s)) => return s.code().unwrap_or(1),
+            Ok(None) if Instant::now() >= end => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return 124;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(_) => return 1,
+        }
+    }
+}
+
+/// Waits `secs` seconds through sleep(1), so that a test stands in for the time as it did for the shell land.
+pub fn pause(secs: u64) {
+    let slept = Command::new("sleep")
+        .arg(secs.to_string())
+        .stdin(Stdio::null())
+        .status();
+    if slept.is_err() {
+        std::thread::sleep(Duration::from_secs(secs));
+    }
+}
+
+/// One line from what a command printed: a stop of land says why, never hides git's or gh's reason.
+pub fn oneline(s: &str) -> String {
+    s.replace('\n', " ").chars().take(300).collect()
+}
+
+/// The identity a commit land makes itself is signed with: the clone's, else land's own.
+pub fn ident(dir: &Path) -> (String, String) {
+    let email = git_says(dir, &["config", "user.email"]);
+    let name = git_says(dir, &["config", "user.name"]);
+    (
+        if email.is_empty() {
+            "agent@creation-guidelines".into()
+        } else {
+            email
+        },
+        if name.is_empty() { "land".into() } else { name },
+    )
+}
+
+/// `git commit -qm MESSAGE` with land's identity when the clone has none.
+pub fn commit_all(dir: &Path, message: &str) -> bool {
+    let (email, name) = ident(dir);
+    git(dir, &["add", "-A"]).ok
+        && git(
+            dir,
+            &[
+                "-c",
+                &format!("user.email={email}"),
+                "-c",
+                &format!("user.name={name}"),
+                "commit",
+                "-qm",
+                message,
+            ],
+        )
+        .ok
+}

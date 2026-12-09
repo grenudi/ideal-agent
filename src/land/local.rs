@@ -1,0 +1,345 @@
+//! The local route (decision 2026-12-09-land-merges-locally-github-a-mirror): main moves here, to a tree checked
+//! here, and GitHub gets that same commit. Under the repository's landing lock, the branch is squashed onto
+//! origin/main; that tree is checked in a fresh worktree of its own with the toolchain the repository pins,
+//! running its `make land-check`, which must leave the tree as it found it; the commit says so in its trailers
+//! Checked-tree and Checked-with; it goes to the pull request's branch, the status land/check is posted on it,
+//! and then GitHub's main is moved to it - the pull request shows merged. On a failure nothing moves.
+use super::github;
+use super::proc::{git, git_says, oneline, pause, run, run_env, Out};
+use super::Stop;
+use std::fs::File;
+use std::os::unix::io::AsRawFd;
+use std::path::{Path, PathBuf};
+
+/// The commit status the local route posts: a repository whose main must be protected requires this context.
+pub const STATUS: &str = "land/check";
+
+/// The repository's landing lock: one lander per repository at a time, the others wait in line (flock on a file in
+/// its common git dir, so every worktree of the clone shares it). Let go when dropped, or when land ends.
+pub struct Lock {
+    _held: File,
+}
+
+impl Lock {
+    pub fn take(dir: &Path) -> Result<Lock, Stop> {
+        let common = common_dir(dir)?;
+        let path = common.join("land.lock");
+        let file = File::create(&path).map_err(|e| {
+            Stop::refuse(format!(
+                "land: cannot open the landing lock {} ({e}) - nothing landed",
+                path.display()
+            ))
+        })?;
+        let fd = file.as_raw_fd();
+        // SAFETY: flock on a file descriptor this File owns; it is let go when the File closes.
+        if unsafe { libc::flock(fd, libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+            println!("land: waiting for this repository's landing lock (another land holds it)");
+            // SAFETY: as above, blocking until the other lander lets go.
+            if unsafe { libc::flock(fd, libc::LOCK_EX) } != 0 {
+                return Err(Stop::refuse(format!(
+                    "land: the landing lock {} could not be taken - nothing landed",
+                    path.display()
+                )));
+            }
+        }
+        Ok(Lock { _held: file })
+    }
+}
+
+fn common_dir(dir: &Path) -> Result<PathBuf, Stop> {
+    let c = git_says(
+        dir,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    );
+    if c.is_empty() {
+        return Err(Stop::refuse("land: not in a clone - nothing landed"));
+    }
+    Ok(PathBuf::from(c))
+}
+
+/// Where the local route checks: a folder per clone under the cache - named by the clone's folder and a hash of
+/// its git dir, so two clones of one name never share it while each holds its own lock - with the worktree and the
+/// cargo target.
+fn place(dir: &Path) -> Result<PathBuf, Stop> {
+    use sha2::Digest;
+    let common = common_dir(dir)?;
+    let top = if common.file_name().is_some_and(|n| n == ".git") {
+        common.parent().unwrap_or(&common).to_path_buf()
+    } else {
+        common.clone()
+    };
+    let name = top
+        .file_name()
+        .map(|n| n.to_string_lossy().trim_end_matches(".git").to_string())
+        .unwrap_or_else(|| "repository".into());
+    let cache = std::env::var_os("XDG_CACHE_HOME")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
+        .unwrap_or_else(std::env::temp_dir);
+    let hash = sha2::Sha256::digest(common.to_string_lossy().as_bytes());
+    let short: String = hash.iter().take(6).map(|b| format!("{b:02x}")).collect();
+    Ok(cache.join("land").join(format!("{name}-{short}")))
+}
+
+/// The squash of `head` onto `main` (both commits, read once), as a tree: git merges the two in memory; a conflict
+/// refuses.
+fn merged_tree(dir: &Path, main: &str, head: &str) -> Result<String, Stop> {
+    let o = git(
+        dir,
+        &["merge-tree", "--write-tree", "--no-messages", main, head],
+    );
+    let tree = o.stdout.lines().next().unwrap_or("").to_string();
+    if !o.ok || tree.is_empty() {
+        let files: Vec<&str> = o.stdout.lines().skip(1).filter(|l| !l.is_empty()).collect();
+        return Err(Stop::refuse(format!("land: the branch conflicts with main (rebase on origin/main and land again) - nothing landed{}", if files.is_empty() { String::new() } else { format!(":\n{}", files.join("\n")) })));
+    }
+    Ok(tree)
+}
+
+/// A commit of `tree` on origin/main with `message`.
+fn commit_tree(dir: &Path, tree: &str, parent: &str, message: &str) -> Result<String, Stop> {
+    let (email, name) = super::proc::ident(dir);
+    let env = [
+        (
+            "GIT_AUTHOR_NAME",
+            std::env::var("GIT_AUTHOR_NAME").unwrap_or(name.clone()),
+        ),
+        (
+            "GIT_AUTHOR_EMAIL",
+            std::env::var("GIT_AUTHOR_EMAIL").unwrap_or(email.clone()),
+        ),
+        (
+            "GIT_COMMITTER_NAME",
+            std::env::var("GIT_COMMITTER_NAME").unwrap_or(name),
+        ),
+        (
+            "GIT_COMMITTER_EMAIL",
+            std::env::var("GIT_COMMITTER_EMAIL").unwrap_or(email),
+        ),
+    ];
+    let env: Vec<(&str, &str)> = env.iter().map(|(k, v)| (*k, v.as_str())).collect();
+    let o = run_env(
+        "git",
+        &["commit-tree", tree, "-p", parent, "-m", message],
+        dir,
+        &env,
+    );
+    if !o.ok || o.stdout.is_empty() {
+        return Err(Stop::refuse(format!(
+            "land: git commit-tree failed ({}) - nothing landed",
+            oneline(&o.stderr)
+        )));
+    }
+    Ok(o.stdout)
+}
+
+/// What the check ran with, for the Checked-with trailer.
+struct Checked {
+    with: String,
+}
+
+/// A fresh worktree of `commit`, removed when dropped.
+struct Fresh<'a> {
+    clone: &'a Path,
+    at: PathBuf,
+}
+
+impl<'a> Fresh<'a> {
+    fn add(clone: &'a Path, at: PathBuf, commit: &str) -> Result<Fresh<'a>, Stop> {
+        let f = Fresh { clone, at };
+        f.remove();
+        if let Some(p) = f.at.parent() {
+            let _ = std::fs::create_dir_all(p);
+        }
+        let at = f.at.to_string_lossy().to_string();
+        let o = git(clone, &["worktree", "add", "-q", "--detach", &at, commit]);
+        if !o.ok {
+            return Err(Stop::refuse(format!(
+                "land: a fresh worktree for the check could not be made ({}) - nothing landed",
+                oneline(&o.stderr)
+            )));
+        }
+        Ok(f)
+    }
+
+    fn remove(&self) {
+        let at = self.at.to_string_lossy().to_string();
+        git(self.clone, &["worktree", "remove", "--force", &at]);
+        let _ = std::fs::remove_dir_all(&self.at);
+        git(self.clone, &["worktree", "prune"]);
+    }
+}
+
+impl Drop for Fresh<'_> {
+    fn drop(&mut self) {
+        self.remove();
+    }
+}
+
+/// Runs the repository's land-check in a fresh worktree of the candidate: the toolchain its rust-toolchain file
+/// pins (rustup reads it there), cargo's target kept per repository so dependencies are not built again, and the
+/// tree left as it found it - a check that rewrites a tracked file (a Cargo.lock: cargo without --locked) fails.
+fn check(dir: &Path, candidate: &str, tree: &str) -> Result<Checked, Stop> {
+    let place = place(dir)?;
+    let fresh = Fresh::add(dir, place.join("check"), candidate)?;
+    let wt = fresh.at.as_path();
+    if !run("make", &["-n", "land-check"], wt).ok {
+        return Err(Stop::refuse("land: this repository declares no land-check (a Makefile target running its checks) - the local route has nothing to check; nothing landed"));
+    }
+    let target = place.join("target").to_string_lossy().to_string();
+    println!(
+        "land: checking the squash on origin/main (tree {}) in a fresh worktree: make land-check",
+        &tree[..12.min(tree.len())]
+    );
+    let o: Out = run_env(
+        "make",
+        &["-s", "land-check"],
+        wt,
+        &[("CARGO_TARGET_DIR", target.as_str())],
+    );
+    if !o.ok {
+        return Err(Stop::refuse(format!(
+            "land: make land-check failed on the merged tree - nothing landed:\n{}",
+            o.both()
+        )));
+    }
+    let left = git_says(wt, &["status", "--porcelain"]);
+    if !left.is_empty() {
+        return Err(Stop::refuse(format!("land: make land-check changed the tree it checked - a check must leave it as it found it (cargo --locked) - nothing landed:\n{left}")));
+    }
+    let mut with = "make land-check, a fresh worktree".to_string();
+    if wt.join("rust-toolchain.toml").is_file() || wt.join("rust-toolchain").is_file() {
+        let rustc = run("rustc", &["--version"], wt);
+        if rustc.ok {
+            with.push_str(&format!(", {}", rustc.stdout));
+        }
+    }
+    println!("land: make land-check passed on the merged tree ({with})");
+    Ok(Checked { with })
+}
+
+/// The landing's message: the conventional title, the PR's body, who landed it, and what was checked.
+fn message(title: &str, body: &str, tree: &str, with: &str) -> String {
+    format!(
+        "{title}\n\n{}\nChecked-tree: {tree}\nChecked-with: {with}\n",
+        body.trim_start()
+    )
+}
+
+/// Whether the repository here declares `make land-check`: asked before anything is pushed.
+pub fn declares_check(dir: &Path) -> bool {
+    dir.join("Makefile").is_file() && run("make", &["-n", "land-check"], dir).ok
+}
+
+/// Lands pull request `pr` of branch `b` by the local route: the commit main was moved to.
+pub fn land(dir: &Path, b: &str, pr: &str, landed_by: &str) -> Result<String, Stop> {
+    let _lock = Lock::take(dir)?;
+    if !git(dir, &["fetch", "-q", "origin", "main"]).ok {
+        return Err(Stop::refuse(
+            "land: git fetch origin main failed - nothing landed",
+        ));
+    }
+    let main = git_says(dir, &["rev-parse", "origin/main"]);
+    let head = git_says(dir, &["rev-parse", "HEAD"]);
+    let tree = merged_tree(dir, &main, &head)?;
+    if tree == git_says(dir, &["rev-parse", &format!("{main}^{{tree}}")]) {
+        return Err(Stop::refuse(
+            "land: the branch changes nothing on origin/main - nothing to land",
+        ));
+    }
+    let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
+    let checked = check(dir, &candidate, &tree)?;
+    let title = github::squash_title(dir, pr).unwrap_or_else(|| {
+        git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
+    });
+    let body = github::squash_body(dir, pr, landed_by);
+    let landed = commit_tree(
+        dir,
+        &tree,
+        &main,
+        &message(&title, &body, &tree, &checked.with),
+    )?;
+    let lease = format!("--force-with-lease=refs/heads/{b}:{head}");
+    let o = git(
+        dir,
+        &[
+            "push",
+            "-q",
+            &lease,
+            "origin",
+            &format!("{landed}:refs/heads/{b}"),
+        ],
+    );
+    if !o.ok {
+        return Err(Stop::refuse(format!(
+            "land: the checked commit could not be pushed to {b} ({}) - nothing landed",
+            oneline(&o.stderr)
+        )));
+    }
+    let path = format!("repos/{{owner}}/{{repo}}/statuses/{landed}");
+    let description = format!("checked here: {}", checked.with);
+    let description: String = description.chars().take(140).collect();
+    let o = super::proc::gh(
+        dir,
+        &[
+            "api",
+            "-X",
+            "POST",
+            &path,
+            "-f",
+            "state=success",
+            "-f",
+            &format!("context={STATUS}"),
+            "-f",
+            &format!("description={description}"),
+        ],
+    );
+    if !o.ok {
+        return Err(Stop::refuse(format!("land: GitHub refused the status {STATUS} on {} ({}) - main not moved; the pull request's branch holds the checked commit", &landed[..7], oneline(&o.both()))));
+    }
+    let o = git(
+        dir,
+        &["push", "-q", "origin", &format!("{landed}:refs/heads/main")],
+    );
+    if !o.ok {
+        return Err(Stop::refuse(format!("land: GitHub's main did not take the checked commit ({}) - main moved by another hand, or a rule refused it; main not moved, the pull request's branch holds the checked squash: land again", oneline(&o.stderr))));
+    }
+    println!(
+        "land: main moved to {} - checked here, status {STATUS} posted",
+        &landed[..7]
+    );
+    let mut merged = false;
+    for _ in 0..15 {
+        if github::state(dir, pr) == "MERGED" {
+            merged = true;
+            break;
+        }
+        pause(2);
+    }
+    if merged {
+        if !git(dir, &["push", "-q", "origin", "--delete", b]).ok {
+            println!("land: the branch {b} was not deleted on GitHub");
+        }
+    } else {
+        println!("land: GitHub does not show {pr} merged yet - main holds the change; its branch {b} is kept");
+    }
+    Ok(landed)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_trailers_close_the_message() {
+        let m = super::message(
+            "feat: a (#3)",
+            "a body\n\nLanded-by: x",
+            "abc",
+            "make land-check",
+        );
+        assert_eq!(
+            m,
+            "feat: a (#3)\n\na body\n\nLanded-by: x\nChecked-tree: abc\nChecked-with: make land-check\n"
+        );
+    }
+}

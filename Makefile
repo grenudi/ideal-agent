@@ -5,7 +5,7 @@ TAD ?= tad
 # The format of the rendered pages: md (the default), rst, or both as md,rst.
 export DOCS_FORMAT ?= md
 
-.PHONY: setup check canon render sql verify
+.PHONY: setup check canon render sql verify land-check
 setup:            ## install tad from its pinned release (its checksum checked)
 	./scripts/install-tad.sh
 	$(TAD) engine
@@ -25,3 +25,11 @@ verify: check     ## what CI runs: data is valid and canonical, docs are fresh
 	  echo "data/ or docs/ was not canonical/fresh and has been rewritten. Review and commit:"; \
 	  diff <(echo "$$before") <(echo "$$after") || true; exit 1; \
 	fi; echo "verify: data canonical, docs fresh"
+land-check: verify ## what land runs on the merged tree before main moves (land --route local): CI's jobs, here
+	cargo fmt --check
+	cargo clippy --all-targets --locked -- -D warnings
+	cargo test --locked
+	cargo run --locked --quiet -- layout-check
+	for f in skills/*/SKILL.md agents/*.md; do head -n 5 "$$f" | grep -q '^name: ' && head -n 5 "$$f" | grep -q '^description: ' || { echo "$$f has no name or description"; exit 1; }; done
+	sh -n scripts/ideal-agent && sh -n scripts/install-tad.sh && sh -n scripts/land && shellcheck scripts/ideal-agent scripts/install-tad.sh scripts/land
+	sh bin/check-licences.sh

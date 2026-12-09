@@ -266,13 +266,14 @@ dependencies = [
 
 [[package]]
 name = "ideal-agent"
-version = "0.3.108"
+version = "0.3.109"
 dependencies = [
  "anyhow",
  "argenv",
  "argenv-resolve",
  "clojure-reader",
  "jsonschema",
+ "libc",
  "serde",
  "serde_json",
  "serde_norway",

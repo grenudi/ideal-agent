@@ -112,6 +112,14 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
         "2026-12-03-an-answer-comes-from-the-thing-or-its-one-origin",
         "grenudi/one-research",
     ),
+    (
+        "2026-12-09-land-merges-locally-github-a-mirror",
+        "grenudi/one-research",
+    ),
+    (
+        "2026-12-09-land-and-its-check-are-one-rust-program",
+        "grenudi/one-research",
+    ),
 ];
 
 /// The generated module, relative to the root.

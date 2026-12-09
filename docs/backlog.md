@@ -1742,3 +1742,25 @@ Needs
 
 Proof
 : ideal-agent schemas on a refused tables.toml names tad-engine and schema-of-the-declaration; an unknown one says to record its producer
+
+
+<a id="land-merges-locally"></a>
+### land merges locally: land in Rust in ideal-agent, the squash on origin/main checked in a fresh worktree under a per-repository lock, trailers and status land/check, then GitHub's main moved to it
+
+Status
+: in-progress
+
+Note
+: Taken from grenudi/one-research (item land-merges-locally, decision 2026-12-09-land-merges-locally-github-a-mirror; it folds lab-tools' land-moves-into-rust; the author's go: turn 2026-12-08-233952). Built on branch builder/land-merges-locally: ideal-agent land, the shell land's tests carried over and passing, the local route's test; the rulesets probe settled (research land-protected-main-status).
+
+About
+: land
+
+Opened
+: 2026-12-08
+
+Needs
+: build
+
+Proof
+: one-research's research/github-as-a-mirror/2026-12-08/landed-checked: main_moved_only_to_a_checked_tree; tests/land.rs

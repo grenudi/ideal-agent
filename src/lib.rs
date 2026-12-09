@@ -8,6 +8,7 @@ pub mod idea;
 pub mod ideas;
 pub mod ide_hint;
 pub mod ide_use;
+pub mod land;
 pub mod layout;
 pub mod moments;
 pub mod practices;

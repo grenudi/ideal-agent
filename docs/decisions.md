@@ -2415,3 +2415,34 @@ Scope
 
 Tracked by
 : data-schemas-owners
+
+
+<a id="2026-12-09-land-is-ideal-agents-verb"></a>
+### 2026-12-09-land-is-ideal-agents-verb
+
+Date
+: 2026-12-08
+
+Brief
+: land is ideal-agent's verb: two routes, github until local is proven per repository (--route, git config land.route), the shell land kept installed until the switch
+
+Decision
+: land moves into ideal-agent's program as the command land (src/land.rs), carrying every step of lab-machine's shell land and its tests (tests/land/*.sh, run by tests/land.rs against the built program). Two routes: github - the shell land's, GitHub's checks and squash merge; local - under the repository's lock, the squash on origin/main checked in a fresh worktree by its make land-check, trailers Checked-tree and Checked-with, the commit pushed to the PR branch, status land/check posted, GitHub's main moved to it. The route is --route, else the clone's git config land.route, else github: a repository switches once its land-check is declared and a landing by it is read back. The lab machine installs it as it installs land: scripts/land, a shim rendered with the version by ideal-agent adapter, copied at a rev by lab.toml; it runs this version's program, built once with cargo from the tag vVERSION that land --tag puts on the release. Until lab-machine's pin moves to it, the shell land stays ~/.local/bin/land and the new one is run as scripts/land or ideal-agent land.
+
+Why
+: The author's go (turn 2026-12-08-233952) on one-research's decisions 2026-12-09-land-merges-locally-github-a-mirror and 2026-12-09-land-and-its-check-are-one-rust-program. Research land-protected-main-status: a protected main takes the local route's commit and refuses one without the status. The brief: keep the old route working until the new one is proven, the old shell land kept installed beside it until the switch.
+
+Rejected
+: A route chosen by a tracked file in each repository: a change to every repository before the route is proven; checks-declared-once will declare the checks, and the switch can move there. Parsing a repeated --manual by hand: practice 43; argenv 0.4 declares a repeatable flag only as a list of allowed tokens, so --manual takes one action (a gap sent to argenv's owner). A separate binary beside ideal-agent: a second program to build and pin for one verb. Porting the shell tests to Rust now: running the very same scripts against the new program proves it does what the shell land did; they move to Rust once the shell land is retired.
+
+About
+: land
+
+Research
+: land-protected-main-status
+
+Scope
+: land and the repositories it lands in; lab-machine's [tools.land] pin; every session that lands
+
+Tracked by
+: land-merges-locally

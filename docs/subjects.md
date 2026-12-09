@@ -91,3 +91,10 @@ What
 
 What
 : Every data file our projects write names a schema generated from the types that write it; how it is generated, named, served and checked, and how the practice reaches agents
+
+
+<a id="land"></a>
+### land
+
+What
+: How a change reaches main: ideal-agent's land command (src/land.rs) - its guards, its two routes (GitHub's checks and merge, or checked here on the merged tree and GitHub's main moved to it), its lock and its tests

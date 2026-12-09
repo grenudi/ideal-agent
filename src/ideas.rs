@@ -651,6 +651,13 @@ pub const D_2026_12_08_SCHEMA_FROM_TYPES_ITS_OWN_CRATE: Idea = Idea {
     stamp: "a5b8413f364ff48d",
 };
 
+/// land is ideal-agent's verb: two routes, github until local is proven per repository (--route, git config land.route), the shell land kept installed until the switch
+pub const D_2026_12_09_LAND_IS_IDEAL_AGENTS_VERB: Idea = Idea {
+    id: "2026-12-09-land-is-ideal-agents-verb",
+    table: "decisions",
+    stamp: "49a2d651a2a93a7c",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

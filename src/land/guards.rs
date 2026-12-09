@@ -1,0 +1,381 @@
+//! What land refuses before anything is pushed (poka-yoke: the tool makes the mistake impossible instead of
+//! asking for care): work done by hand not recorded, a change without its glimpse, a change that puts back what
+//! main changed or takes out what main landed lately, a workflow actionlint refuses, a title that is not a
+//! conventional commit. Each carried over from the shell land, its tests with it (tests/land/guard.sh).
+use super::proc::{commit_all, git, git_says, run_env};
+use super::Stop;
+use std::collections::BTreeSet;
+use std::path::Path;
+
+/// `^[a-z]+(\([a-z0-9._/-]+\))?!?: .+` - a conventional commit title (the guard and the squash title read it alike).
+pub fn conventional(t: &str) -> bool {
+    let b = t.as_bytes();
+    let mut i = 0;
+    while i < b.len() && b[i].is_ascii_lowercase() {
+        i += 1;
+    }
+    if i == 0 {
+        return false;
+    }
+    if b.get(i) == Some(&b'(') {
+        let start = i + 1;
+        let mut j = start;
+        while j < b.len()
+            && (b[j].is_ascii_lowercase() || b[j].is_ascii_digit() || b"._/-".contains(&b[j]))
+        {
+            j += 1;
+        }
+        if j == start || b.get(j) != Some(&b')') {
+            return false;
+        }
+        i = j + 1;
+    }
+    if b.get(i) == Some(&b'!') {
+        i += 1;
+    }
+    b.get(i) == Some(&b':') && b.get(i + 1) == Some(&b' ') && b.len() > i + 2
+}
+
+/// `--manual "ACTION"`: each recorded with `ocoeco manual` in the same change, then committed.
+pub fn record_manual(dir: &Path, branch: &str, hands: &[String]) -> Result<(), Stop> {
+    if hands.is_empty() {
+        return Ok(());
+    }
+    for a in hands.iter().filter(|a| !a.is_empty()) {
+        let o = run_env("ocoeco", &["manual", a], dir, &[("OCOECO_CHANGE", branch)]);
+        if !o.ok {
+            return Err(Stop::refuse("land: manual work not recorded - nothing landed (a repository without a manual_work table lands with --no-manual)"));
+        }
+    }
+    if commit_all(dir, "docs: manual work recorded") {
+        println!("land: manual work recorded in this change");
+    }
+    Ok(())
+}
+
+/// A change carries its glimpses: in a repository that records them (oco.toml's `glimpses = "FILE"`), every change
+/// says what was done, each linked by a `Glimpse:` trailer to a row of that file.
+pub fn glimpses(dir: &Path) -> Result<(), Stop> {
+    let Ok(oco) = std::fs::read_to_string(dir.join("oco.toml")) else {
+        return Ok(());
+    };
+    let Some(file) = oco.lines().find_map(|l| {
+        l.strip_prefix("glimpses = \"")
+            .and_then(|r| r.strip_suffix('"'))
+            .filter(|v| !v.is_empty() && !v.contains('"') && !v.contains('@'))
+    }) else {
+        return Ok(());
+    };
+    let log = git_says(dir, &["log", "--format=%B", "origin/main..HEAD"]);
+    let ids: BTreeSet<&str> = log
+        .lines()
+        .filter_map(|l| l.strip_prefix("Glimpse: "))
+        .collect();
+    if ids.is_empty() {
+        return Err(Stop::refuse("land: this change carries no glimpse - say what was done (ocoeco glimpse \"...\"), then commit with ocoeco commit - nothing pushed"));
+    }
+    let rows = std::fs::read_to_string(dir.join(file)).unwrap_or_default();
+    for g in ids {
+        if !rows.contains(&format!("\"id\":\"{g}\"")) {
+            return Err(Stop::refuse(format!(
+                "land: the glimpse {g} is not in {file} - nothing pushed"
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn exists(dir: &Path, rev: &str) -> bool {
+    git(dir, &["rev-parse", "-q", "--verify", rev]).ok
+}
+
+fn lines_of(dir: &Path, rev_path: &str) -> Option<BTreeSet<String>> {
+    let o = git(dir, &["show", rev_path]);
+    o.ok.then(|| o.stdout.lines().map(String::from).collect())
+}
+
+fn long(l: &str) -> bool {
+    l.chars().count() >= 8
+}
+
+/// A change that puts back what main changed since its branch was cut: for each file the change modifies, a line
+/// main dropped since the merge base that the change still carries and main no longer has.
+pub fn puts_back(dir: &Path, revert_ok: bool) -> Result<(), Stop> {
+    if revert_ok || !exists(dir, "origin/main") {
+        return Ok(());
+    }
+    let base = git(dir, &["merge-base", "origin/main", "HEAD"]);
+    if !base.ok || base.stdout == git_says(dir, &["rev-parse", "origin/main"]) {
+        return Ok(());
+    }
+    let base = base.stdout;
+    let mut reverted = Vec::new();
+    for f in git_says(
+        dir,
+        &["diff", "--name-only", "--diff-filter=M", &base, "HEAD"],
+    )
+    .lines()
+    {
+        if git(dir, &["diff", "--quiet", &base, "origin/main", "--", f]).ok {
+            continue;
+        }
+        let diff = git_says(
+            dir,
+            &["diff", "-U0", "--no-color", &base, "origin/main", "--", f],
+        );
+        let head = lines_of(dir, &format!("HEAD:{f}")).unwrap_or_default();
+        let main = lines_of(dir, &format!("origin/main:{f}")).unwrap_or_default();
+        let dropped = diff
+            .lines()
+            .filter(|l| !l.starts_with("--- "))
+            .filter_map(|l| l.strip_prefix('-'));
+        if dropped
+            .filter(|l| long(l))
+            .any(|l| head.contains(l) && !main.contains(l))
+        {
+            reverted.push(f.to_string());
+        }
+    }
+    if reverted.is_empty() {
+        return Ok(());
+    }
+    Err(Stop::refuse(format!("land: this change puts back lines that main changed since it was cut (rebase on origin/main, read git diff --stat origin/main...HEAD; LAND_REVERT_OK=1 if meant) - nothing pushed:\n{}", reverted.join("\n"))))
+}
+
+/// The lines a diff takes out with nothing put in their place (a hunk `@@ -a,b +c,0 @@`).
+fn purely_removed(diff: &str) -> Vec<&str> {
+    let mut pure = false;
+    let mut out = Vec::new();
+    for l in diff.lines() {
+        if let Some(h) = l.strip_prefix("@@ -") {
+            // past "-a,b +c": what is left starts ",0 " when nothing was put in
+            let after_minus = h.split_once(" +").map(|(_, r)| r).unwrap_or("");
+            let rest = after_minus.trim_start_matches(|c: char| c.is_ascii_digit());
+            pure = rest.starts_with(",0 ");
+            continue;
+        }
+        if l.starts_with("--- ") {
+            continue;
+        }
+        if let Some(r) = l.strip_prefix('-') {
+            if pure {
+                out.push(r);
+            }
+        }
+    }
+    out
+}
+
+/// A change built on a stale tree takes recent landings back out: its own diff removes lines, deletes or re-adds
+/// files that main gained in its last `window` commits. A `Takes-out: PATH` line in a commit message names a file
+/// taken out on purpose; a Cargo.lock changed beside a Cargo.toml in its folder or under it follows the manifest.
+pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> {
+    if revert_ok || !exists(dir, "origin/main") {
+        return Ok(());
+    }
+    let base = git(dir, &["merge-base", "origin/main", "HEAD"]);
+    if !base.ok {
+        return Ok(());
+    }
+    let base = base.stdout;
+    let recent = {
+        let r = git(
+            dir,
+            &[
+                "rev-parse",
+                "-q",
+                "--verify",
+                &format!("origin/main~{window}"),
+            ],
+        );
+        if r.ok {
+            r.stdout
+        } else {
+            git_says(dir, &["rev-list", "--max-parents=0", "origin/main"])
+                .lines()
+                .last()
+                .unwrap_or("")
+                .to_string()
+        }
+    };
+    let span = format!("{recent}..origin/main");
+    let log = git_says(dir, &["log", "--format=%B", &format!("{base}..HEAD")]);
+    let declared: BTreeSet<&str> = log
+        .lines()
+        .filter_map(|l| l.strip_prefix("Takes-out: "))
+        .collect();
+    let changed = git_says(dir, &["diff", "--name-only", &base, "HEAD"]);
+    let manifests: Vec<&str> = changed
+        .lines()
+        .filter(|f| *f == "Cargo.toml" || f.ends_with("/Cargo.toml"))
+        .collect();
+    let mut taken = Vec::new();
+    for line in git_says(
+        dir,
+        &["diff", "--name-status", "--no-renames", &base, "HEAD"],
+    )
+    .lines()
+    {
+        let Some((st, f)) = line.split_once('\t') else {
+            continue;
+        };
+        if declared.contains(f) {
+            continue;
+        }
+        if st == "M" && f == "Cargo.lock" && !manifests.is_empty() {
+            continue;
+        }
+        if st == "M" && f.ends_with("/Cargo.lock") {
+            let folder = &f[..f.len() - "Cargo.lock".len()];
+            if manifests.iter().any(|m| m.starts_with(folder)) {
+                continue;
+            }
+        }
+        let touched_by = |filter: &str| {
+            !git_says(dir, &["log", filter, "--format=%h", "-1", &span, "--", f]).is_empty()
+        };
+        match st {
+            "D" if touched_by("--diff-filter=A") => {
+                taken.push(format!("{f} (deleted; main added it recently)"))
+            }
+            "A" if touched_by("--diff-filter=D") => {
+                taken.push(format!("{f} (added back; main deleted it recently)"))
+            }
+            "M" => {
+                let added_diff = git_says(
+                    dir,
+                    &["diff", "-U0", "--no-color", &recent, "origin/main", "--", f],
+                );
+                let main_added: BTreeSet<&str> = added_diff
+                    .lines()
+                    .filter(|l| !l.starts_with("+++ "))
+                    .filter_map(|l| l.strip_prefix('+'))
+                    .collect();
+                let own = git_says(dir, &["diff", "-U0", "--no-color", &base, "HEAD", "--", f]);
+                let n = purely_removed(&own)
+                    .into_iter()
+                    .filter(|l| long(l) && main_added.contains(l))
+                    .count();
+                if n >= 3 {
+                    taken.push(format!("{f} ({n} lines main added recently are removed)"));
+                }
+            }
+            _ => {}
+        }
+    }
+    if taken.is_empty() {
+        return Ok(());
+    }
+    Err(Stop::refuse(format!("land: this change takes out what main landed in its last {window} commits - a branch on a stale tree? (rebase on origin/main and read git diff --stat origin/main...HEAD; a file taken out on purpose is named by a `Takes-out: PATH` line in a commit message, or LAND_REVERT_OK=1 for all) - nothing pushed:\n{}", taken.join("\n"))))
+}
+
+/// A workflow the change touches passes actionlint (where actionlint is installed); every commit title is a
+/// conventional commit of at most 100 characters, of the standard types where the repository has commitlint.
+pub fn workflows_and_titles(dir: &Path) -> Result<(), Stop> {
+    if !exists(dir, "origin/main") {
+        return Ok(());
+    }
+    let wf: Vec<String> = git_says(
+        dir,
+        &[
+            "diff",
+            "--name-only",
+            "--diff-filter=d",
+            "origin/main...HEAD",
+        ],
+    )
+    .lines()
+    .filter(|f| {
+        f.starts_with(".github/workflows/") && (f.ends_with(".yml") || f.ends_with(".yaml"))
+    })
+    .map(String::from)
+    .collect();
+    if !wf.is_empty() && super::proc::run("sh", &["-c", "command -v actionlint"], dir).ok {
+        let mut args = vec!["-shellcheck="];
+        args.extend(wf.iter().map(String::as_str));
+        let ok = std::process::Command::new("actionlint")
+            .args(&args)
+            .current_dir(dir)
+            .status()
+            .is_ok_and(|s| s.success());
+        if !ok {
+            return Err(Stop::refuse(
+                "land: a workflow does not pass actionlint - nothing pushed",
+            ));
+        }
+    }
+    let strict = std::fs::read_dir(dir).is_ok_and(|rd| {
+        rd.flatten().any(|e| {
+            let n = e.file_name().to_string_lossy().to_string();
+            n.starts_with("commitlint.config.") || n.starts_with(".commitlintrc")
+        })
+    });
+    let mut bad = Vec::new();
+    for t in git_says(dir, &["log", "--format=%s", "origin/main..HEAD"]).lines() {
+        let n = t.chars().count();
+        if n > 100 {
+            bad.push(format!(
+                "a commit title is {n} characters, at most 100: {t}"
+            ));
+            continue;
+        }
+        if !conventional(t) {
+            bad.push(format!("not a conventional commit title: {t}"));
+            continue;
+        }
+        if strict {
+            let ty = t.split(['(', ':', '!']).next().unwrap_or("");
+            const STANDARD: &[&str] = &[
+                "build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert",
+                "style", "test",
+            ];
+            if !STANDARD.contains(&ty) {
+                bad.push(format!(
+                    "this repository allows the standard commit types only, not '{ty}': {t}"
+                ));
+            }
+        }
+    }
+    if bad.is_empty() {
+        return Ok(());
+    }
+    Err(Stop::refuse(format!(
+        "land: {} - nothing pushed",
+        bad.join("\n")
+    )))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conventional_titles_as_the_shell_regex_reads_them() {
+        for t in [
+            "feat: a",
+            "fix(x): y",
+            "feat(a.b/c-d_e): z",
+            "feat!: breaking",
+            "fix(x)!: y",
+        ] {
+            assert!(conventional(t), "{t}");
+        }
+        for t in [
+            "builder/x-y",
+            "Feat: a",
+            "feat:a",
+            "feat: ",
+            "feat(): a",
+            "feat(X): a",
+            ": a",
+        ] {
+            assert!(!conventional(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn purely_removed_lines_only() {
+        let d = "--- a/y\n+++ b/y\n@@ -1,2 +0,0 @@\n-gone one\n-gone two\n@@ -5 +3 @@\n-changed\n+changed again\n";
+        assert_eq!(purely_removed(d), vec!["gone one", "gone two"]);
+    }
+}

@@ -1179,3 +1179,25 @@ Found
 
 About
 : data-schemas
+
+
+<a id="land-protected-main-status"></a>
+### land-protected-main-status
+
+Date
+: 2026-12-08
+
+Brief
+: A main protected by a ruleset or branch protection requiring land/check from any source takes land's local route, and refuses a commit without the status
+
+Question
+: Do GitHub's rulesets and branch protection accept a push of a commit that already carries our own status, and refuse one without it?
+
+Found
+: Probed 2026-12-09 on a throwaway repository made and removed for it. Private on the free plan: neither rulesets nor protection can be set (403). Public: a ruleset requiring land/check (any source, strict) accepted land --route local's push of the checked commit, the PR showed MERGED with our commit as its merge commit; an unchecked commit moved by the API was refused (422 'Required status check land/check is expected') and accepted once the status was posted. Classic protection (strict, admins enforced) accepted the same. A check pinned to an app (argenv's, app 15368) is not met by our status.
+
+About
+: land
+
+Material
+: research/land/2026-12-09/

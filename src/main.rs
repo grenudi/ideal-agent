@@ -18,6 +18,10 @@ fn run() -> Result<()> {
     let Some(command) = cli::command_asked() else {
         return Ok(());
     };
+    if command == Command::Land {
+        // land resolves its own inputs, after its --help
+        return cli::land();
+    }
     let given = cli::Given::resolve();
     match command {
         Command::Guard => cli::guard(),
@@ -36,6 +40,7 @@ fn run() -> Result<()> {
         Command::Adapter => cli::adapter(&given),
         Command::Schemas => cli::schemas(&given),
         Command::Completions => cli::completions(&given),
+        Command::Land => cli::land(),
         Command::Man => cli::man(&given),
     }
 }

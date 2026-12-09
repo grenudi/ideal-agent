@@ -783,3 +783,104 @@ fn all_practices(text: &str, source: &str) -> String {
         practices::render_within(text, source, None, room)
     )
 }
+
+/// land: the current branch to main by its route (src/land.rs), its inputs read from the invocation as the
+/// contract declares them. A stop says why and exits with its code; nothing else is printed of it.
+pub fn land() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().skip(1).any(|a| a == "-h" || a == "--help") {
+        print!("{}", land_help());
+        return Ok(());
+    }
+    let resolved = Invocation {
+        args: &args,
+        env: &ProcessEnv,
+    }
+    .resolve(&Contract::records());
+    handle_problems(
+        &lint(&Contract::records(), &resolved),
+        OnProblems::FailOnError,
+    );
+    let get = |input: &Input<String, Command>| {
+        input
+            .get_from_or_default(&resolved)
+            .filter(|v| !v.is_empty())
+    };
+    let home = get(&Contract::HOME).map(PathBuf::from);
+    // the token gh is given: the one in the environment, else the owner's file - read, never printed
+    if get(&Contract::GH_TOKEN).is_none() {
+        if let Some(t) = home
+            .as_ref()
+            .and_then(|h| std::fs::read_to_string(h.join(".config/ideal-agent/token")).ok())
+        {
+            std::env::set_var("GH_TOKEN", t.trim());
+        }
+    }
+    // argenv 0.4 keeps the last of a repeated --manual and drops an empty one: refused, not lost silently
+    let manuals: Vec<&String> = args
+        .iter()
+        .zip(args.iter().skip(1))
+        .filter(|(flag, _)| *flag == "--manual")
+        .map(|(_, v)| v)
+        .collect();
+    if manuals.len() > 1 || manuals.iter().any(|v| v.is_empty()) {
+        eprintln!("land: --manual takes one action, not empty, e.g. --manual \"patch source code by matching text\" (more than one: land once per action)");
+        std::process::exit(2);
+    }
+    let release = get(&Contract::LAND_RELEASE);
+    // seconds; 0 is no limit, as timeout(1) reads it
+    let secs = |input: &Input<String, Command>| {
+        get(input)
+            .and_then(|v| v.parse::<u64>().ok())
+            .filter(|s| *s > 0)
+    };
+    let options = ideal_agent::land::Options {
+        dir: get(&Contract::LAND_DIR).map_or_else(|| PathBuf::from("."), PathBuf::from),
+        release_only: get(&Contract::LAND_RELEASE_ONLY).is_some_and(|v| v == "true"),
+        tag: get(&Contract::LAND_TAG),
+        move_tag: get(&Contract::LAND_MOVE),
+        manual: get(&Contract::LAND_MANUAL).into_iter().collect(),
+        route: get(&Contract::LAND_ROUTE).and_then(|r| ideal_agent::land::Route::parse(&r)),
+        landed_by: get(&Contract::AGENT_NAME).unwrap_or_else(|| "unknown".into()),
+        release: release.as_deref().is_none_or(|v| v == "1"),
+        release_said: release.unwrap_or_default(),
+        revert_ok: get(&Contract::LAND_REVERT_OK).as_deref() == Some("1"),
+        revert_window: get(&Contract::LAND_REVERT_WINDOW)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(20),
+        regen: get(&Contract::LAND_REGEN).as_deref() != Some("0"),
+        waits: ideal_agent::land::github::Waits {
+            stuck_after: secs(&Contract::LAND_STUCK_AFTER),
+            cancel_wait: secs(&Contract::LAND_CANCEL_WAIT).unwrap_or(120),
+        },
+    };
+    if let Err(stop) = ideal_agent::land::land(&options) {
+        eprintln!("{}", stop.said);
+        std::process::exit(stop.code);
+    }
+    Ok(())
+}
+
+/// land's help: its line of the contract, and each of its inputs.
+fn land_help() -> String {
+    let mut s = format!(
+        "ideal-agent land [OPTIONS] [REPO_DIR]\n\n{}\n\n",
+        Command::Land.summary()
+    );
+    for r in Contract::records() {
+        if !r.subcommands.iter().any(|c| c == "land") {
+            continue;
+        }
+        let how = match (&r.arg, &r.env) {
+            (Some(a), _) if a.position.is_some() => a.value_name.clone().unwrap_or_default(),
+            (Some(a), _) => format!("--{}", a.long.clone().unwrap_or_default()),
+            (None, Some(e)) => format!("${}", e.name),
+            _ => r.key.clone(),
+        };
+        s.push_str(&format!(
+            "  {how}\n      {}\n",
+            r.summary.clone().unwrap_or_default()
+        ));
+    }
+    s
+}
