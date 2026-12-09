@@ -1836,3 +1836,22 @@ Needs
 
 Proof
 : ideal-agent land --manual a --manual 'b c' records both actions (tests/land, a case to write)
+
+
+<a id="checks-declared-prereqs"></a>
+### checks-declared accepts make T where T is a prerequisite of land-check, so a repository with required per-job contexts keeps its jobs without repeating the whole check
+
+Status
+: open
+
+Note
+: Raised 2026-12-09 by argenv's lane owner (lc-a-o), from builder--ideal-agent--checks-declared-once's answer (one-research backlog checks-declared-once): ideal-agent checks-declared --check (0.3.110) accepts only the exact step make land-check. argenv's main requires 4 contexts from GitHub Actions (build, test, lint; minimum supported Rust version; independent schema conformance; conventional commit format), so its jobs keep their names; each running make land-check would repeat the whole check 3 times, and the MSRV job runs another toolchain, on which land-check as a whole is not the check. Asked: a step make T is not a second list when T is land-check or one of its prerequisites (read from the Makefile, transitively). argenv's builder (b-ae-cdo) waits on it: argenv-opencommons/argenv backlog checks-declared-once.
+
+Opened
+: 2026-12-09
+
+Needs
+: build
+
+Proof
+: a repository whose land-check: lint test msrv and whose jobs run make lint, make test, make msrv passes checks-declared --check; a job running make other (not a prerequisite) is flagged
