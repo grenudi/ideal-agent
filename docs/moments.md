@@ -91,3 +91,44 @@ Once
 
 Why
 : Research data-schemas (2026-12-08): 35 of 772 of our data files named a schema; the practice was nowhere at the act, so each project reinvented it or skipped it.
+
+
+<a id="session-titled-at-start"></a>
+### session-titled-at-start
+
+Event
+: after-tool
+
+Tools
+: mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session
+
+Says
+: A session is titled ABBR--ROLE--DOMAIN--PURPOSE, as `ikb name --role R --purpose ID [--domain D]` prints it in the base it answers in (b-rio-pp--builder--rust-ide-one--pacman-packages); its handle is the ABBR, its Name: ROLE--DOMAIN--PURPOSE. If the session just started is titled otherwise, set it now (set_session_title), and give its brief the same name.
+
+Practice
+: 31-ask-what-fits
+
+Once
+: every
+
+Why
+: Research names-reach-the-adapter (2026-12-09): practice 31 said once at the first prompt was gone by the start - lc-gr-o--lane-coordinator--git-rhizoid--owner started "rhizoid builder: follow matches idealkb 0.36.2".
+
+
+<a id="peers-named-by-link"></a>
+### peers-named-by-link
+
+Event
+: after-tool
+
+Tools
+: SendMessage|mcp__ccd_session_mgmt__send_message|mcp__ccd_session__start_session
+
+Says
+: Name a session by its title, linked: [ABBR--ROLE--DOMAIN--PURPOSE](#local_ID), the id from the linked-sessions note or list_sessions - in messages, reports and briefs alike; never in plain words ("rhizoid's owner") or by an old short handle the app still shows.
+
+Once
+: session
+
+Why
+: Research names-reach-the-adapter (2026-12-09): the coordinator named peers in plain words, and agents took up the app's pre-2026-12-07 handles (rhizoid-coordinator, ikb-cli); no way of ours said to link a session.

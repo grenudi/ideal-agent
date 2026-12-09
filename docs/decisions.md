@@ -2499,3 +2499,28 @@ About
 
 Tracked by
 : land-replaces-the-shell
+
+
+<a id="2026-12-09-names-said-at-the-act"></a>
+### 2026-12-09-names-said-at-the-act
+
+Date
+: 2026-12-09
+
+Brief
+: The agreed session name and its link are said at the act - after start_session and a session's first message - and the lane-coordinator loads the title rule
+
+Decision
+: The agreed name and the link are said at the act, not only at the first prompt: a moment after start_session and hand_off_to_session (session-titled-at-start, every time) says the title ABBR--ROLE--DOMAIN--PURPOSE from ikb name, the handle ABBR, and set_session_title to fix a title that is not it; a moment after the first message, or start, of a session (peers-named-by-link) says a peer is named by its title linked [title](#local_ID), never in plain words or an old handle. The lane-coordinator, which starts builders and keepers, loads orchestrate-agents before it starts or briefs a session. Both moments are rows of data/moments.json: Claude's PostToolUse hook already meets every tool, so the adapter needs no change. Waiting on the author (backlog item names-held-before-start): practice 31 gaining the link; a guard refusing a start_session title not of four double-dash parts.
+
+Why
+: The author, 2026-12-09 (turn 2026-12-09-105216): use the names agreed and link agents when referring to them, and review how that reaches Claude's adapter. Research names-reach-the-adapter: practice 31 said once at the first prompt was gone by the start; the lane-coordinator never loaded the title rule; the link rule was in no way of ours.
+
+Rejected
+: A change to the adapter generator (src/adapter.rs) for this: the PostToolUse hook already meets every tool and moments are data, so nothing there is needed until a refusal is chosen; a refusing guard on start_session landed now (a new refusal on every role that starts sessions - the author's choice, offered); a check of outgoing prose for a peer named without its link (names in plain words cannot be told reliably, and a message has gone by the time PostToolUse sees it); a rule in each role card's text (the card carries practice 31 already - what lacked was its moment, as research ide-skipped-why found for the IDE rule).
+
+About
+: names-held-before-start
+
+Research
+: names-reach-the-adapter

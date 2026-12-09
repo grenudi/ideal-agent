@@ -1874,3 +1874,31 @@ Needs
 
 Proof
 : ideal-agent toolchain fetch 1.75.0 prints a dir whose rustc --version says 1.75.0, a second call fetches nothing, and argenv's land-check-msrv passes on the lab machine through it
+
+
+<a id="names-held-before-start"></a>
+### The agreed session name held before a start, and the link in practice 31 (the author's choices)
+
+Status
+: open
+
+Note
+: Landed (decision 2026-12-09-names-said-at-the-act): moments session-titled-at-start and peers-named-by-link; the lane-coordinator loads orchestrate-agents before it starts a session. Waits on the author for two choices: (1) practice 31 gains the link - proposed last sentence: "A session is named so wherever it is mentioned - by its title, linked where the place links sessions ([title](#local_ID)) - never in plain words or by an older handle."; (2) a guard refusal before start_session and hand_off_to_session when the title is not four double-dash parts (src/guard.rs, the adapter's PreToolUse matcher gaining those tools) - it holds the name before the session exists, where the moment only says it after. The standing sessions' old handles go when the coordinator renews each owner (orchestrate-agents step 7), not by this item.
+
+Waits
+: the author's choice on practice 31's text and on a refusing guard
+
+About
+: organising-agents
+
+Opened
+: 2026-12-09
+
+Needs
+: build
+
+Proof
+: the next drift round finds every session started since titled ABBR--ROLE--DOMAIN--PURPOSE and peers named by linked title in the Top's reports
+
+Rank
+: 25

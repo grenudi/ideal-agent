@@ -1229,3 +1229,27 @@ Sources
 
 About
 : land
+
+
+<a id="names-reach-the-adapter"></a>
+### names-reach-the-adapter
+
+Date
+: 2026-12-09
+
+Brief
+: The title rule is said once at the first prompt and missing from the lane-coordinator's loads; the link rule is in no way of ours; no hook meets start_session
+
+Question
+: How do the agreed session names (ABBR--ROLE--DOMAIN--PURPOSE) and naming a session by its linked title reach the agents through Claude's adapter, and why do they fade (the author, 2026-12-09)?
+
+Found
+: Where the rule lives (main 49f6f1b): the title ABBR--ROLE--DOMAIN--PURPOSE is in decision 2026-12-07-abbr-role-domain-purpose, practice 31 (its last sentence), orchestrate-agents step 6 and AGENTS.md's Recording (ikb name prints it). Referring to a session by its title as a link, [title](#local_ID), lives nowhere in ideal-agent: only in the Claude app's own system prompt, which says it for sessions it lists. No hook touches start_session, set_session_title or SendMessage: the guard's PreToolUse matcher is Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit, and no moment row names a session tool.
+Why it fades: (1) practice 31 is said once, at the first prompt, and its title rule is its last sentence under a lookup rule - by the act (start_session, a message naming a peer) it is gone; research ide-skipped-why saw the same with the IDE rule, and the note at the act worked the first day. (2) The lane-coordinator card carries practice 31 but loads only keep-a-shared-resource and keep-the-start-light: orchestrate-agents, where the full title rule is, is loaded by the coordinator and orchestrator only, so lc-gr-o--lane-coordinator--git-rhizoid--owner started "rhizoid builder: follow matches idealkb 0.36.2". (3) The app's short handles (rhizoid-coordinator, ikb-cli, ideal-agent-roles) were given before 2026-12-07; standing owners take the new names when renewed, so old handles stay in the linked-sessions note and agents copy them. (4) Plain-words names ("rhizoid's owner") come from prose habit: no way says a peer is named by its title and linked.
+Levers, by cost: a moment row (data/moments.json, data only) after start_session and hand_off_to_session saying the title rule and set_session_title to fix it, and after SendMessage once a session saying name-and-link - lands now, but speaks after the act; the lane-coordinator's Loads gaining orchestrate-agents when it starts a session - lands now; practice 31 gaining the link (the author's text); a guard check before start_session refusing a title not of four double-dash parts (code in src/guard.rs and the adapter's PreToolUse matcher - a new refusal, his choice); a built-in moment that speaks only when an outgoing message names a linked session's handle or role in words without its link (code, fuzzy: names in prose are not reliably told).
+
+Sources
+: claude-plugins-reference
+
+About
+: organising-agents

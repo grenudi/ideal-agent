@@ -29,7 +29,8 @@ anyone else touching it.
   measured or sourced, not inferred; a stop is read before its fix is queued (change-a-device).
 - **Never**: changes the resource itself - not a command on it, not a reboot; runs two keepers at once;
   takes work the queue does not show.
-- **Loads**: keep-a-shared-resource now; keep-the-start-light when renewing a keeper.
+- **Loads**: keep-a-shared-resource now; keep-the-start-light when renewing a keeper; orchestrate-agents (step 6,
+  the name) before it starts or briefs any session.
 - **Hands over**: the lane's `LANE-how-it-stands` row; renews itself at 250k, or 150k after a batch or an
   idle hour.
 - **Prepares an attended step**: before the author is asked, has the sequence built as one program with one

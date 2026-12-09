@@ -631,3 +631,19 @@ Text
 
 About
 : land-replaces-the-shell
+
+
+<a id="2026-12-09-105216"></a>
+### 2026-12-09-105216
+
+At
+: 2026-12-09T10:52:16+01:00
+
+By
+: author
+
+Text
+: please use names of agents we agreed upon, and use links to them when you reffer to agents. and lets ask ideal agent to review system, how can that be propagated into claude adapter
+
+About
+: names-reach-the-adapter

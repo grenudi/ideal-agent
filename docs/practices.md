@@ -717,4 +717,4 @@ For
 : agents: every role that starts a session, opens a branch or records a purpose
 
 Shown in
-: 2026-12-07-abbr-role-domain-purpose
+: 2026-12-07-abbr-role-domain-purpose,2026-12-09-names-said-at-the-act

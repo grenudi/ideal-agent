@@ -672,6 +672,13 @@ pub const D_2026_12_09_LAND_IS_THE_RUST_ONE_AND_OWNS_ITS_CACHE: Idea = Idea {
     stamp: "d482659478e94274",
 };
 
+/// The agreed session name and its link are said at the act - after start_session and a session's first message - and the lane-coordinator loads the title rule
+pub const D_2026_12_09_NAMES_SAID_AT_THE_ACT: Idea = Idea {
+    id: "2026-12-09-names-said-at-the-act",
+    table: "decisions",
+    stamp: "e564004160bee13a",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
@@ -1043,4 +1050,18 @@ pub const M_DATA_FILE_NAMES_ITS_SCHEMA: Idea = Idea {
     id: "data-file-names-its-schema",
     table: "moments",
     stamp: "65ac6e99c03a6307",
+};
+
+/// A session is titled ABBR--ROLE--DOMAIN--PURPOSE, as `ikb name --role R --purpose ID [--domain D]` prints it in the base it answers in (b-rio-pp--builder--rust-ide-one--pacman-packages); its handle is the ABBR, its Name: ROLE--DOMAIN--PURPOSE. If the session just started is titled otherwise, set it now (set_session_title), and give its brief the same name.
+pub const M_SESSION_TITLED_AT_START: Idea = Idea {
+    id: "session-titled-at-start",
+    table: "moments",
+    stamp: "7fef56507f0cf87e",
+};
+
+/// Name a session by its title, linked: [ABBR--ROLE--DOMAIN--PURPOSE](#local_ID), the id from the linked-sessions note or list_sessions - in messages, reports and briefs alike; never in plain words ("rhizoid's owner") or by an old short handle the app still shows.
+pub const M_PEERS_NAMED_BY_LINK: Idea = Idea {
+    id: "peers-named-by-link",
+    table: "moments",
+    stamp: "0c17365e42f5dcf9",
 };
