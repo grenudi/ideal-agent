@@ -1748,10 +1748,10 @@ Proof
 ### land merges locally: land in Rust in ideal-agent, the squash on origin/main checked in a fresh worktree under a per-repository lock, trailers and status land/check, then GitHub's main moved to it
 
 Status
-: in-progress
+: done
 
 Note
-: Taken from grenudi/one-research (item land-merges-locally, decision 2026-12-09-land-merges-locally-github-a-mirror; it folds lab-tools' land-moves-into-rust; the author's go: turn 2026-12-08-233952). Built on branch builder/land-merges-locally: ideal-agent land, the shell land's tests carried over and passing, the local route's test; the rulesets probe settled (research land-protected-main-status).
+: Done 2026-12-09. ideal-agent 0.3.109 (#203, tag v0.3.109): land in Rust, routes github and local; the shell land's eight tests carried over and passing against it, the local route's twelve cases. Landed by the local route for real: grenudi/one-research#65 (747247140b, its failing test main_moved_only_to_a_checked_tree passes) and this repository's #203 (6a34f2d), each read back - trailers Checked-tree = its tree, status land/check, the PR MERGED. Installed on the lab machine as land-local beside the shell land (lab-machine#251, lpoco host prepare); git config land.route local set in the clones of one-research and ideal-agent. Rulesets settled: research land-protected-main-status. Left: land-honours-the-pin, land-replaces-the-shell-land.
 
 About
 : land
@@ -1764,3 +1764,50 @@ Needs
 
 Proof
 : one-research's research/github-as-a-mirror/2026-12-08/landed-checked: main_moved_only_to_a_checked_tree; tests/land.rs
+
+
+<a id="land-honours-the-pin"></a>
+### land's local route checks with the toolchain the repository pins: this machine has no rustup, so rust-toolchain.toml is not honoured (ideal-agent #203 was checked with rustc 1.100.1, pin 1.88.0)
+
+Status
+: open
+
+Note
+: Seen 2026-12-09 on #203's Checked-with. Ways: install rustup on the lab machine (a host change, through lab-machine), or land runs cargo through a toolchain it installs per pin; until then Checked-with says which rustc ran.
+
+About
+: land
+
+Opened
+: 2026-12-09
+
+Needs
+: build
+
+Proof
+: tests/land/local.sh: a check whose rustc differs from rust-toolchain.toml's channel is refused, or run through the pinned toolchain
+
+
+<a id="land-replaces-the-shell"></a>
+### land-local becomes land: lab-machine's [tools.land] takes ideal-agent's scripts/land, the shell land retired, its tests ported to Rust
+
+Status
+: open
+
+Note
+: Once a few more repositories land by land-local and read back. The shell tests run today as tests/land/*.sh against the program (decision 2026-12-09-land-is-ideal-agents-verb); argenv 0.4 cannot declare a repeated free-text flag, so --manual takes one action (a gap sent to argenv's owner through the Top).
+
+Blocked by
+: land-honours-the-pin
+
+About
+: land
+
+Opened
+: 2026-12-09
+
+Needs
+: build
+
+Proof
+: lab.toml [tools.land] at ideal-agent's scripts/land; tests/land.rs without shell scripts

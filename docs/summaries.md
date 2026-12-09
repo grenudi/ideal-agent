@@ -90,3 +90,18 @@ Says
 
 Condenses
 : 2026-12-08-a-data-file-names-its-generated-schema, 2026-12-08-a-refused-schema-escalates-to-its-producer, 2026-12-08-schema-from-types-its-own-crate, 2026-12-08-software-practices-stated-in-the-canon, data-schemas, data-schemas-how-it-stands, practices-home, schema-crate
+
+
+### Row 7
+
+About
+: land
+
+Date
+: 2026-12-09
+
+Says
+: land is ideal-agent's command (0.3.109, decision 2026-12-09-land-is-ideal-agents-verb), installed on the lab machine as land-local beside the shell land. Two routes: github (the shell land's, its tests carried over and passing) and local - the repository's lock, the squash on origin/main checked by make land-check in a fresh worktree, Checked-tree and Checked-with on the commit, status land/check, GitHub's main moved to it; chosen by --route or git config land.route (set to local in one-research and ideal-agent). A protected main requiring land/check takes it (research land-protected-main-status). Done: land-merges-locally. Ahead: land-honours-the-pin, then land-replaces-the-shell.
+
+Condenses
+: 2026-12-09-land-is-ideal-agents-verb, land-protected-main-status
