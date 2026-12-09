@@ -1811,3 +1811,28 @@ Needs
 
 Proof
 : lab.toml [tools.land] at ideal-agent's scripts/land; tests/land.rs without shell scripts
+
+
+<a id="land-manual-repeats"></a>
+### land --manual takes each action done by hand, repeated, as the shell land did: today argenv 0.4 declares no repeatable free-text flag, so a second --manual is refused
+
+Status
+: open
+
+Note
+: Seen 2026-12-09 in land 0.3.109. Sent to argenv's owner (lc-a-o) the same day; recorded on argenv-open-lists, not a new item. Once argenv declares a repeated free-text option, LAND_MANUAL in src/contract.rs takes it and Options.manual gets every value.
+
+Waits
+: argenv-opencommons/argenv backlog argenv-open-lists (status next; land --manual its fourth case, argenv#66)
+
+About
+: land
+
+Opened
+: 2026-12-09
+
+Needs
+: build
+
+Proof
+: ideal-agent land --manual a --manual 'b c' records both actions (tests/land, a case to write)
