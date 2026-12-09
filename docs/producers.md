@@ -64,6 +64,9 @@ Data file
 Producer
 : git-rhizoid/rhizoid
 
+Item
+: graph-and-lists-name-their-schema
+
 Owner
 : rhizoid's lane coordinator (lc-gr-o--lane-coordinator--git-rhizoid--owner): a message, or an upstream item naming git-rhizoid/rhizoid
 
@@ -78,6 +81,9 @@ Data file
 
 Producer
 : git-rhizoid/rhizoid
+
+Item
+: graph-and-lists-name-their-schema
 
 Owner
 : rhizoid's lane coordinator (lc-gr-o--lane-coordinator--git-rhizoid--owner): a message, or an upstream item naming git-rhizoid/rhizoid
