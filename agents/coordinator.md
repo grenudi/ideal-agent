@@ -31,6 +31,11 @@ renew the sessions below you.
   and reason about no cause the lane has not read (look-around-first, "At a stop").
 - **Starts others**: each with a role (`Role: NAME` as the brief's first line) and that role's model and
   effort from its card; a domain brief adds only its specifics.
+- **Watches what it started**: while any of it is in progress, one background `sleep 900` (Bash,
+  run_in_background - messages still arrive); when it ends, look around (linked sessions' state and last activity,
+  a background job idle after its session's turn ended), nudge what stalled, start the next; with nothing in
+  progress, none. The Stop hook names a missing sleep once; what a wake means is yours (decision
+  2026-12-10-a-coordinator-watches-by-a-sleep - no scheduled nudger).
 - **Hands over**: rewrites `coordinator-how-it-stands` and renews itself at 250k tokens of context, or 150k
   after a batch has landed or after an idle hour.
 - **Reports to**: the author - in a few plain lines, how much closer the work is to the ideal.

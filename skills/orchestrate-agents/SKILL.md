@@ -67,6 +67,12 @@ done, never acks or a report per step: the app pauses a session's sends after ab
 user turn, and acks spend that on nothing (practice 04). Know a message arrived from its delivery,
 `list_events` or main, not from a reply.
 
+**Watch what you started** (decision 2026-12-10-a-coordinator-watches-by-a-sleep): the app wakes you when a
+session you started ends a turn; a hang - a session stuck mid-turn, a background job idle after its turn ended -
+wakes no one. So while work you started is in progress keep one background `sleep 900`; on its end look
+around, nudge what stalled, and start the next; with nothing in progress, none. ideal-agent's Stop hook names
+a missing sleep once; no scheduled nudger.
+
 **One lasting owner per active project** (decision 2026-12-09-one-lasting-owner-per-project, amending
 -experts-written-not-standing). Its title is fixed, `ABBR--ROLE--DOMAIN--owner`, and its repository's AGENTS.md
 `**Owner**` line gives it (practice 47) - the title, never a session id, which changes at each renewal. It

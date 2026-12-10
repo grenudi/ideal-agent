@@ -2636,3 +2636,31 @@ About
 
 Scope
 : land in every repository it lands; branch in scripts/agent-env
+
+
+<a id="2026-12-10-a-coordinator-watches-by-a-sleep"></a>
+### 2026-12-10-a-coordinator-watches-by-a-sleep
+
+Date
+: 2026-12-10
+
+Brief
+: A session watches the work it started by keeping one background sleep while that work is in progress; a Stop hook names a missing sleep, never what a wake means
+
+Decision
+: A session that started work - side sessions, background jobs - watches it itself: while any of it is in progress it keeps ONE background `sleep 900` (Bash run_in_background, so messages from the author and agents still arrive); when the sleep ends it looks around - its linked sessions' state and last activity, background jobs hanging after a session's turn ended (a docker or shell job idle at 0% CPU) - nudges what stalled, and starts the next sleep; with nothing in progress it starts none. What a wake means stays its judgment. Reliability: the Stop hook (src/watch.rs) blocks a turn's end once per state, with one line, when the app's last "Linked sessions now" note in the transcript shows a session it started working or starting and no `sleep` process runs under the session's own claude process (read from /proc, offline). It is read off the act of starting work, not a Role line: the Top runs with none, and no kept session is a coordinator (practice 28). The coordinator card and orchestrate-agents say the way in a few lines.
+
+Why
+: The author, 2026-12-10: "remake cto nudger, but more genereal ... its only purpose is to nodge you every 15 minutes"; "would it be cheaper on tokens ? for you just to run interruptable ... sleep command"; "Yes, switch"; "maybe it would be even easier to make it into a plugin so it works reliably ?"; "Yes, build it". The app already wakes a session when a side session it started ends a turn; the watch only catches hangs and sessions stuck mid-turn (the Lem proof hang of 2026-12-10: a docker job idle at 0% CPU after its session's turn ended), and costs only the watcher's own wake. Measured 2026-12-10: a background sleep is a process under its own session's claude process (one per session), so a hook can see it; the Top's note lists each linked session as idle, working, starting or done.
+
+Rejected
+: A scheduled nudger (the top-waker: a scheduled task starting a session every 15 minutes to nudge the Top): it knew the specifics of each lane, ran whether or not work was in progress, had to be switched off and on by hand, and each run was a whole session start - more tokens than a sleep in a session already holding its context. A memory note alone (the Top's top-waker-on-while-work-runs): it holds only while the Top remembers to read it; the author asked for it to work reliably. A marker file the loop writes (one more thing to keep true; the process itself is the fact). Gating the hook on Role: coordinator (no running coordinator has that line kept; the role is read off the work). The hook deciding what a wake should do (that is the coordinator's judgment; the hook only checks the sleep exists).
+
+About
+: coordinator-watch
+
+Scope
+: every session that starts work (the Top, lane coordinators, orchestrators); ideal-agent's Stop hook, the coordinator card, orchestrate-agents
+
+Tracked by
+: coordinator-watch

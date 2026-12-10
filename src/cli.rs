@@ -5,7 +5,7 @@ use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
     adapter, guard, hook_output, ide_hint, ide_use, idea, layout, moments, practices, precompact,
-    prune, roles, schemas, session_work, shell_logic, start_env, stop,
+    prune, roles, schemas, session_work, shell_logic, start_env, stop, watch,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -530,13 +530,10 @@ pub fn stop(given: &Given) -> Result<()> {
     );
     match stop::answer(&places, named.as_deref()) {
         Some(said) => {
-            let kept = mark
-                .parent()
-                .is_some_and(|d| std::fs::create_dir_all(d).is_ok())
-                && std::fs::write(&mark, &said.state).is_ok();
-            if kept {
+            if keep_mark(&mark, &said.state) {
                 println!("{}", said.render());
             }
+            return Ok(());
         }
         // all landed: what was named is forgotten, so the same counts later are named again
         None if !places.iter().any(|p| p.unlanded()) => {
@@ -544,7 +541,49 @@ pub fn stop(given: &Given) -> Result<()> {
         }
         None => {}
     }
+    watch_stop(&event, &mark.with_extension("watch"));
     Ok(())
+}
+
+ideal_agent::realises!(
+    ideal_agent::ideas::D_2026_12_10_A_COORDINATOR_WATCHES_BY_A_SLEEP,
+    "1b5c35a0dbe10d17"
+);
+/// The Stop hook's second question (decision 2026-12-10-a-coordinator-watches-by-a-sleep): work this session
+/// started is in progress by the app's last note, and no watch sleep runs under it - named once until the next
+/// sleep: a sleep seen forgets the mark, so a watch that lapses after a wake is named again.
+fn watch_stop(event: &serde_json::Value, mark: &Path) {
+    let Some(file) = event["transcript_path"]
+        .as_str()
+        .and_then(|p| std::fs::File::open(p).ok())
+    else {
+        return;
+    };
+    let working = watch::in_progress(&watch::read(std::io::BufReader::new(file)));
+    if working.is_empty() {
+        let _ = std::fs::remove_file(mark);
+        return;
+    }
+    let Some(sleeping) = watch::sleeping_here(Path::new("/proc")) else {
+        return;
+    };
+    if sleeping {
+        let _ = std::fs::remove_file(mark);
+        return;
+    }
+    let named = std::fs::read_to_string(mark).ok();
+    if let Some(said) = watch::answer(&working, sleeping, named.as_deref()) {
+        if keep_mark(mark, &said.state) {
+            println!("{}", said.render());
+        }
+    }
+}
+
+/// Keeps what a block named, so the same state is not named again; false when it cannot be kept.
+fn keep_mark(mark: &Path, state: &str) -> bool {
+    mark.parent()
+        .is_some_and(|d| std::fs::create_dir_all(d).is_ok())
+        && std::fs::write(mark, state).is_ok()
 }
 
 fn transcripts_home(given: &Given) -> Result<PathBuf> {

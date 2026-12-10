@@ -736,3 +736,95 @@ Text
 
 About
 : releases-made-locally
+
+
+<a id="2026-12-10-191600"></a>
+### 2026-12-10-191600
+
+At
+: 2026-12-10T19:16:00+01:00
+
+By
+: author
+
+Text
+: remake cto nudger, but more genereal, so it doesnt know much, it just nudges you and you'll know what to do or dont do. the current one has too much speciffics, where its only purpose is to nodge you every 15 minutes and you check if we have any work right now in progress, and if not you turn the nodger off, but the moment we do something you turn it on
+
+About
+: coordinator-watch
+
+
+<a id="2026-12-10-191601"></a>
+### 2026-12-10-191601
+
+At
+: 2026-12-10T19:16:01+01:00
+
+By
+: author
+
+Text
+: would it be cheaper on tokens ? for you just to run interruptable (so you dont miss any messages from me or agents) a sleep command that by the end of it, say 15 minutes, you just look around if the work is going, if everything is ok you just run another interruptable sleep command, and when no work in progress you stop doing that. just asking
+
+About
+: coordinator-watch
+
+After
+: 2026-12-10-191600
+
+
+<a id="2026-12-10-191602"></a>
+### 2026-12-10-191602
+
+At
+: 2026-12-10T19:16:02+01:00
+
+By
+: author
+
+Text
+: Yes, switch
+
+About
+: coordinator-watch
+
+After
+: 2026-12-10-191601
+
+
+<a id="2026-12-10-191603"></a>
+### 2026-12-10-191603
+
+At
+: 2026-12-10T19:16:03+01:00
+
+By
+: author
+
+Text
+: is it saved to memory, or maybe it would be even easier to make it into a plugin so it works reliably ?
+
+About
+: coordinator-watch
+
+After
+: 2026-12-10-191602
+
+
+<a id="2026-12-10-191604"></a>
+### 2026-12-10-191604
+
+At
+: 2026-12-10T19:16:04+01:00
+
+By
+: author
+
+Text
+: Yes, build it
+
+About
+: coordinator-watch
+
+After
+: 2026-12-10-191603

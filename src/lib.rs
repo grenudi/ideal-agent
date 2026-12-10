@@ -23,3 +23,4 @@ pub mod shell;
 pub mod shell_logic;
 pub mod start_env;
 pub mod stop;
+pub mod watch;

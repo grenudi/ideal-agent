@@ -1924,3 +1924,19 @@ Opened
 
 Rank
 : 25
+
+
+<a id="coordinator-watch"></a>
+### A coordinator watches the work it started by one background sleep, and a Stop hook names a missing one
+
+Status
+: done
+
+Note
+: Landed 0.3.121: src/watch.rs + the Stop hook. Started sessions read from the app's start_session results, states from its last note (only app entries opening a system reminder), a watch sleep (60 s or more) under the session's own claude process from /proc; named once until the next sleep. Proven live: blocked on a transcript with started sessions working and no sleep, allowed with sleep 900 running, silent on stop_hook_active; 1.5-2.9 s (debug build) on 63-91 MB transcripts.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-10

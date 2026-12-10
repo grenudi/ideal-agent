@@ -709,6 +709,13 @@ pub const D_2026_12_09_LAND_READS_THE_DEFAULT_BRANCH: Idea = Idea {
     stamp: "501a7077dde82bd9",
 };
 
+/// A session watches the work it started by keeping one background sleep while that work is in progress; a Stop hook names a missing sleep, never what a wake means
+pub const D_2026_12_10_A_COORDINATOR_WATCHES_BY_A_SLEEP: Idea = Idea {
+    id: "2026-12-10-a-coordinator-watches-by-a-sleep",
+    table: "decisions",
+    stamp: "1b5c35a0dbe10d17",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
