@@ -828,3 +828,38 @@ About
 
 After
 : 2026-12-10-191603
+
+
+<a id="2026-12-10-200149"></a>
+### 2026-12-10-200149
+
+At
+: 2026-12-10T20:01:49+01:00
+
+By
+: author
+
+Text
+: what if we suggest to ideal-agent for all agents to have nudge wait the same way ?
+
+About
+: bounded-background-jobs
+
+
+<a id="2026-12-10-200150"></a>
+### 2026-12-10-200150
+
+At
+: 2026-12-10T20:01:50+01:00
+
+By
+: author
+
+Text
+: Yes, build it
+
+About
+: bounded-background-jobs
+
+After
+: 2026-12-10-200149

@@ -2664,3 +2664,31 @@ Scope
 
 Tracked by
 : coordinator-watch
+
+
+<a id="2026-12-10-no-background-job-without-an-end"></a>
+### 2026-12-10-no-background-job-without-an-end
+
+Date
+: 2026-12-10
+
+Brief
+: No background job without an end: the guard refuses a run_in_background Bash command unless each of its simple commands ends by itself - under timeout DURATION, a sleep, or a quick builtin
+
+Decision
+: A Bash call with run_in_background: true passes the guard only when every simple command in it is bounded: `timeout [-k GRACE] DURATION ...` (after any variable assignments), a `sleep`, or a quick command that ends at once (cd, export, echo, printf, true, test, mkdir, date, pwd, source of agent-env and the like; `docker stop|kill|rm` to end a container). Anything else is refused with one line naming the unbounded command and how to bound it. A container: `timeout` ends only the docker client, so a background `docker run` is named and cleaned up in the same command - `timeout -k 30s 30m docker run --rm --init --name N ...; docker rm -f N` - the client's end then ends the container. Foreground commands are untouched (the harness bounds them, 10 minutes at most). Sibling of 2026-12-10-a-coordinator-watches-by-a-sleep: that one watches sessions a session started; this one gives every job an end, for agents that only run jobs (practice 48: whatever runs has an end; practice 24).
+
+Why
+: The author, 2026-12-10: "what if we suggest to ideal-agent for all agents to have nudge wait the same way ?", then on the Top's answer (bound every background job instead), "Yes, build it". The case: 2026-12-10 the Lem builder's proof (docker run ... prove.sh, run_in_background) hung after its SDL2 step at 0% CPU; the builder's turn had ended and nothing would wake it; the Top found it by hand. A bounded job ends, and its end wakes the session that started it (the harness notifies on exit).
+
+Rejected
+: A watch sleep in every agent (the coordinator watch for all): an agent that only runs jobs would pay a wake every 15 minutes to look at one job whose end can be built in. A default timeout wrapped around every background command by the hook (a hook cannot rewrite the command; and the right bound is the job's own). Refusing only docker or only long programs by name (a list of what hangs is never whole; a list of what ends at once is short and safe). Exempting land (its waits are bounded, but its local make land-check is not; it runs in the foreground anyway).
+
+About
+: bounded-background-jobs
+
+Scope
+: every session's Bash calls with run_in_background; ideal-agent's guard
+
+Tracked by
+: bounded-background-jobs

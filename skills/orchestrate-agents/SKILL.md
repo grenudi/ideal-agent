@@ -71,7 +71,9 @@ user turn, and acks spend that on nothing (practice 04). Know a message arrived 
 session you started ends a turn; a hang - a session stuck mid-turn, a background job idle after its turn ended -
 wakes no one. So while work you started is in progress keep one background `sleep 900`; on its end look
 around, nudge what stalled, and start the next; with nothing in progress, none. ideal-agent's Stop hook names
-a missing sleep once; no scheduled nudger.
+a missing sleep once; no scheduled nudger. A job you run yourself needs no watch: it has an end
+(`timeout -k 30s 30m ...`; the guard refuses a background job without one - decision
+2026-12-10-no-background-job-without-an-end), and its end wakes you.
 
 **One lasting owner per active project** (decision 2026-12-09-one-lasting-owner-per-project, amending
 -experts-written-not-standing). Its title is fixed, `ABBR--ROLE--DOMAIN--owner`, and its repository's AGENTS.md

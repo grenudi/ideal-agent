@@ -716,6 +716,13 @@ pub const D_2026_12_10_A_COORDINATOR_WATCHES_BY_A_SLEEP: Idea = Idea {
     stamp: "1b5c35a0dbe10d17",
 };
 
+/// No background job without an end: the guard refuses a run_in_background Bash command unless each of its simple commands ends by itself - under timeout DURATION, a sleep, or a quick builtin
+pub const D_2026_12_10_NO_BACKGROUND_JOB_WITHOUT_AN_END: Idea = Idea {
+    id: "2026-12-10-no-background-job-without-an-end",
+    table: "decisions",
+    stamp: "087e5b2f04fa6aed",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

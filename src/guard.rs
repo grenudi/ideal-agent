@@ -45,6 +45,8 @@ pub fn hook(input: &str) -> Option<String> {
     match event["tool_name"].as_str() {
         Some("Bash") => {
             let command = event["tool_input"]["command"].as_str().unwrap_or_default();
+            let flag = &event["tool_input"]["run_in_background"];
+            let background = flag.as_bool() == Some(true) || flag.as_str() == Some("true");
             refused(
                 command,
                 &cwd,
@@ -54,6 +56,14 @@ pub fn hook(input: &str) -> Option<String> {
                 &loose_in_projects,
             )
             .or_else(|| land_dirs(command, &cwd).iter().find_map(|d| off_schema(d)))
+            // last, so a graver refusal is never hidden behind it
+            .or_else(|| {
+                if background {
+                    crate::bounded::refused(command)
+                } else {
+                    None
+                }
+            })
         }
         Some("Write" | "Edit" | "MultiEdit" | "NotebookEdit") => {
             let input = &event["tool_input"];
@@ -1178,6 +1188,35 @@ mod tests {
         );
         assert!(hook(r#"{"tool_name":"Bash","tool_input":{"command":"pip install x"}}"#).is_some());
         assert!(hook("not json").is_none());
+    }
+
+    #[test]
+    fn a_background_job_without_an_end_is_refused_at_the_hook() {
+        let event = |command: &str, background: serde_json::Value| {
+            serde_json::json!({"tool_name": "Bash", "cwd": "/tmp",
+                "tool_input": {"command": command, "run_in_background": background}})
+            .to_string()
+        };
+        let hung = "docker run --rm lem ./prove.sh";
+        for bg in [serde_json::json!(true), serde_json::json!("true")] {
+            let why = hook(&event(hung, bg)).expect("refused in the background");
+            assert!(why.contains("without an end"), "{why}");
+        }
+        assert_eq!(
+            hook(&event(hung, serde_json::json!(false))),
+            None,
+            "a foreground call"
+        );
+        assert_eq!(
+            hook(&event(
+                "timeout -k 30s 30m make test",
+                serde_json::json!(true)
+            )),
+            None
+        );
+        // a graver refusal comes first
+        let push = hook(&event("git push origin main", serde_json::json!(true))).expect("refused");
+        assert!(!push.contains("without an end"), "{push}");
     }
 
     #[test]

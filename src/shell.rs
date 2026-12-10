@@ -58,7 +58,8 @@ fn flags_then(w: &[String], mut k: usize, with_value: &[&str]) -> usize {
     k
 }
 
-fn is_assignment(word: &str) -> bool {
+/// Whether a word is a variable assignment (`NAME=value`) before a command.
+pub fn is_assignment(word: &str) -> bool {
     match word.split_once('=') {
         Some((name, _)) => {
             !name.is_empty()

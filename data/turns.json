@@ -45,3 +45,5 @@
 {"id":"2026-12-10-191602","at":"2026-12-10T19:16:02+01:00","by":"author","text":"Yes, switch","about":"coordinator-watch","after":"2026-12-10-191601"}
 {"id":"2026-12-10-191603","at":"2026-12-10T19:16:03+01:00","by":"author","text":"is it saved to memory, or maybe it would be even easier to make it into a plugin so it works reliably ?","about":"coordinator-watch","after":"2026-12-10-191602"}
 {"id":"2026-12-10-191604","at":"2026-12-10T19:16:04+01:00","by":"author","text":"Yes, build it","about":"coordinator-watch","after":"2026-12-10-191603"}
+{"id":"2026-12-10-200149","at":"2026-12-10T20:01:49+01:00","by":"author","text":"what if we suggest to ideal-agent for all agents to have nudge wait the same way ?","about":"bounded-background-jobs","after":null}
+{"id":"2026-12-10-200150","at":"2026-12-10T20:01:50+01:00","by":"author","text":"Yes, build it","about":"bounded-background-jobs","after":"2026-12-10-200149"}

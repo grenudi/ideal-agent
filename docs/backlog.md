@@ -1940,3 +1940,19 @@ About
 
 Opened
 : 2026-12-10
+
+
+<a id="bounded-background-jobs"></a>
+### No background job without an end: the guard refuses an unbounded run_in_background command
+
+Status
+: done
+
+Note
+: Landed 0.3.122: src/bounded.rs, asked by the guard for a Bash call with run_in_background. Proven live: background 'docker run --rm lem ./prove.sh' exits 2 with the refusal; the bounded docker form, sleep 900 and a foreground command exit 0. Measured: timeout -k 3s 4s docker run --rm (no --init) left the container running (exit 137, 1 left) until docker rm -f; with --init it ended (exit 124, 0 left).
+
+About
+: organising-agents
+
+Opened
+: 2026-12-10

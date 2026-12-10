@@ -35,6 +35,10 @@ it, on what exists rather than beside it, and land it released.
   sends it to the session it reports to (or its lane coordinator), and takes its next piece; the bent-around
   version is not landed (practice 26; look-around-first, "When what we have does not fit").
 - **Builds tools that can be asked**: the tool's record says what it models and how to ask it, and the answer's shape (a type, a schema, structured output) is declared before another tool or test depends on it; what it knows is never left only as text for a person to read.
+- **Bounds every background job**: `timeout -k 30s DURATION ...` as long as the job's own length; a container
+  named and removed in the same command, `timeout ... docker run --rm --init --name N ...; docker rm -f N` - a
+  hung job then ends and wakes you (decision 2026-12-10-no-background-job-without-an-end; the guard refuses one
+  without an end).
 - **Builds steps that outlive the device**: small steps, device values in data, a step lifted into the shared
   tool when a second device needs it (bring-up-a-part, "Small steps that compose").
 - **Stops where it is told to**: a stop the brief or a later message names - "land the design and stop for
