@@ -175,7 +175,8 @@ fn purely_removed(diff: &str) -> Vec<&str> {
 
 /// A change built on a stale tree takes recent landings back out: its own diff removes lines, deletes or re-adds
 /// files that main gained in its last `window` commits. A `Takes-out: PATH` line in a commit message names a file
-/// taken out on purpose; a Cargo.lock changed beside a Cargo.toml in its folder or under it follows the manifest.
+/// taken out on purpose; a Cargo.lock changed beside a Cargo.toml in its folder or under it follows the manifest;
+/// in a repository that renders its pages (`make land-regen`), a changed page (docs/**/*.md) follows its records.
 pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> {
     let om = origin_main(dir);
     let om = om.as_str();
@@ -213,6 +214,7 @@ pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> 
         .lines()
         .filter(|f| *f == "Cargo.toml" || f.ends_with("/Cargo.toml"))
         .collect();
+    let renders = super::regen::renders_pages(dir);
     let mut taken = Vec::new();
     for line in git_says(
         dir,
@@ -224,6 +226,11 @@ pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> 
             continue;
         };
         if declared.contains(f) {
+            continue;
+        }
+        // a page rendered from data/ follows its records: a renewed row moves within it (docs #1340), and the
+        // records' own change is what is judged
+        if st == "M" && renders && super::regen::generated_page(f) {
             continue;
         }
         if st == "M" && f == "Cargo.lock" && !manifests.is_empty() {

@@ -69,6 +69,10 @@ const CASES: &[Case] = &[
         guard::a_lock_follows_its_manifest,
     ),
     (
+        "guard::a_renewed_row_in_a_generated_page_lands",
+        guard::a_renewed_row_in_a_generated_page_lands,
+    ),
+    (
         "guard::a_licence_mark_refused",
         guard::a_licence_mark_refused,
     ),

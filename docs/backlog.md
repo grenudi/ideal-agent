@@ -1956,3 +1956,19 @@ About
 
 Opened
 : 2026-12-10
+
+
+<a id="renewed-row-not-stale"></a>
+### A renewed row in a generated page is not a stale tree
+
+Status
+: done
+
+Note
+: Sign from o-lpoco-o--orchestrator--linux-phone-oco--owner via the Top, 2026-12-13 (docs #1340): land refused an ordinary renewal of orchestration-how-it-stands - the rendered page moved the superseded row's block, a pure removal of lines main added lately - and demanded a Takes-out: docs/research.md line. Fixed: in a repository that renders its pages (declares make land-regen), a changed docs/**/*.md follows its records and is passed over by the stale-tree check; data/*.json is still judged (tests/land guard::a_renewed_row_in_a_generated_page_lands: the renewal lands, the same lines out of data/ are refused).
+
+About
+: land
+
+Opened
+: 2026-12-13

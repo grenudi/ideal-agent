@@ -12,6 +12,17 @@ fn declares(dir: &Path, target: &str) -> bool {
     dir.join("Makefile").is_file() && run("make", &["-n", target], dir).ok
 }
 
+/// Whether the repository renders its pages from its records: it declares `make land-regen`.
+pub fn renders_pages(dir: &Path) -> bool {
+    declares(dir, "land-regen")
+}
+
+/// A page such a repository generates from data/: docs/**/*.md. Its lines follow its records, so what it gains or
+/// loses is judged by the records' own change, never by the page's.
+pub fn generated_page(path: &str) -> bool {
+    path.starts_with("docs/") && path.ends_with(".md")
+}
+
 fn rebasing(dir: &Path) -> bool {
     ["rebase-merge", "rebase-apply"].iter().any(|p| {
         let path = git_says(dir, &["rev-parse", "--git-path", p]);
@@ -86,7 +97,7 @@ pub fn rebase(dir: &Path, on: bool) -> Result<(), Stop> {
                         ));
                     }
                     git(dir, &["add", "--", f]);
-                } else if f.starts_with("docs/") && f.ends_with(".md") {
+                } else if generated_page(f) {
                     git(dir, &["checkout", "-q", "--ours", "--", f]);
                     git(dir, &["add", "--", f]);
                 } else {

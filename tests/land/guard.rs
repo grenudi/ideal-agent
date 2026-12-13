@@ -278,6 +278,49 @@ pub fn a_lock_follows_its_manifest() {
     );
 }
 
+/// A record renewed in a base that renders its pages (it declares `make land-regen`): the page's old block comes
+/// out and the renewed one goes in elsewhere - a page generated from data/, whose own change is a row replaced. It
+/// lands without a `Takes-out:` line (docs #1340); the same lines taken out of data/ are still refused.
+pub fn a_renewed_row_in_a_generated_page_lands() {
+    let (world, o, w) = history();
+    let block: String = (0..6)
+        .map(|i| format!("the old how-it-stands row, line {i}\n"))
+        .collect();
+    write(&o.join("Makefile"), "land-regen:\n\ttrue\n");
+    write(
+        &o.join("docs/research.md"),
+        &format!("# Research\n\n{block}\nanother row\n"),
+    );
+    write(&o.join("data/research.json"), &block);
+    git(&o, &["add", "."]);
+    git(&o, &["commit", "-qm", "docs: how-it-stands"]);
+    git(&w, &["fetch", "-q", "origin"]);
+    // a. the page's block moves to the end, renewed: it lands
+    branch(
+        &w,
+        "renewed",
+        "origin/main",
+        "docs: how-it-stands renewed",
+        |w| {
+            edit(&w.join("docs/research.md"), |t| {
+                t.replace(&block, "") + "\nthe renewed how-it-stands row\n"
+            })
+        },
+    );
+    assert!(
+        !refused(&world, &w),
+        "a: a renewed row in a generated page was refused as a stale tree"
+    );
+    // b. the same lines taken out of data/ are still a stale tree
+    branch(&w, "data-out", "origin/main", "docs: unrelated", |w| {
+        write(&w.join("data/research.json"), "")
+    });
+    assert!(
+        refused(&world, &w),
+        "b: rows main landed taken out of data/ were not refused"
+    );
+}
+
 /// A change that imprints a licence is refused (decision 2026-12-09-every-project-0bsd-said-once): a licence-mark
 /// line added to a file, or a REUSE.toml added; a change that only speaks of the marks lands; LAND_LICENCE_MARK_OK=1
 /// lands others' code keeping its terms. The marks are spelt apart so this file carries neither.
