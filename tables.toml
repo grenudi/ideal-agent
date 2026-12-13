@@ -1040,6 +1040,12 @@ name = "owner"
 type = "string"
 required = true
 
+# "none": the file is read by a tool outside the commons that publishes no schema - the check does not ask it
+[[tables.producers.fields]]
+name = "schema"
+type = "string"
+pattern = "^none$"
+
 [[tables.producers.fields]]
 name = "observed"
 type = "date"

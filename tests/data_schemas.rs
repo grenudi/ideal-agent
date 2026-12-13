@@ -52,6 +52,27 @@ const SCHEMA: &str = r#"{
 }
 "#;
 
+/// A file read by a tool outside the commons that publishes no schema (sched-ext's scx_loader reads
+/// /etc/scx_loader.toml): its reader is named once, a producer row with `schema: "none"`, and the file is not asked,
+/// so no landing needs a bypass (one-research item low-latency-arch-schema-gap). A file of the same format whose
+/// reader is not named is still refused.
+#[test]
+fn a_file_read_by_an_outside_tool_without_a_schema_is_not_asked() {
+    let dir = repo(
+        "outside",
+        &[
+            ("etc/scx_loader.toml", "default_sched = \"scx_lavd\"\n"),
+            ("etc/other.toml", "x = 1\n"),
+        ],
+    );
+    let (passed, said) = check(&dir);
+    assert!(
+        !said.contains("scx_loader.toml"),
+        "a file whose reader publishes no schema was asked: {said}"
+    );
+    assert!(!passed && said.contains("other.toml"), "{said}");
+}
+
 #[test]
 fn a_data_file_without_its_schema_is_refused() {
     let dir = repo("none", &[("conf.toml", "name = \"x\"\n")]);

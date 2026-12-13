@@ -25,6 +25,16 @@ pub struct Producer {
     pub item: Option<String>,
     /// Who answers for it, and how to reach them.
     pub owner: String,
+    /// `none` when its reader, a tool outside the commons, publishes no schema: the file is not asked.
+    #[serde(default)]
+    pub schema: Option<String>,
+}
+
+impl Producer {
+    /// Whether its reader publishes no schema to name (a tool outside the commons).
+    pub fn publishes_none(&self) -> bool {
+        self.schema.as_deref() == Some("none")
+    }
 }
 
 /// The producers known: the plugin's copy (CLAUDE_PLUGIN_ROOT), else the built-in one; a copy that cannot be
@@ -130,6 +140,7 @@ mod tests {
             producer: p.into(),
             item: None,
             owner: "o".into(),
+            schema: None,
         };
         let known = vec![
             row("backlog.json", "a/one"),
@@ -147,6 +158,7 @@ mod tests {
             producer: "creation-guidelines/tad-engine".into(),
             item: Some("schema-of-the-declaration".into()),
             owner: "tad-engine's builder".into(),
+            schema: None,
         };
         let said = escalate(Some(&p), "tables.toml");
         assert!(said.contains("creation-guidelines/tad-engine (item schema-of-the-declaration)"));

@@ -90,3 +90,21 @@ Owner
 
 Observed
 : 2026-12-09
+
+
+### Row 6
+
+Data file
+: scx_loader.toml
+
+Producer
+: sched-ext/scx
+
+Owner
+: sched-ext/scx upstream, outside the commons: its scx_loader reads /etc/scx_loader.toml and publishes no schema; a file of it in our repositories answers to the repository that keeps it (low-latency-arch: b-lla-sagf--builder--low-latency-arch--sound-and-games-first)
+
+Schema
+: none
+
+Observed
+: 2026-12-13

@@ -130,6 +130,11 @@ pub fn check(
         reach,
         read: HashMap::new(),
     };
+    // a file whose reader is named as publishing no schema is not asked
+    let files: Vec<Asked> = files
+        .into_iter()
+        .filter(|a| !producers::of(known, &a.file).is_some_and(Producer::publishes_none))
+        .collect();
     let findings = files
         .iter()
         .filter_map(|a| {

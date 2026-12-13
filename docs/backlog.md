@@ -1972,3 +1972,19 @@ About
 
 Opened
 : 2026-12-13
+
+
+<a id="outside-reader-no-schema"></a>
+### A file read by an outside tool that publishes no schema is named once, not bypassed at every landing
+
+Status
+: done
+
+Note
+: Sign from b-lla-sagf--builder--low-latency-arch--sound-and-games-first via the Top, 2026-12-13 (one-research item low-latency-arch-schema-gap): the schemas check refused packaging/arch/scx-lavd-gaming/scx_loader.toml in grenudi/low-latency-arch - read by sched-ext's scx_loader, which publishes no schema - so its landing needed LAND_SCHEMA_OK=1. Fixed: a producer row may say schema none (its reader, a tool outside the commons, publishes no schema); such a file is not asked, named once for every repository. Row recorded: scx_loader.toml, sched-ext/scx. Test first: tests/data_schemas a_file_read_by_an_outside_tool_without_a_schema_is_not_asked. Live: on low-latency-arch 0.3.123 refuses it (1 asked, 1 refused), the new build asks 0, refuses 0.
+
+About
+: land
+
+Opened
+: 2026-12-13
