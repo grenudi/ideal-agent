@@ -1988,3 +1988,22 @@ About
 
 Opened
 : 2026-12-13
+
+
+<a id="local-only-repo-landing"></a>
+### Name how a change lands in a local-only repository (no remote)
+
+Status
+: open
+
+Note
+: Met building the MFBD crate for the video-text lane (~/Projects/grenudi/multi-frame-blind-deconvolution: local git, no remote, by the author's word). branch NAME fetches origin and fails with no remote; the guard refuses git add in a clone's main checkout and names only branch NAME (or SHARED_CLONE_OK=1); land needs a remote and PR checks. Done there instead: the creation commit and the fast-forward of main with SHARED_CLONE_OK=1, a worktree by git worktree add from main, cargo test and clippy run locally before the merge. Also: data-file-names-its-schema wants a raw-GitHub URL at a tag; with no remote the JSON names its schema by crate, version and path. Next: a local-only case for branch (worktree from local main), the guard, land (checks run locally, ff-merge), and the schema rule. First recorded in lab-machine (same id), moved here as this base's owner's.
+
+About
+: land
+
+Opened
+: 2026-12-19
+
+Needs
+: build
