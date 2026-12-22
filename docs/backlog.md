@@ -2007,3 +2007,19 @@ Opened
 
 Needs
 : build
+
+
+<a id="shell-reader-own-crate"></a>
+### The shell reader (simple_commands, unwrapped) is a small crate of its own, used by ideal-agent and lpoco-lab
+
+Status
+: open
+
+Note
+: Asked 2026-12-23 by b-of-it--builder--osfact--interworkable-tools (osfact redesign; linux-phone-oco/docs decision 2026-12-23-a-tool-needs-no-bundle, turn 2026-12-22-235739): lpoco-lab (lab-tools devlab/src/guard.rs) depends on the whole of ideal-agent (git rev 5967ea8) for two functions, shell::simple_commands and shell::unwrapped. src/shell.rs uses nothing else of the crate (321 lines, no crate:: imports; is_assignment public since 0.3.122). Next: a small crate of its own in ideal-agent's repository (a workspace member), its tests with it; ideal-agent and lpoco-lab both depend on it at a tag; then tell lab-tools' owner the tag to move devlab to.
+
+About
+: hooks
+
+Opened
+: 2026-12-22
