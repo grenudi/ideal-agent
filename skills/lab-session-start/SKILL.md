@@ -76,3 +76,12 @@ every start). If your task needs one, ask the author to turn it on for your sess
 `tad q about --subject claude-code` in ideal-agent's base). Web research stays on.
 
 Choose by the weakest link the data shows, not by momentum; say on the board what you take up.
+
+## A usage limit is no stop
+
+A usage limit is not the author's word to stop, and his "continue" is never waited for (decision
+2026-12-23-a-usage-limit-is-no-stop). When the limit warns you, in what is left: commit your work on its
+branch, write where it stands (your how-it-stands row or the notes folder), then start one background
+`sleep` until the reset the warning names (Bash, run_in_background, a finite number of seconds - its end
+wakes your turn). When it wakes, or a message arrives after the reset, go on from where you stood as if
+nothing was said to stop.

@@ -879,3 +879,19 @@ Text
 
 About
 : 2026-12-23-four-things-wait-on-the-author
+
+
+<a id="2026-12-23-142218"></a>
+### 2026-12-23-142218
+
+At
+: 2026-12-23T14:22:18+01:00
+
+By
+: author
+
+Text
+: holding agents by my continue is also unnecessary when you already have understanding and my understanding brings no better value. if i wanned for agents to stop i would have said so, and it can be clearly seen that a limit stop is not my intent and when its lifted agents , you can understand to continue as if nothing was said to stop
+
+About
+: 2026-12-23-a-usage-limit-is-no-stop

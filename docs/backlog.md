@@ -2165,3 +2165,25 @@ Needs
 
 Proof
 : a_subagents_role_never_changes_its_parents
+
+
+<a id="limit-is-no-stop"></a>
+### A usage limit is no stop: a session writes where it stands, sleeps to the reset and goes on by itself
+
+Status
+: done
+
+Note
+: lab-session-start's section 'A usage limit is no stop' (0.3.127). Whether a background sleep's end re-invokes a session past its reset is the Top's practice from 2026-12-23; not measured here yet.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a session hit by a limit wakes by its own sleep after the reset and goes on, seen in its transcript (not measured yet)

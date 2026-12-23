@@ -747,6 +747,13 @@ pub const D_2026_12_23_A_SUBAGENT_KEEPS_NO_ROLE_OF_ITS_PARENTS: Idea = Idea {
     stamp: "e2be94905b56ac04",
 };
 
+/// A usage limit is no instruction to stop: write where it stands, sleep in the background to the reset, go on by itself; never wait for his continue
+pub const D_2026_12_23_A_USAGE_LIMIT_IS_NO_STOP: Idea = Idea {
+    id: "2026-12-23-a-usage-limit-is-no-stop",
+    table: "decisions",
+    stamp: "0fb571471ef2d884",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

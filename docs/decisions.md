@@ -2782,3 +2782,31 @@ Scope
 
 Tracked by
 : subagent-keeps-parent-role
+
+
+<a id="2026-12-23-a-usage-limit-is-no-stop"></a>
+### 2026-12-23-a-usage-limit-is-no-stop
+
+Date
+: 2026-12-23
+
+Brief
+: A usage limit is no instruction to stop: write where it stands, sleep in the background to the reset, go on by itself; never wait for his continue
+
+Decision
+: A session hit by a usage limit commits and writes where it stands with what is left, starts one background sleep until the reset the warning names, and when it wakes (or a message comes after the reset) goes on as if nothing was said to stop. It never waits for the author's 'continue'. Carried by lab-session-start, which every session reads at its start and after each compaction.
+
+Why
+: The author, 2026-12-23 (relayed by the Top): holding agents by his continue is unnecessary; a limit stop is not his intent. The Top does the same from now on.
+
+Rejected
+: A scheduled task per session to wake it: one more thing with no owner and no end; the sleep ends by itself. The line in each card: one place every session reads keeps it from drifting.
+
+About
+: organising-agents
+
+Scope
+: every long-lived role; lab-session-start
+
+Tracked by
+: limit-is-no-stop
