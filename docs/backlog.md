@@ -2332,3 +2332,50 @@ Needs
 
 Proof
 : regen::records_settle_on_a_rebase (a removed row changed on main stops land); settle_rows unit tests
+
+
+<a id="land-merges-on-a-rerun"></a>
+### land never merges while a check is cancelled or re-running
+
+Status
+: open
+
+Note
+: From lab-tools' owner, 2026-12-23 (land 0.3.124): lab-tools #890's 'build, test, lint' stalled in apt-get 30 minutes; its run was cancelled (gh run cancel 51362995097) and the failed job re-run, and within seconds land said 'checks passed on 890' and merged at 15:32:11Z while the check was IN_PROGRESS again (gh pr view 890 --json statusCheckRollup). A cancelled check, or the gap between cancel and re-run, read as nothing pending. Nothing broke (main's CI passed on 30d64e04; land's local land-check had passed), but a check that has not passed must never let land merge. Next: read github::checks' reading of the rollup (CANCELLED, SKIPPED, a missing context during a re-run), test first. Beside land-stuck-check-run.
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a fake gh whose check is cancelled, then re-queued in_progress: land waits, never 'checks passed' (test to write)
+
+Rank
+: 10
+
+
+<a id="land-says-it-runs"></a>
+### land says it is running its land-check, and refuses a second land on the same branch while one runs
+
+Status
+: open
+
+Note
+: From lab-tools' owner, 2026-12-23: in the background land printed nothing until its local make land-check ended (about 10 minutes in lab-tools); the empty output was taken for a dead land and a second was started, racing the first in the same worktree. Next: one line at the start ('land: running make land-check on the merged tree ...'), and a lock per repository and branch (practice 48: its owner the run, its end the run's).
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: land prints a line before its local land-check, and a second land on a branch with one running is refused (tests to write)
