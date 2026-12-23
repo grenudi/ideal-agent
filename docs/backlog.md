@@ -2310,3 +2310,25 @@ Opened
 
 Needs
 : build
+
+
+<a id="land-rows-stay-removed"></a>
+### land's row settling never brings back a row one side removed
+
+Status
+: open
+
+Note
+: ikb's owner found it for merge=union (2026-12-23): a row removed on one side and changed on the other comes back with no conflict. land's settle_rows (src/land/regen.rs) does the same in its rebase: it keeps every line of both sides of a conflict hunk, so the changed row returns. Next: settle a hunk only when each side only adds lines (both sides' lines are all new keys); a hunk where one side's line is gone and the other's changed is a real conflict.
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: tests/land/regen: a row removed on the branch and changed on main (and the other way) stops land as a real conflict (test to write)

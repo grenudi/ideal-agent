@@ -2838,3 +2838,34 @@ Scope
 
 Tracked by
 : land-settles-marked-files
+
+
+<a id="2026-12-23-rows-are-never-merged-by-union"></a>
+### 2026-12-23-rows-are-never-merged-by-union
+
+Date
+: 2026-12-23
+
+Brief
+: No merge=union on data/*.json: only generated pages are marked merge=binary; a row conflict stays visible, and land settles only rows both sides added
+
+Decision
+: ikb lays only the generated pages' merge=binary mark, not data/*.json merge=union. land settles a row conflict only where both sides added rows; a row removed on one side and changed on the other stops it as a real conflict.
+
+Why
+: ikb's owner tested union, 2026-12-23: a row removed on one side and changed on the other comes back without a conflict. land's own settling of rows has the same flaw.
+
+Rejected
+: union with tad check catching duplicate keys: a returned row has one key, so nothing catches it.
+
+About
+: land
+
+Amends
+: 2026-12-23-generated-files-are-never-merged-by-hand
+
+Scope
+: every tad base (ikb lays .gitattributes); land
+
+Tracked by
+: land-rows-stay-removed
