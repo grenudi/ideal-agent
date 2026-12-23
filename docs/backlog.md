@@ -2334,31 +2334,6 @@ Proof
 : regen::records_settle_on_a_rebase (a removed row changed on main stops land); settle_rows unit tests
 
 
-<a id="land-merges-on-a-rerun"></a>
-### land never merges while a check is cancelled or re-running
-
-Status
-: open
-
-Note
-: From lab-tools' owner, 2026-12-23 (land 0.3.124): lab-tools #890's 'build, test, lint' stalled in apt-get 30 minutes; its run was cancelled (gh run cancel 51362995097) and the failed job re-run, and within seconds land said 'checks passed on 890' and merged at 15:32:11Z while the check was IN_PROGRESS again (gh pr view 890 --json statusCheckRollup). A cancelled check, or the gap between cancel and re-run, read as nothing pending. Nothing broke (main's CI passed on 30d64e04; land's local land-check had passed), but a check that has not passed must never let land merge. Next: read github::checks' reading of the rollup (CANCELLED, SKIPPED, a missing context during a re-run), test first. Beside land-stuck-check-run.
-
-About
-: land
-
-Opened
-: 2026-12-23
-
-Needs
-: build
-
-Proof
-: a fake gh whose check is cancelled, then re-queued in_progress: land waits, never 'checks passed' (test to write)
-
-Rank
-: 10
-
-
 <a id="land-says-it-runs"></a>
 ### land says it is running its land-check, and refuses a second land on the same branch while one runs
 
@@ -2379,3 +2354,28 @@ Needs
 
 Proof
 : land prints a line before its local land-check, and a second land on a branch with one running is refused (tests to write)
+
+
+<a id="land-merges-on-a-rerun"></a>
+### land never merges while a check is cancelled or re-running
+
+Status
+: done
+
+Note
+: 0.3.130 (decision 2026-12-23-a-check-passes-only-by-its-conclusion): after the watch, land reads the rollup and passes only on success, skipped or neutral; pending (queued, in progress, cancelled, missing) waits up to 30 looks of 10 s, then refuses; a failed conclusion refuses. Right before the merge it reads again and merges with --match-head-commit. land-stuck-check-run shares the reader: a check left in_progress now waits bounded instead of being read as passed, but its re-run rule is still its own item.
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: tests/land/rerun.rs (#890's states: cancelled, in progress again, failed in the rollup; read again at the merge); github::tests
+
+Rank
+: 10

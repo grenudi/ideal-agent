@@ -1,11 +1,13 @@
 //! What land does on GitHub: push the branch, open or reuse its pull request, wait for its checks (re-running once
-//! a check GitHub left in_progress after its log ended, approving a release bot's runs held for approval), merge it
-//! with a conventional squash title, and bring main back here. The route of the shell land, carried over with its
+//! a check GitHub left in_progress after its log ended, approving a release bot's runs held for approval), judge them
+//! by the rollup's conclusions after the wait and again right before the merge (Verdict), merge it on the head commit
+//! read, with a conventional squash title, and bring main back here. The route of the shell land, carried over with its
 //! tests (tests/land/push.sh, stuck.sh, approve.sh, title.sh); the local route (local.rs) uses the push, the pull
 //! request and the title, and leaves GitHub's checks and merge out.
 use super::guards::conventional;
 use super::proc::{default_branch, gh, gh_says, git, git_says, oneline, pause, status_within};
 use super::Stop;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 /// Pushes the branch. A plain push; if the remote refuses it and the branch is the change's own (never main or
@@ -147,13 +149,16 @@ pub fn squash_body(dir: &Path, pr: &str, landed_by: &str) -> String {
     format!("{body}\n\nLanded-by: {landed_by}")
 }
 
-/// Merges a pull request: the plain merge, then (a protected branch whose checks all passed) with the owner's
-/// bypass; a merge gh reports failed that GitHub shows merged stands.
-pub fn merge(dir: &Path, pr: &str, landed_by: &str) -> Result<(), Stop> {
+/// Merges a pull request whose checks `checks` judged: the plain merge, then (a protected branch whose checks all
+/// passed) with the owner's bypass; a merge gh reports failed that GitHub shows merged stands. Before each try the
+/// checks are read and judged again on the same head (`gate`), and the merge is tied to that head.
+pub fn merge(dir: &Path, pr: &str, landed_by: &str, checked: &Checked) -> Result<(), Stop> {
     let body = squash_body(dir, pr, landed_by);
     let subject = squash_title(dir, pr);
-    let with = |admin: bool| {
+    let with = |admin: bool| -> Result<super::proc::Out, Stop> {
+        gate(dir, pr, checked)?;
         let mut a = vec!["pr", "merge", pr, "--squash", "--delete-branch"];
+        a.extend(["--match-head-commit", checked.head.as_str()]);
         if admin {
             a.push("--admin");
         }
@@ -161,12 +166,13 @@ pub fn merge(dir: &Path, pr: &str, landed_by: &str) -> Result<(), Stop> {
             a.extend(["--subject", s]);
         }
         a.extend(["--body", &body]);
-        gh(dir, &a)
+        Ok(gh(dir, &a))
     };
-    if with(false).ok {
+    // a merge gh reports failed (its branch delete, say) that GitHub shows merged stands, before any second try
+    if with(false)?.ok || state(dir, pr) == "MERGED" {
         return Ok(());
     }
-    let admin = with(true);
+    let admin = with(true)?;
     if admin.ok || state(dir, pr) == "MERGED" {
         return Ok(());
     }
@@ -174,6 +180,179 @@ pub fn merge(dir: &Path, pr: &str, landed_by: &str) -> Result<(), Stop> {
         "land: merge of {pr} refused, plain and with --admin (admin: {}) - not merged",
         oneline(&admin.stderr)
     )))
+}
+
+/// A commit id GitHub gave: never empty.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Head(String);
+
+impl Head {
+    pub fn parse(s: &str) -> Option<Head> {
+        let s = s.trim();
+        (!s.is_empty() && s.chars().all(|c| c.is_ascii_hexdigit())).then(|| Head(s.to_string()))
+    }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// What `checks` judged and `merge` holds to: the head whose checks passed, and every check seen on it - one gone
+/// from a later read is missing, not passed.
+#[derive(Debug)]
+pub struct Checked {
+    head: Head,
+    names: BTreeSet<String>,
+}
+
+/// The checks read again right before a merge: the same head, every check seen still there, all passed.
+fn gate(dir: &Path, pr: &str, checked: &Checked) -> Result<(), Stop> {
+    let (head, v) = read_rollup(dir, pr);
+    if head.as_ref() != Some(&checked.head) {
+        return Err(Stop::refuse(format!(
+            "land: {pr}'s head moved since its checks passed (now {}, judged {}) - not merged",
+            head.as_ref().map_or("unread", |h| h.as_str()),
+            checked.head.as_str()
+        )));
+    }
+    match verdict(&v, &checked.names) {
+        Verdict::Passed => Ok(()),
+        Verdict::Pending(n) | Verdict::Failed(n) => Err(Stop::refuse(format!(
+            "land: right before the merge, a check of {pr} has not passed: {} - not merged",
+            n.join(", ")
+        ))),
+    }
+}
+
+/// What a PR's checks say, read from its rollup on the head commit: passed only when every check has a conclusion of
+/// success, skipped or neutral (a status: success). Anything not finished - queued, in progress, cancelled (a re-run
+/// may follow it), a conclusion not known, a check seen before and gone - is pending; a failure, a time-out, a
+/// startup failure, an action required or a stale check has failed.
+#[derive(Debug, PartialEq)]
+pub enum Verdict {
+    Passed,
+    Pending(Vec<String>),
+    Failed(Vec<String>),
+}
+
+/// A check's name in the rollup: a check run's, or a status's context.
+fn check_name(c: &serde_json::Value) -> String {
+    c["name"]
+        .as_str()
+        .or(c["context"].as_str())
+        .unwrap_or("a check")
+        .to_string()
+}
+
+/// The newest entry of each check: a re-run of one run replaces its job in the rollup, but a second run on the same
+/// head (a title edited, a workflow run again by its event) stands beside the first - the one started last says, and
+/// one not finished says before any finished one (a queued run's startedAt is gh's zero time, 0001-01-01, which would
+/// sort it oldest). Keyed by kind, name and workflow; the event, which gh's own dedup also keys on, is not in this
+/// JSON, so a same-named check of a push run and of a pull_request run count as one.
+fn newest(rollup: &[serde_json::Value]) -> Vec<&serde_json::Value> {
+    let mut by: std::collections::BTreeMap<(String, String, String), &serde_json::Value> =
+        Default::default();
+    let rank = |x: &serde_json::Value| {
+        let unfinished = if x["__typename"] == "StatusContext" {
+            !matches!(
+                x["state"].as_str().map(str::to_ascii_uppercase).as_deref(),
+                Some("SUCCESS" | "FAILURE" | "ERROR")
+            )
+        } else {
+            x["status"]
+                .as_str()
+                .is_none_or(|s| !s.eq_ignore_ascii_case("COMPLETED"))
+        };
+        (
+            unfinished,
+            x["startedAt"].as_str().unwrap_or("").to_string(),
+        )
+    };
+    for c in rollup {
+        let key = (
+            c["__typename"].as_str().unwrap_or("").to_string(),
+            check_name(c),
+            c["workflowName"].as_str().unwrap_or("").to_string(),
+        );
+        match by.get(&key) {
+            Some(old) if rank(old) > rank(c) => {}
+            _ => {
+                by.insert(key, c);
+            }
+        }
+    }
+    by.into_values().collect()
+}
+
+/// The names of the checks in a rollup.
+fn names(v: &serde_json::Value) -> BTreeSet<String> {
+    v["statusCheckRollup"]
+        .as_array()
+        .map(|r| r.iter().map(check_name).collect())
+        .unwrap_or_default()
+}
+
+/// The verdict of `gh pr view --json headRefOid,statusCheckRollup`; `required`: the checks seen before, each of which
+/// must be there again.
+pub fn verdict(v: &serde_json::Value, required: &BTreeSet<String>) -> Verdict {
+    crate::realises!(
+        crate::ideas::D_2026_12_23_A_CHECK_PASSES_ONLY_BY_ITS_CONCLUSION,
+        "bab0379c72e9430a"
+    );
+    let Some(rollup) = v["statusCheckRollup"].as_array() else {
+        return Verdict::Pending(vec!["the checks could not be read".into()]);
+    };
+    let here = names(v);
+    let mut pending: Vec<String> = required
+        .difference(&here)
+        .map(|n| format!("{n} (missing)"))
+        .collect();
+    let mut failed = Vec::new();
+    for c in newest(rollup) {
+        let s = |k: &str| c[k].as_str().unwrap_or("").to_ascii_uppercase();
+        let name = check_name(c);
+        let said = if c["__typename"] == "StatusContext" {
+            match s("state").as_str() {
+                "SUCCESS" => continue,
+                "FAILURE" | "ERROR" => Err(s("state")),
+                other => Ok(other.to_string()),
+            }
+        } else if s("status") != "COMPLETED" {
+            Ok(s("status"))
+        } else {
+            match s("conclusion").as_str() {
+                "SUCCESS" | "SKIPPED" | "NEUTRAL" => continue,
+                "FAILURE" | "TIMED_OUT" | "STARTUP_FAILURE" | "ACTION_REQUIRED" | "STALE" => {
+                    Err(s("conclusion"))
+                }
+                other => Ok(other.to_string()),
+            }
+        };
+        match said {
+            Ok(state) => pending.push(format!("{name} ({})", state.to_lowercase())),
+            Err(state) => failed.push(format!("{name} ({})", state.to_lowercase())),
+        }
+    }
+    if !failed.is_empty() {
+        Verdict::Failed(failed)
+    } else if !pending.is_empty() {
+        Verdict::Pending(pending)
+    } else {
+        Verdict::Passed
+    }
+}
+
+/// The PR's head commit and its rollup, read now (Null when gh could not be read).
+fn read_rollup(dir: &Path, pr: &str) -> (Option<Head>, serde_json::Value) {
+    let o = gh(
+        dir,
+        &["pr", "view", pr, "--json", "headRefOid,statusCheckRollup"],
+    );
+    let v: serde_json::Value = if o.ok {
+        serde_json::from_str(&o.stdout).unwrap_or_default()
+    } else {
+        serde_json::Value::Null
+    };
+    (Head::parse(v["headRefOid"].as_str().unwrap_or("")), v)
 }
 
 /// The pull request's state as GitHub says it (OPEN, MERGED, CLOSED), or nothing.
@@ -306,19 +485,23 @@ enum Watched {
     Refused(Stop),
 }
 
-/// Waits for a PR's checks to pass or one to fail. A watch past the limit looks at the checks still in_progress:
-/// one whose job's log has ended gets exactly one re-run of its run; a second such stall is a refusal.
-fn wait_checks(dir: &Path, pr: &str, w: &Waits) -> Watched {
-    let mut limit = w.stuck_after;
-    if limit.is_none() {
-        if let Some(usual) = usual_seconds(dir) {
-            let l = usual * 3 + 120;
-            println!("land: checks usually take {usual} s; one in_progress past {l} s with its log ended is re-run once");
-            limit = Some(l);
-        }
+/// The limit past which a watch looks for a stuck check: LAND_STUCK_AFTER, else 3 x the usual time + 120 s (read and
+/// said once per landing).
+fn stuck_limit(dir: &Path, w: &Waits) -> Option<u64> {
+    if w.stuck_after.is_some() {
+        return w.stuck_after;
     }
+    let usual = usual_seconds(dir)?;
+    let l = usual * 3 + 120;
+    println!("land: checks usually take {usual} s; one in_progress past {l} s with its log ended is re-run once");
+    Some(l)
+}
+
+/// Waits for a PR's checks to pass or one to fail. A watch past the limit looks at the checks still in_progress:
+/// one whose job's log has ended gets exactly one re-run of its run - `rerun` kept across the whole landing - and a
+/// second such stall is a refusal.
+fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut bool) -> Watched {
     let watch = ["pr", "checks", pr, "--watch", "--interval", "10"];
-    let mut rerun = false;
     loop {
         let rc = status_within("gh", &watch, dir, limit);
         if limit.is_none() || rc != 124 {
@@ -332,7 +515,7 @@ fn wait_checks(dir: &Path, pr: &str, w: &Waits) -> Watched {
         let Some((run, job)) = stuck.first() else {
             continue;
         };
-        if rerun {
+        if *rerun {
             return Watched::Refused(Stop::refuse(format!(
                 "land: a check stalled again after one re-run (run {run}, job {job}) - not merged"
             )));
@@ -341,7 +524,7 @@ fn wait_checks(dir: &Path, pr: &str, w: &Waits) -> Watched {
         if let Err(stop) = rerun_stuck(dir, run, w) {
             return Watched::Refused(stop);
         }
-        rerun = true;
+        *rerun = true;
     }
 }
 
@@ -437,10 +620,11 @@ fn no_checks(dir: &Path, pr: &str) -> bool {
 
 /// Waits for a PR's checks: none reported is fine (a PR opened by a workflow's own token starts none), a failing
 /// one is not. A repository with pull-request workflows has checks - GitHub may take minutes to register them.
-pub fn checks(dir: &Path, pr: &str, w: &Waits) -> Result<(), Stop> {
+/// `expect`: the commit land checked here, which the PR's head must be. What it judged is what `merge` holds to.
+pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Result<Checked, Stop> {
     let ci = has_workflow_with(dir, &["pull_request"], true);
     let mut expect = ci;
-    let head = gh_says(
+    let branch = gh_says(
         dir,
         &[
             "pr",
@@ -452,7 +636,7 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits) -> Result<(), Stop> {
             ".headRefName",
         ],
     );
-    let release = head.starts_with("release-plz-") || head.starts_with("release-please-");
+    let release = branch.starts_with("release-plz-") || branch.starts_with("release-please-");
     if release {
         expect = false;
     }
@@ -489,6 +673,22 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits) -> Result<(), Stop> {
             break;
         }
     }
+    // the head the checks are judged on: the commit land checked here, where there is one
+    let head_now = |dir: &Path| -> Result<Head, Stop> {
+        let (head, _) = read_rollup(dir, pr);
+        let Some(head) = head else {
+            return Err(Stop::refuse(format!(
+                "land: could not read {pr}'s head commit - not merged"
+            )));
+        };
+        if let Some(e) = expect_head.filter(|e| *e != head.as_str()) {
+            return Err(Stop::refuse(format!(
+                "land: {pr}'s head is {}, not {e}, the commit land checked here - not merged",
+                head.as_str()
+            )));
+        }
+        Ok(head)
+    };
     if no_checks(dir, pr) {
         if expect {
             return Err(Stop::refuse(format!(
@@ -496,21 +696,70 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits) -> Result<(), Stop> {
             )));
         }
         println!("land: no checks on {pr}");
-        return Ok(());
+        return Ok(Checked {
+            head: head_now(dir)?,
+            names: BTreeSet::new(),
+        });
     }
-    match wait_checks(dir, pr, w) {
-        Watched::Passed => {
-            println!("land: checks passed on {pr}");
-            Ok(())
-        }
-        Watched::Refused(stop) => Err(stop),
-        Watched::Failed => {
-            for l in gh(dir, &["pr", "checks", pr]).both().lines() {
-                println!("land: {l}");
+    let head = head_now(dir)?;
+    // the watch's end is not the verdict: gh counts a cancelled check as neither failed nor pending (lab-tools #890,
+    // merged while its check was re-running); the rollup says what each check concluded, and each check seen in it
+    // must be there at every later read
+    let limit = stuck_limit(dir, w);
+    let mut rerun = false;
+    let mut seen = BTreeSet::new();
+    let mut rounds = 0;
+    loop {
+        match wait_checks(dir, pr, w, limit, &mut rerun) {
+            Watched::Passed => {
+                let (now, v) = read_rollup(dir, pr);
+                if now.as_ref() != Some(&head) {
+                    return Err(Stop::refuse(format!("land: {pr}'s head moved while its checks ran (now {}, was {}) - not merged", now.as_ref().map_or("unread", |h| h.as_str()), head.as_str())));
+                }
+                seen.extend(names(&v));
+                let said = if seen.is_empty() {
+                    Verdict::Pending(vec![
+                        "no check in the rollup, though checks were reported".into()
+                    ])
+                } else {
+                    verdict(&v, &seen)
+                };
+                match said {
+                    Verdict::Passed => {
+                        println!("land: checks passed on {pr}");
+                        return Ok(Checked { head, names: seen });
+                    }
+                    Verdict::Failed(n) => {
+                        return Err(Stop::refuse(format!(
+                            "land: a check failed on {pr}: {} - not merged",
+                            n.join(", ")
+                        )));
+                    }
+                    Verdict::Pending(n) => {
+                        rounds += 1;
+                        if rounds > 30 {
+                            return Err(Stop::refuse(format!(
+                                "land: a check of {pr} has not passed after 30 looks: {} - not merged",
+                                n.join(", ")
+                            )));
+                        }
+                        println!(
+                            "land: the watch ended, but a check of {pr} has not passed: {} - waiting",
+                            n.join(", ")
+                        );
+                        pause(10);
+                    }
+                }
             }
-            Err(Stop::refuse(format!(
-                "land: a check failed on {pr} - not merged"
-            )))
+            Watched::Refused(stop) => return Err(stop),
+            Watched::Failed => {
+                for l in gh(dir, &["pr", "checks", pr]).both().lines() {
+                    println!("land: {l}");
+                }
+                return Err(Stop::refuse(format!(
+                    "land: a check failed on {pr} - not merged"
+                )));
+            }
         }
     }
 }
@@ -544,4 +793,120 @@ pub fn release_pr(dir: &Path) -> Result<String, Stop> {
         return Err(Stop::refuse("land: could not list the pull requests (gh pr list failed) - the release PR was not looked for"));
     }
     Ok(o.stdout)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{verdict, Verdict};
+    use serde_json::json;
+    use std::collections::BTreeSet;
+
+    fn named(name: &str, status: &str, conclusion: &str, started: &str) -> serde_json::Value {
+        json!({"__typename": "CheckRun", "name": name, "workflowName": "ci", "status": status,
+               "conclusion": conclusion, "startedAt": started})
+    }
+
+    fn run(status: &str, conclusion: &str) -> serde_json::Value {
+        named(
+            "build, test, lint",
+            status,
+            conclusion,
+            "2026-12-23T15:20:00Z",
+        )
+    }
+
+    fn ok(name: &str) -> serde_json::Value {
+        named(name, "COMPLETED", "SUCCESS", "2026-12-23T15:20:00Z")
+    }
+
+    fn of(checks: Vec<serde_json::Value>) -> Verdict {
+        verdict(
+            &json!({"headRefOid": "90cb", "statusCheckRollup": checks}),
+            &BTreeSet::new(),
+        )
+    }
+
+    #[test]
+    fn only_success_skipped_or_neutral_pass() {
+        assert_eq!(
+            of(vec![
+                ok("a"),
+                named("b", "COMPLETED", "SKIPPED", ""),
+                named("c", "COMPLETED", "NEUTRAL", "")
+            ]),
+            Verdict::Passed
+        );
+        // lab-tools #890's two moments: cancelled at the watch's end, in progress again after the re-run
+        for (status, conclusion) in [
+            ("COMPLETED", "CANCELLED"),
+            ("IN_PROGRESS", ""),
+            ("QUEUED", ""),
+            ("COMPLETED", ""),
+        ] {
+            assert!(
+                matches!(
+                    of(vec![ok("deb"), run(status, conclusion)]),
+                    Verdict::Pending(_)
+                ),
+                "{status} {conclusion} is not a wait"
+            );
+        }
+        for c in [
+            "FAILURE",
+            "TIMED_OUT",
+            "STARTUP_FAILURE",
+            "ACTION_REQUIRED",
+            "STALE",
+        ] {
+            assert!(
+                matches!(of(vec![ok("deb"), run("COMPLETED", c)]), Verdict::Failed(_)),
+                "{c} is not a failure"
+            );
+        }
+    }
+
+    #[test]
+    fn the_newest_run_of_a_check_says() {
+        let failed = named("title", "COMPLETED", "FAILURE", "2026-12-23T15:00:00Z");
+        let passed = named("title", "COMPLETED", "SUCCESS", "2026-12-23T15:10:00Z");
+        assert_eq!(of(vec![failed.clone(), passed.clone()]), Verdict::Passed);
+        assert_eq!(of(vec![passed.clone(), failed.clone()]), Verdict::Passed);
+        let later_failed = named("title", "COMPLETED", "FAILURE", "2026-12-23T15:20:00Z");
+        assert!(matches!(
+            of(vec![passed.clone(), later_failed]),
+            Verdict::Failed(_)
+        ));
+        // a second run still queued (gh's zero startedAt) is newer than any finished one, in either order
+        let queued = named("title", "QUEUED", "", "0001-01-01T00:00:00Z");
+        assert!(matches!(
+            of(vec![passed.clone(), queued.clone()]),
+            Verdict::Pending(_)
+        ));
+        assert!(matches!(of(vec![queued, passed]), Verdict::Pending(_)));
+    }
+
+    #[test]
+    fn statuses_missing_checks_and_unread_rollups() {
+        let status =
+            |s: &str| json!({"__typename": "StatusContext", "context": "ci/x", "state": s});
+        assert_eq!(of(vec![status("SUCCESS")]), Verdict::Passed);
+        assert!(matches!(of(vec![status("PENDING")]), Verdict::Pending(_)));
+        assert!(matches!(of(vec![status("ERROR")]), Verdict::Failed(_)));
+        // a check seen before, gone now: missing, a wait
+        let seen: BTreeSet<String> = ["build, test, lint".to_string(), "deb".to_string()].into();
+        assert_eq!(
+            verdict(&json!({"statusCheckRollup": [ok("deb")]}), &seen),
+            Verdict::Pending(vec!["build, test, lint (missing)".into()])
+        );
+        // none reported, none seen: nothing to wait on
+        assert_eq!(
+            verdict(&json!({"statusCheckRollup": []}), &BTreeSet::new()),
+            Verdict::Passed
+        );
+        // gh could not be read
+        assert!(matches!(
+            verdict(&serde_json::Value::Null, &BTreeSet::new()),
+            Verdict::Pending(_)
+        ));
+    }
 }

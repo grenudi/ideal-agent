@@ -73,16 +73,75 @@ fn gh(args: &[String]) -> i32 {
         args.get(1).map_or("", |s| s.as_str())
     );
     let all = args.join(" ");
+    if verb == "pr view" && all.contains("statusCheckRollup") && set("FAKE_GH") {
+        return rollup();
+    }
     match var("FAKE_GH").as_str() {
         "push" => gh_push(&verb, &all),
         "title" => gh_title(&verb, &all, args),
         "approve" => gh_approve(&verb, &all),
         "stuck" => gh_stuck(&verb, &all, args),
         "local" => gh_local(&verb, &all, args),
+        "rerun" => gh_rerun(&verb, &all),
         "release" => gh_release(&verb, &all, args),
         // check, guard, regen: a gh that refuses everything (nothing can reach GitHub)
         _ => 1,
     }
+}
+
+/// The PR's checks as `gh pr view --json headRefOid,statusCheckRollup` gives them, shaped as lab-tools #890's
+/// (2026-12-23): its check "build, test, lint" beside one that passed. FAKE_ROLLUPS names that check's state at
+/// each read in turn, the last one kept - SUCCESS, CANCELLED, IN_PROGRESS, QUEUED, FAILURE, MISSING (gone from the
+/// rollup) or SUPERSEDED (a failed run, and a later one on the same head that passed); unset, all passed. The head
+/// is the clone's own HEAD, as land pushed it - or FAKE_HEADS' entry for that read (a push by another).
+fn rollup() -> i32 {
+    let list = |k: &str| -> Vec<String> {
+        var(k)
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect()
+    };
+    let (states, heads) = (list("FAKE_ROLLUPS"), list("FAKE_HEADS"));
+    let n = if states.is_empty() && heads.is_empty() {
+        0
+    } else {
+        let n = std::fs::read_to_string(state("rollup-reads"))
+            .map(|t| t.lines().count())
+            .unwrap_or(0);
+        record("rollup-reads", "read");
+        n
+    };
+    let pick = |l: &[String]| l.get(n.min(l.len().saturating_sub(1))).cloned();
+    let at = pick(&states).unwrap_or_else(|| "SUCCESS".into());
+    let head = pick(&heads).unwrap_or_else(|| {
+        let o = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .expect("git");
+        String::from_utf8_lossy(&o.stdout).trim().to_string()
+    });
+    let check = |status: &str, conclusion: &str, started: &str| {
+        format!(
+            r#"{{"__typename":"CheckRun","name":"build, test, lint","status":"{status}","conclusion":"{conclusion}","workflowName":"ci","startedAt":"{started}"}}"#
+        )
+    };
+    let build = match at.as_str() {
+        "MISSING" => vec![],
+        "SUPERSEDED" => vec![
+            check("COMPLETED", "FAILURE", "2026-12-23T15:00:00Z"),
+            check("COMPLETED", "SUCCESS", "2026-12-23T15:20:00Z"),
+        ],
+        "IN_PROGRESS" | "QUEUED" => vec![check(&at, "", "2026-12-23T15:20:00Z")],
+        _ => vec![check("COMPLETED", &at, "2026-12-23T15:20:00Z")],
+    };
+    let other = r#"{"__typename":"CheckRun","name":"our .deb packed and installed for arm64 (qemu-user)","status":"COMPLETED","conclusion":"SUCCESS","workflowName":"ci","startedAt":"2026-12-23T15:20:00Z"}"#;
+    let all: Vec<String> = build.into_iter().chain([other.to_string()]).collect();
+    println!(
+        r#"{{"headRefOid":"{head}","statusCheckRollup":[{}]}}"#,
+        all.join(",")
+    );
+    0
 }
 
 /// The state of PR 1 as the shell stubs kept it: merged once the file "merged" is there.
@@ -235,6 +294,39 @@ fn gh_approve(verb: &str, all: &str) -> i32 {
             }
         }
         "pr merge" => touch("merged"),
+        "repo view" => println!("owner/repo"),
+        _ => {}
+    }
+    0
+}
+
+/// rerun.rs's gh: lab-tools #890 as land saw it - its watch ends at once (gh counts a cancelled check as neither
+/// failed nor pending), while the rollup (FAKE_ROLLUPS) says what the check really is. A merge is recorded with
+/// its arguments.
+fn gh_rerun(verb: &str, all: &str) -> i32 {
+    match verb {
+        "pr view" if all.contains("url") => println!("https://example.test/pr/1"),
+        "pr view" if all.contains("state") => println!("{}", merged_or_open()),
+        "pr view" => println!("{}", var("FAKE_BRANCH")),
+        "pr create" => {
+            touch("pr");
+            println!("https://example.test/pr/1");
+        }
+        "pr list" => {
+            if has("pr") {
+                println!("1");
+            }
+        }
+        "pr checks" if all.contains("--watch") => return 0,
+        "pr checks" => println!("build, test, lint\tpass\t1m\thttps://example.test/r/1"),
+        "pr merge" => {
+            record("merges", all);
+            // a protected branch: the plain merge refused, the owner's --admin taken
+            if set("FAKE_PLAIN_MERGE_REFUSED") && !all.contains("--admin") {
+                return refuse("the base branch policy prohibits the merge");
+            }
+            touch("merged");
+        }
         "repo view" => println!("owner/repo"),
         _ => {}
     }

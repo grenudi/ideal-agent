@@ -15,6 +15,7 @@ mod local;
 mod push;
 mod regen;
 mod release;
+mod rerun;
 mod stuck;
 mod title;
 mod trace;
@@ -162,6 +163,34 @@ const CASES: &[Case] = &[
     (
         "approve::a_persons_pr_is_said_once",
         approve::a_persons_pr_is_said_once,
+    ),
+    (
+        "rerun::a_cancelled_then_re_run_check_is_waited_on",
+        rerun::a_cancelled_then_re_run_check_is_waited_on,
+    ),
+    (
+        "rerun::a_check_running_again_at_the_merge_stops_it",
+        rerun::a_check_running_again_at_the_merge_stops_it,
+    ),
+    (
+        "rerun::a_failed_check_in_the_rollup_refuses",
+        rerun::a_failed_check_in_the_rollup_refuses,
+    ),
+    (
+        "rerun::a_re_run_before_the_admin_retry_stops_it",
+        rerun::a_re_run_before_the_admin_retry_stops_it,
+    ),
+    (
+        "rerun::a_moved_head_is_never_merged",
+        rerun::a_moved_head_is_never_merged,
+    ),
+    (
+        "rerun::a_check_gone_missing_stops_the_merge",
+        rerun::a_check_gone_missing_stops_the_merge,
+    ),
+    (
+        "rerun::the_newest_run_of_a_check_says",
+        rerun::the_newest_run_of_a_check_says,
     ),
     (
         "stuck::a_stall_with_its_log_ended_is_re_run",

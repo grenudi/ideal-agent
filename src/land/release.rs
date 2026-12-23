@@ -211,8 +211,8 @@ fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), 
     match route {
         Route::Github => {
             proc::pause(8); // let the checks register, as for any change
-            github::checks(dir, &pr.number, &o.waits)?;
-            github::merge(dir, &pr.number, &o.landed_by)?;
+            let checked = github::checks(dir, &pr.number, &o.waits, None)?;
+            github::merge(dir, &pr.number, &o.landed_by, &checked)?;
         }
         Route::Local => {
             let fetched = git(

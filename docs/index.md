@@ -6,7 +6,7 @@ How an agent works in the open commons, written once: the practices every sessio
 
 - [Backlog](backlog.md): 121
 - [Composed Pages](composed_pages.md): 0
-- [Decisions](decisions.md): 107
+- [Decisions](decisions.md): 108
 - [Hardware](hardware.md): 0
 - [Kinds](kinds.md): 7
 - [Landscape](landscape.md): 12

@@ -156,8 +156,10 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         let (landed, used) = match route {
             Route::Github => {
                 proc::pause(8); // let the checks register
-                github::checks(dir, &pr, &o.waits)?;
-                github::merge(dir, &pr, &o.landed_by)?;
+                                // the PR's head must be the commit checked here: a push by another during the wait is not landed
+                let here = proc::git_says(dir, &["rev-parse", "HEAD"]);
+                let checked = github::checks(dir, &pr, &o.waits, Some(&here))?;
+                github::merge(dir, &pr, &o.landed_by, &checked)?;
                 (None, None)
             }
             Route::Local => {
@@ -267,8 +269,8 @@ fn land_release(dir: &Path, o: &Options) -> Result<(), Stop> {
         return Ok(());
     }
     proc::pause(20); // release-plz may still be updating it
-    github::checks(dir, &n, &o.waits)?;
-    github::merge(dir, &n, &o.landed_by)?;
+    let checked = github::checks(dir, &n, &o.waits, None)?;
+    github::merge(dir, &n, &o.landed_by, &checked)?;
     github::back_at_main(dir)?;
     println!(
         "land: released - {}",

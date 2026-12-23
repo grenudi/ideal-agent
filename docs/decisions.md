@@ -2900,3 +2900,31 @@ Scope
 
 Tracked by
 : land-rows-stay-removed
+
+
+<a id="2026-12-23-a-check-passes-only-by-its-conclusion"></a>
+### 2026-12-23-a-check-passes-only-by-its-conclusion
+
+Date
+: 2026-12-23
+
+Brief
+: land merges only on checks whose newest conclusion is success, skipped or neutral on the head it checked, judged after the wait and again before each merge try
+
+Decision
+: The end of gh pr checks --watch is not land's verdict. After it, land reads the PR's statusCheckRollup and judges the newest entry of each check (by kind, name and workflow, by startedAt): it passes only by a conclusion of success, skipped or neutral (a status: success); queued, in progress, cancelled (a re-run may follow), unknown, or a check seen at an earlier read and gone now is a wait (bounded: 30 looks of 10 s, then a refusal); failure, timed out, startup failure, action required or stale is a refusal. What it judged - the head and every check seen - is handed to the merge: before the plain try and again before the --admin try, the rollup is read and judged on that same head, and the merge carries --match-head-commit. The PR's head must be the commit land checked here (git rev-parse HEAD), so a push by another during the wait is never landed.
+
+Why
+: lab-tools #890, 2026-12-23 (land 0.3.124): its check 'build, test, lint' stalled, its run was cancelled and its job re-run, and land said 'checks passed' and merged at 15:32:11Z while the check was IN_PROGRESS again: gh's watch counts a cancelled check as neither failed nor pending. The Top: 'every check passed' is the one promise land makes. The programmer's review reproduced three more ways past a first cut - a moved head with no checks yet, the --admin retry unread, one check missing - and a superseded failed run refusing a PR whose newest checks passed.
+
+Rejected
+: Treating cancelled as failed: a person's cancel-and-re-run (as in #890) would refuse a landing that then passes; a bounded wait is enough. Reading only at the end of the wait: a re-run can start before the merge. Judging every entry of the rollup: an old failed run of an edited title would refuse for ever.
+
+About
+: land
+
+Scope
+: land's GitHub route: every repository landing through it
+
+Tracked by
+: land-merges-on-a-rerun

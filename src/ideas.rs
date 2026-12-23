@@ -777,6 +777,13 @@ pub const D_2026_12_23_ROWS_SETTLE_THREE_WAY_BY_LINE: Idea = Idea {
     stamp: "fc981284d9a447e3",
 };
 
+/// land merges only on checks whose newest conclusion is success, skipped or neutral on the head it checked, judged after the wait and again before each merge try
+pub const D_2026_12_23_A_CHECK_PASSES_ONLY_BY_ITS_CONCLUSION: Idea = Idea {
+    id: "2026-12-23-a-check-passes-only-by-its-conclusion",
+    table: "decisions",
+    stamp: "bab0379c72e9430a",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
