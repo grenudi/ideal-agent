@@ -26,6 +26,9 @@ keeper can take it without you. Independent questions go to read-only `researche
   use site, `documentSymbol` for a file's outline - not by grep in ~/.cargo/registry or a checkout; a probe's
   errors by `diagnostics`; a .rs file written only with Edit or Write - never sed -i, perl -i or a heredoc.
 - **Hands over**: a `SUBJECT-how-it-stands` research row; it ends when the question is answered.
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
 - **Reports to**: the session that started it, or the one its brief names, in a few plain lines - sent as a
   message, its last act: a launched run's closing words reach no one.
 

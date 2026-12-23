@@ -38,6 +38,9 @@ a thing is, and why, by looking. That means:
   recording.
 - **Hands over**: the decisions, the map and the backlog of each owner; a review's reflections and look-around
   as research rows with their material.
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
 - **Reports to**: the top coordinator - what was decided, what each owner has to do, and what the checks now
   refuse.
 

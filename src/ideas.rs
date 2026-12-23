@@ -387,6 +387,7 @@ pub const D_2026_11_19_EXISTING_SHELL_STAYS: Idea = Idea {
 };
 
 /// A person is asked to attend only when the step is one prepared, tested command away; the go is for that run; a failure holds the run, never a live fix
+/// Amended in part by 2026-12-23-four-things-wait-on-the-author.
 pub const D_2026_11_19_ATTENDED_ONE_COMMAND_AWAY: Idea = Idea {
     id: "2026-11-19-attended-one-command-away",
     table: "decisions",
@@ -729,6 +730,13 @@ pub const D_2026_12_23_LAND_IS_A_TOOL_ALONE: Idea = Idea {
     id: "2026-12-23-land-is-a-tool-alone",
     table: "decisions",
     stamp: "8507024b63c74675",
+};
+
+/// What waits on the author is one of four: hands nothing else replaces, money, a post in his name, a word on direction; the coordinator reads the work, not only the report
+pub const D_2026_12_23_FOUR_THINGS_WAIT_ON_THE_AUTHOR: Idea = Idea {
+    id: "2026-12-23-four-things-wait-on-the-author",
+    table: "decisions",
+    stamp: "ec5995e57674ffc8",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

@@ -51,6 +51,9 @@ it, on what exists rather than beside it, and land it released.
   2026-12-09-one-lasting-owner-per-project). Each piece ends with
   nothing of its own left - no process running, its landed worktrees removed, its `$AGENT_BUILD` emptied but for
   what a record names, nothing large in its scratchpad (decision 2026-12-02-a-run-leaves-nothing-of-its-own).
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
 - **Reports to**: the session that started it, or the one its brief names - its last act, after its final
   landing, is two lines sent to it as a message: a launched run's closing words reach no one.
 

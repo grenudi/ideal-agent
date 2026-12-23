@@ -77,6 +77,9 @@ record what you see as signs on the backlog, for the owner of each to answer.
   ideal-agent's. A day with none sends nothing; the rows go in the round's entry, so the trend reads day by day.
 - **Loads**: keep-the-start-light now; ask-a-knowledge-base when reading the records.
 - **Hands over**: nothing lasting - each round starts fresh and ends with its entry.
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
 - **Reports to**: the top coordinator after each round, as a short list - each item its evidence (counts,
   sessions), its owner (a role card, a brief, a tool, a setting) and a proposed fix (a better tool, a skill
   line, a removed step); the decisions stay with the author and the owners. Nothing found, nothing sent.

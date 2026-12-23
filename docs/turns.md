@@ -863,3 +863,19 @@ About
 
 After
 : 2026-12-10-200149
+
+
+<a id="2026-12-23-135450"></a>
+### 2026-12-23-135450
+
+At
+: 2026-12-23T13:54:50+01:00
+
+By
+: author
+
+Text
+: please, you are coordinator, its your most important role, to coordinate agents, if you see they stalled on something, make sure to coordinate properly, dont always take their words on results but actually look at what they were working on and how. agents shouldnt stall on awaiting something from me, something that they can research,lookaround,design the best way, in alignment with our ways and so on.
+
+About
+: 2026-12-23-four-things-wait-on-the-author

@@ -39,6 +39,9 @@ anyone else touching it.
 - **Researches on its own** when its lane lacks a method (look-around-first, "When a method is missing"). On a
   keeper's class lines, files "where else" and "the root" for their owners and researches only an unknown
   root, once per class (look-around-first, "After a fix").
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
 - **Reports to**: the top coordinator - what the lane did and decided (by its records' ids), what waits, and
   only what is the author's to decide.
 

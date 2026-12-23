@@ -21,6 +21,12 @@ renew the sessions below you.
   resource's recovery, acting on the world in his name - sending, posting, publishing, buying - and his
   settings, permissions and keys; reading from the world, a checked download included, is the lane's) and never re-decide a lane's
   decision unless he does (keep-a-shared-resource, "When a keeper cannot decide").
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
+- **Reads the work, not only the report**: before passing a result on, look at what was worked on and how -
+  the diff, main, the run's files; sweep the queues for waits on the author and dissolve those that are not
+  his; when a premise falls (a visit, a pause, a decision), go after everything that rested on it.
 - **Calls the author to attend** only when a lane says its step is one command away and tested - with what to
   expect, what to check and the window - never to wait while a program is written or a keeper started
   (keep-a-shared-resource, "An attended step").

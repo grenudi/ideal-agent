@@ -2723,3 +2723,31 @@ Scope
 
 Tracked by
 : land-is-a-tool-alone
+
+
+<a id="2026-12-23-four-things-wait-on-the-author"></a>
+### 2026-12-23-four-things-wait-on-the-author
+
+Date
+: 2026-12-23
+
+Brief
+: What waits on the author is one of four: hands nothing else replaces, money, a post in his name, a word on direction; the coordinator reads the work, not only the report
+
+Decision
+: Every role: a wait on the author is one of four things - his hands where nothing else replaces them (witness included), money, a post or send in his name, a word on direction. Anything else is looked into, designed by our ways, done, and told after. The standing bounds stay: a write that cannot be undone or risks a resource's recovery, and his settings, permissions and keys, are not ours to take. The coordinator: reads the work itself - the diff, main, the run's files - before passing a result on, never only the report; sweeps the queues for waits on the author and dissolves those that are not his; when a premise falls (a visit, a pause, a decision), goes after everything that rested on it.
+
+Why
+: The author's turn of 2026-12-23 (relayed by the Top): the coordinator's most important role is to coordinate, to look at what agents worked on and how rather than take their word, and agents should not stall awaiting him for what they can research, look around and design. The case: 40 open items of the phone lanes marked as waiting on him, most from before the tools that made him unnecessary; and the Top passed on 'you run this command' from an old plan without asking why.
+
+Rejected
+: A rule per wait (each item asked of him one by one): the cause is the reading, not the items. A list in each card of what is his beside the coordinator's longer one: one short line, the same four, so no card drifts. Dropping the standing bounds (irreversible writes, his settings and keys): those are safety bounds, not waits to dissolve.
+
+About
+: organising-agents
+
+Amends
+: 2026-11-19-attended-one-command-away
+
+Scope
+: every role card; the coordinator's most of all

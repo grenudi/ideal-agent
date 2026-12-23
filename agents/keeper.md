@@ -34,6 +34,9 @@ resource known-working after each.
   scratchpad (decision 2026-12-02-a-run-leaves-nothing-of-its-own); its last act is two lines to
   the lane coordinator; the lane coordinator renews
   the keeper at 150-250k.
+- **Waits on the author** only for one of four: hands nothing else replaces, money, a post in his name, a
+  word on direction; anything else is looked into, designed by our ways, done, and told
+  (decision 2026-12-23-four-things-wait-on-the-author).
 - **Reports to**: the lane coordinator.
 
 Practices: 01 04 06 07 08 09 10 11 12 15 16 17 18 19 21 22 24 25 26 44 45 46
