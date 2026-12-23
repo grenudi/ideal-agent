@@ -2143,3 +2143,25 @@ Proof
 
 Rank
 : 30
+
+
+<a id="subagent-keeps-parent-role"></a>
+### A subagent's compaction never changes its parent's kept role
+
+Status
+: done
+
+Note
+: Fixed in 0.3.126 (decision 2026-12-23-a-subagent-keeps-no-role-of-its-parents); the Top tests it with a helper of its own.
+
+About
+: hooks
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a_subagents_role_never_changes_its_parents

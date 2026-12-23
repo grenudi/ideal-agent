@@ -145,21 +145,19 @@ pub fn start(given: &Given) -> Result<()> {
     let root = given.root.as_deref();
     let session = event["session_id"].as_str().unwrap_or("");
     let source = event["source"].as_str().unwrap_or("");
-    let agent = event["agent_type"]
-        .as_str()
-        .map(|a| a.trim_start_matches("ideal-agent:"));
-    let card = |r: &str| root.is_some_and(|p| roles::card_path(p, r).is_file());
+    let subagent = subagent_of(&event);
     let (text, from_where) = given.practices();
-    let mut out = if let Some(a) = agent.filter(|a| card(a)) {
-        // started as a role (claude --agent ideal-agent:ROLE): its card is the system prompt already
-        let named = roles::Named {
-            role: a.to_string(),
-            also: vec![],
-            name: None,
-            brief: None,
-        };
-        roles::remember(session, Some(&named));
+    let mut out = if let Some(named) = carded_agent(root, &event) {
+        // started as a role (claude --agent ideal-agent:ROLE), or a role subagent: its card is the system
+        // prompt already. Kept only by the session itself, and at a compaction never over what is kept - so a
+        // subagent's compaction whose event lacked agent_id still could not change its parent's
+        if subagent.is_none() && (source != "compact" || roles::recall(session).is_none()) {
+            roles::remember(session, Some(&named));
+        }
         roles::render(root, session, &named, &text, &from_where)
+    } else if subagent.is_some() {
+        // a subagent with no role card: every practice, the parent's state left as it is
+        all_practices(&text, &from_where)
     } else if let Some(kept) = (source != "startup")
         .then(|| roles::recall(session))
         .flatten()
@@ -181,7 +179,7 @@ pub fn start(given: &Given) -> Result<()> {
         "## The practices (ideal-agent)\n\nThey come with your first prompt: your role's card and only its practices when the brief names a role (`Role: NAME` - coordinator, lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward), else every practice.\n".to_string()
     };
     out.push_str(roles::CLOSING);
-    say(out, session, "start");
+    say(out, &whole_key(&event, session), "start");
     Ok(())
 }
 
@@ -199,8 +197,9 @@ fn say(out: String, session: &str, hook: &str) {
 pub fn role(given: &Given) -> Result<()> {
     let event = read_event();
     let session = event["session_id"].as_str().unwrap_or("");
-    // only the first prompt of a session that started with roles: never a later one, never a message
-    if !roles::awaiting(session) {
+    // only the first prompt of a session that started with roles: never a later one, never a message, never a
+    // subagent's (it carries its parent's session_id)
+    if subagent_of(&event).is_some() || !roles::awaiting(session) {
         return Ok(());
     }
     let (text, from_where) = given.practices();
@@ -487,10 +486,17 @@ pub fn moment(given: &Given) -> Result<()> {
 }
 
 /// The PreCompact hook: the summary told to keep the session's role and task. It never fails the compaction.
-pub fn precompact() -> Result<()> {
+pub fn precompact(given: &Given) -> Result<()> {
     let event = read_event();
     let session = event["session_id"].as_str().unwrap_or("");
-    let kept = roles::recall(session);
+    // a subagent compacting keeps its own role (its agent_type, when it has a card), never its parent's kept
+    // role or brief
+    let subagent = subagent_of(&event);
+    let kept = match subagent {
+        None => roles::recall(session),
+        Some(_) => Some(carded_agent(given.root.as_deref(), &event)),
+    };
+    let brief = subagent.map_or_else(|| roles::brief_file(session), |_| None);
     let places = session_work::worked_in(
         event["transcript_path"].as_str().map(Path::new),
         event["cwd"].as_str().map(Path::new),
@@ -498,11 +504,46 @@ pub fn precompact() -> Result<()> {
     );
     let out = precompact::instructions(
         precompact::Given::from_recall(&kept),
-        roles::brief_file(session).as_deref(),
+        brief.as_deref(),
         &places,
     );
-    say(out, session, "precompact");
+    say(out, &whole_key(&event, session), "precompact");
     Ok(())
+}
+
+/// A subagent's hook event: it carries its parent's session_id and an agent_id of its own (Claude Code's hooks
+/// reference; seen in live events, whose ide-hint marks are named SESSION--AGENT_ID). A role once kept is
+/// changed only by the session itself, so a subagent's events write nothing of the parent's.
+fn subagent_of(event: &serde_json::Value) -> Option<&str> {
+    ideal_agent::realises!(
+        ideal_agent::ideas::D_2026_12_23_A_SUBAGENT_KEEPS_NO_ROLE_OF_ITS_PARENTS,
+        "e2be94905b56ac04"
+    );
+    event["agent_id"].as_str().filter(|a| !a.is_empty())
+}
+
+/// The role an event's agent_type names, when the plugin has a card for it (claude --agent ideal-agent:ROLE, or
+/// a role subagent); a general-purpose or Explore subagent has none.
+fn carded_agent(root: Option<&Path>, event: &serde_json::Value) -> Option<roles::Named> {
+    let a = event["agent_type"]
+        .as_str()?
+        .trim_start_matches("ideal-agent:");
+    root.is_some_and(|p| roles::card_path(p, a).is_file())
+        .then(|| roles::Named {
+            role: a.to_string(),
+            also: vec![],
+            name: None,
+            brief: None,
+        })
+}
+
+/// The name a hook's whole-text file goes under: the session's, or a subagent's own (SESSION--AGENT_ID), never
+/// its parent's.
+fn whole_key(event: &serde_json::Value, session: &str) -> String {
+    match subagent_of(event) {
+        None => session.to_string(),
+        Some(_) => ide_hint::key(event).unwrap_or_else(|| format!("{session}--subagent")),
+    }
 }
 
 /// The Stop hook: a turn kept going once when work is not landed where the session worked. The places come

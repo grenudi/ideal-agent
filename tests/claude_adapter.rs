@@ -125,6 +125,154 @@ fn every_roles_first_prompt_fits_under_the_cut() {
     );
 }
 
+/// A role subagent's hooks carry its parent's session_id, with agent_id and agent_type (Claude Code's hooks
+/// reference). Seen 2026-12-23: the Top Coordinator's builder helper compacted (SessionStart:compact, agent_type
+/// ideal-agent:builder) and its role was kept as the Top's, so the Top's own next compaction gave it a builder's
+/// card. A role once kept is changed only by the session itself.
+#[test]
+fn a_subagents_role_never_changes_its_parents() {
+    let s = state("subagent");
+    let brief = s.join("top-brief.md");
+    std::fs::write(
+        &brief,
+        "# The Top's brief\n\nRole: coordinator\n\nThe Top's own paragraph.\n",
+    )
+    .unwrap();
+    first_prompt(
+        &s,
+        "top",
+        &format!(
+            "Role: coordinator\nName: c--top--owner\nBrief: {}",
+            brief.display()
+        ),
+    );
+    let sessions = s.join("ideal-agent/sessions");
+    // whole-text files beside the state, seeded as a cut output would leave them
+    for hook in ["start", "precompact", "role"] {
+        std::fs::write(
+            sessions.join(format!("top.{hook}.md")),
+            "the parent's whole text",
+        )
+        .unwrap();
+    }
+    let compact = |extra: serde_json::Value| {
+        let mut e = serde_json::json!({
+            "session_id": "top", "hook_event_name": "SessionStart", "source": "compact", "cwd": "/tmp"
+        });
+        e.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        let (ok, out) = hook("start", &s, &e.to_string());
+        assert!(ok);
+        out
+    };
+    // the parent's state and its whole-text files beside it (whole_file: top.start.md, top.role.md, ...)
+    let parents = || {
+        let mut f: Vec<(String, Vec<u8>)> = std::fs::read_dir(s.join("ideal-agent/sessions"))
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n == "top" || n.starts_with("top."))
+            .map(|n| {
+                (
+                    n.clone(),
+                    std::fs::read(s.join("ideal-agent/sessions").join(&n)).unwrap(),
+                )
+            })
+            .collect();
+        f.sort();
+        f
+    };
+    let before = parents();
+    assert!(
+        before.iter().any(|(n, _)| n == "top"),
+        "the parent's state is kept"
+    );
+    let pre = serde_json::json!({
+        "session_id": "top", "hook_event_name": "PreCompact", "trigger": "auto", "custom_instructions": "",
+        "agent_id": "a1", "agent_type": "ideal-agent:builder"
+    });
+    let (_, told) = hook("precompact", &s, &pre.to_string());
+    assert!(
+        told.contains("builder") && !told.contains("c--top--owner"),
+        "the helper's summary keeps its own role, not its parent's: {told}"
+    );
+    let helper =
+        compact(serde_json::json!({"agent_id": "a1", "agent_type": "ideal-agent:builder"}));
+    assert!(
+        helper.contains("## Your role: builder"),
+        "the helper still reads its own card: {helper}"
+    );
+    // a subagent with no card (general-purpose, Explore): every practice, no role, nothing of the parent's
+    let plain = compact(serde_json::json!({"agent_id": "a2", "agent_type": "general-purpose"}));
+    assert!(
+        !plain.contains("## Your role"),
+        "a card-less helper is given no role: {plain}"
+    );
+    let mut pre2 = pre.clone();
+    pre2["agent_id"] = "a2".into();
+    pre2["agent_type"] = "general-purpose".into();
+    let (_, told2) = hook("precompact", &s, &pre2.to_string());
+    assert!(
+        !told2.contains("general-purpose") && !told2.contains("coordinator"),
+        "a card-less helper's summary keeps no role: {told2}"
+    );
+    // a subagent's prompt is never read as its parent's first prompt
+    let prompt = serde_json::json!({
+        "session_id": "top", "hook_event_name": "UserPromptSubmit", "cwd": "/tmp",
+        "prompt": "Role: builder", "agent_id": "a1", "agent_type": "ideal-agent:builder"
+    });
+    assert!(hook("role", &s, &prompt.to_string()).0);
+    assert_eq!(
+        parents(),
+        before,
+        "a helper's precompact, start and prompt leave the parent's state, brief and whole-text files as they were"
+    );
+    let top = compact(serde_json::json!({}));
+    assert!(
+        top.contains("## Your role: coordinator"),
+        "the parent keeps its role after a helper's compaction: {top}"
+    );
+    // a session started as a role (claude --agent) carries agent_type without agent_id: its card is kept
+    let mut e = serde_json::json!({
+        "session_id": "agent-run", "hook_event_name": "SessionStart", "source": "startup", "cwd": "/tmp",
+        "agent_type": "ideal-agent:keeper"
+    });
+    assert!(hook("start", &s, &e.to_string()).0);
+    e["source"] = "compact".into();
+    e.as_object_mut().unwrap().remove("agent_type");
+    let (_, kept) = hook("start", &s, &e.to_string());
+    assert!(
+        kept.contains("## Your role: keeper"),
+        "a session started as a role keeps it: {kept}"
+    );
+    // a session given no role (`role -`) is not re-roled by a compaction whose event lacks agent_id
+    first_prompt(&s, "none", "no role named");
+    let e = serde_json::json!({
+        "session_id": "none", "hook_event_name": "SessionStart", "source": "compact", "cwd": "/tmp",
+        "agent_type": "ideal-agent:builder"
+    });
+    assert!(hook("start", &s, &e.to_string()).0);
+    let state = std::fs::read_to_string(sessions.join("none")).unwrap();
+    assert!(
+        state.starts_with("role -\n"),
+        "a kept 'every practice' stays: {state}"
+    );
+    // a session still waiting for its first prompt is not given a role by a subagent's prompt
+    let fresh = serde_json::json!({
+        "session_id": "fresh", "source": "startup", "hook_event_name": "SessionStart", "cwd": "/tmp"
+    });
+    assert!(hook("start", &s, &fresh.to_string()).0);
+    let mut p = prompt.clone();
+    p["session_id"] = "fresh".into();
+    assert!(hook("role", &s, &p.to_string()).0);
+    let state = std::fs::read_to_string(sessions.join("fresh")).unwrap();
+    assert!(
+        state.starts_with("role ?\n"),
+        "still waiting for its own first prompt: {state}"
+    );
+}
+
 #[test]
 fn a_compaction_is_told_to_keep_the_role_and_the_task() {
     let s = state("precompact");

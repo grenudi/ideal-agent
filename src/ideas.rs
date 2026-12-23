@@ -125,6 +125,7 @@ pub const D_2026_11_17_HOLD_LITTLE_AND_RENEW: Idea = Idea {
 };
 
 /// A role is a card in ideal-agent's agents/; a brief names it (Role: NAME); the first prompt brings the card and only its practices
+/// Amended in part by 2026-12-23-a-subagent-keeps-no-role-of-its-parents.
 pub const D_2026_11_17_ROLES_AS_AGENT_CARDS: Idea = Idea {
     id: "2026-11-17-roles-as-agent-cards",
     table: "decisions",
@@ -737,6 +738,13 @@ pub const D_2026_12_23_FOUR_THINGS_WAIT_ON_THE_AUTHOR: Idea = Idea {
     id: "2026-12-23-four-things-wait-on-the-author",
     table: "decisions",
     stamp: "ec5995e57674ffc8",
+};
+
+/// A subagent's hook events change nothing of its parent's kept role: it reads its own card, and a role once kept is changed only by the session itself
+pub const D_2026_12_23_A_SUBAGENT_KEEPS_NO_ROLE_OF_ITS_PARENTS: Idea = Idea {
+    id: "2026-12-23-a-subagent-keeps-no-role-of-its-parents",
+    table: "decisions",
+    stamp: "e2be94905b56ac04",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

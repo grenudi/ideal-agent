@@ -2751,3 +2751,34 @@ Amends
 
 Scope
 : every role card; the coordinator's most of all
+
+
+<a id="2026-12-23-a-subagent-keeps-no-role-of-its-parents"></a>
+### 2026-12-23-a-subagent-keeps-no-role-of-its-parents
+
+Date
+: 2026-12-23
+
+Brief
+: A subagent's hook events change nothing of its parent's kept role: it reads its own card, and a role once kept is changed only by the session itself
+
+Decision
+: A hook event with an agent_id is a subagent's: it carries its parent's session_id, so start, role and precompact write none of the parent's state or whole-text files - the subagent reads its own card (its agent_type), its whole-text files named SESSION-AGENT_ID. And after a session's startup, an agent_type never replaces a role already kept, so even an event without agent_id cannot re-role the parent. claude --agent ideal-agent:ROLE at startup still keeps its role.
+
+Why
+: Seen 2026-12-23 by the Top Coordinator: its state read 'role builder' after its compaction. Cause, to the second: its builder subagent ac2dfa55e9511f81f compacted (compact_boundary 11:08:50Z), its SessionStart carried the parent's session_id and agent_type ideal-agent:builder, and start()'s 'started as a role' branch kept it. Surya's coordinator e549e367 the same at 12:57:22Z. Real events show agent_id: ide-hint's marks are named SESSION--AGENT_ID from live subagent events.
+
+Rejected
+: Keying the state by transcript_path: one more field to trust, and agent_id already names the subagent. Refusing every agent_type after startup: a subagent without a card still needs no state, and a role subagent still needs its own card rendered.
+
+About
+: hooks
+
+Amends
+: 2026-11-17-roles-as-agent-cards
+
+Scope
+: ideal-agent's start, role and precompact hooks; every session that runs role subagents
+
+Tracked by
+: subagent-keeps-parent-role

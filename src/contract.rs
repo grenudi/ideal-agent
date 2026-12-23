@@ -146,9 +146,9 @@ contract! {
     PLUGIN_ROOT: String, Command = Input {
         key:         "plugin_root",
         ty:          Type::Path,
-        subcommands: &[Command::Start, Command::Role, Command::Practices, Command::Moment],
+        subcommands: &[Command::Start, Command::Role, Command::Practices, Command::Moment, Command::Precompact],
         env:         Some(Env { name: "CLAUDE_PLUGIN_ROOT", ..Env::EMPTY }),
-        summary:     "Where Claude Code installed the plugin: its data/practices.json is read when main cannot be reached, and its data/moments.json by moment",
+        summary:     "Where Claude Code installed the plugin: its data/practices.json is read when main cannot be reached, its data/moments.json by moment, and its agents/ by precompact for a subagent's card",
         ..Input::EMPTY
     };
     /// Where Claude Code keeps what every Bash command of the session evaluates first.
