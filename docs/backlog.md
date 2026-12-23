@@ -2023,3 +2023,22 @@ About
 
 Opened
 : 2026-12-22
+
+
+<a id="land-is-a-tool-alone"></a>
+### land is a crate of its own in ideal-agent's workspace, its binary installable without the rest
+
+Status
+: open
+
+Note
+: land becomes a crate of its own in ideal-agent's repository (library and the binary land), had without the rest of ideal-agent; ideal-agent depends on it
+
+Blocked by
+: shell-reader-own-crate
+
+About
+: land
+
+Opened
+: 2026-12-23

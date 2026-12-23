@@ -646,6 +646,7 @@ pub const D_2026_12_08_SCHEMA_FROM_TYPES_ITS_OWN_CRATE: Idea = Idea {
 };
 
 /// land is ideal-agent's verb: two routes, github until local is proven per repository (--route, git config land.route), the shell land kept installed until the switch
+/// Amended in part by 2026-12-23-land-is-a-tool-alone.
 pub const D_2026_12_09_LAND_IS_IDEAL_AGENTS_VERB: Idea = Idea {
     id: "2026-12-09-land-is-ideal-agents-verb",
     table: "decisions",
@@ -721,6 +722,13 @@ pub const D_2026_12_10_NO_BACKGROUND_JOB_WITHOUT_AN_END: Idea = Idea {
     id: "2026-12-10-no-background-job-without-an-end",
     table: "decisions",
     stamp: "087e5b2f04fa6aed",
+};
+
+/// land becomes a crate of its own in ideal-agent's repository (library and the binary land), had without the rest of ideal-agent; ideal-agent depends on it
+pub const D_2026_12_23_LAND_IS_A_TOOL_ALONE: Idea = Idea {
+    id: "2026-12-23-land-is-a-tool-alone",
+    table: "decisions",
+    stamp: "8507024b63c74675",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

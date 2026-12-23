@@ -2692,3 +2692,34 @@ Scope
 
 Tracked by
 : bounded-background-jobs
+
+
+<a id="2026-12-23-land-is-a-tool-alone"></a>
+### 2026-12-23-land-is-a-tool-alone
+
+Date
+: 2026-12-23
+
+Brief
+: land becomes a crate of its own in ideal-agent's repository (library and the binary land), had without the rest of ideal-agent; ideal-agent depends on it
+
+Decision
+: Amends 2026-12-09-land-is-ideal-agents-verb in one part, a separate binary: land (src/land.rs and src/land/) moves into a crate of its own in ideal-agent's repository, a workspace member beside the shell reader's crate (item shell-reader-own-crate), with a binary land and its tests (tests/land). It takes from ideal-agent only what it uses: the idea marks (realises!) move to a crate both use, or land keeps its own; default_branch and default_branch_here live in land's crate, and ideal-agent's guard and session_work depend on land's crate for them. One repository, one tag, one release: the versions move together, so there is still one thing to pin. scripts/land installs the land binary alone (cargo install --bin land at the tag), and lpoco-host, lpoco-lab and lab.toml's [tools.land] take land without the rest. The rest of the decision stands: land is the verb every session uses, its two routes, its shim.
+
+Why
+: The canon's principle a-tool-needs-no-bundle (source martin-design-principles-and-patterns), newer than the 2026-12-09 decision; the steward s-d-tabp--steward--docs--tools-and-bundles-picture (linux-phone-oco/docs upstream item land-is-a-tool-alone; research all-tools-as-they-are), 2026-12-23: lpoco-host, lpoco-lab and every session run land, but it comes only by building all of ideal-agent. Measured that day: land's files take only the idea marks from the crate, and guard.rs and session_work.rs use its default_branch_here - so the cut is clean in one direction. The 2026-12-09 reason against a second binary was a second program to build and pin; a workspace keeps one repository, one tag and one pin, so that cost is gone.
+
+Rejected
+: Keeping land inside ideal-agent's one binary (every land user builds and pins the guard, the hooks and the adapter it never runs; the principle a-tool-needs-no-bundle). A repository of its own for land (two releases and two pins where one workspace gives one; land and the guard share default_branch and move together). A second binary in the same crate (it would still build the whole crate and its dependencies).
+
+About
+: land
+
+Amends
+: 2026-12-09-land-is-ideal-agents-verb
+
+Scope
+: ideal-agent's repository (a workspace); land's users: lpoco-host, lpoco-lab, lab.toml [tools.land], every session's scripts/land
+
+Tracked by
+: land-is-a-tool-alone
