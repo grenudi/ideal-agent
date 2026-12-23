@@ -2231,3 +2231,25 @@ Needs
 
 Proof
 : a fake gh whose check-run stays in_progress while its job and run are completed: land ends (lands or refuses) within its bound (test to write)
+
+
+<a id="land-settles-marked-files"></a>
+### land settles every file marked generated, and rebases itself when main moved under the merge, instead of sending the session to rebase by hand
+
+Status
+: open
+
+Note
+: From ikb's owner (the Top asked), 2026-12-23: walleye's triage had five conflicts in docs/backlog.md, replayed by hand. land already settles these in a base that declares make land-regen (walleye does): data/*.json by keeping both sides' lines, docs/**/*.md by taking main's and regenerating (src/land/regen.rs). So the conflicts came from a hand rebase - and land's own merge-tree refusal ('rebase on origin/main and land again', src/land/local.rs) sends a session to one. Agreed with ikb: it lays data/*.json merge=union and generated pages merge=binary in .gitattributes (hand rebases settle the rows too; a page is never merged by hand); land reads git check-attr for merge=binary or linguist-generated beside its docs/**/*.md rule, and on a merge-tree conflict runs its own rebase once before refusing. Next: read how walleye's triage met them (hand rebase or the refusal).
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: tests/land: a rebase stopping on a merge=binary or linguist-generated file outside docs/**/*.md settles and regenerates; land's merge-tree refusal rebases once itself before refusing (tests to write)

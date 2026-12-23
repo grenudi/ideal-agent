@@ -2810,3 +2810,31 @@ Scope
 
 Tracked by
 : limit-is-no-stop
+
+
+<a id="2026-12-23-generated-files-are-never-merged-by-hand"></a>
+### 2026-12-23-generated-files-are-never-merged-by-hand
+
+Date
+: 2026-12-23
+
+Brief
+: Rows merge by union and generated pages by regeneration, in git as in land: ikb lays .gitattributes, land settles every file marked generated and rebases itself
+
+Decision
+: ikb lays, in every base that declares make land-regen, a marked part of .gitattributes: data/*.json merge=union and its generated pages merge=binary. land keeps settling a rebase as it does (rows kept, pages taken from main and regenerated) and reads the attributes too, so a file marked merge=binary or linguist-generated is settled like a page; a conflict in any other file stops land as today. On a merge-tree conflict land rebases once itself before refusing. A row changed on both sides survives twice under union, and tad check fails on the duplicate key - loudly, never as markers in JSON.
+
+Why
+: ikb's owner, 2026-12-23 (the Top asked): walleye's triage replayed five conflicts in docs/backlog.md by hand. land already settles these in its own rebase (since lab-machine PR 79), so the gap is the rebase done by hand and the merge-tree refusal that sends a session to one; union settles rows there too, and binary keeps anyone from hand-merging a page.
+
+Rejected
+: Only land's step: hand rebases still meet markers in rows and pages. Only .gitattributes: a base without land's regeneration would be left with marker-less page conflicts. merge=binary on all of docs/**: a hand-written page under docs/ would then never merge; the marked part names the generated pages only.
+
+About
+: land
+
+Scope
+: every tad base (ikb lays .gitattributes); land
+
+Tracked by
+: land-settles-marked-files

@@ -754,6 +754,13 @@ pub const D_2026_12_23_A_USAGE_LIMIT_IS_NO_STOP: Idea = Idea {
     stamp: "0fb571471ef2d884",
 };
 
+/// Rows merge by union and generated pages by regeneration, in git as in land: ikb lays .gitattributes, land settles every file marked generated and rebases itself
+pub const D_2026_12_23_GENERATED_FILES_ARE_NEVER_MERGED_BY_HAND: Idea = Idea {
+    id: "2026-12-23-generated-files-are-never-merged-by-hand",
+    table: "decisions",
+    stamp: "faab5ea5484f125e",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
