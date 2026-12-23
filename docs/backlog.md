@@ -2253,3 +2253,41 @@ Needs
 
 Proof
 : tests/land: a rebase stopping on a merge=binary or linguist-generated file outside docs/**/*.md settles and regenerates; land's merge-tree refusal rebases once itself before refusing (tests to write)
+
+
+<a id="verify-pinned-tad"></a>
+### make verify uses the pinned tad and fails when render fails
+
+Status
+: done
+
+Note
+: Seen 2026-12-23: ~/.local/bin/tad became 0.19.1 (no render, tad-engine 2026-12-11-tad-drops-render) at 15:24; make verify with TAD=tad printed tad's help and still said 'docs fresh' (render's failure ignored), so #246 landed only on the second try (land-check uses the pinned 0.6.0). Now TAD defaults to the pin and a failing canon or render stops verify.
+
+About
+: ideal-agent
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="ideal-agent-drops-render"></a>
+### ideal-agent stops rendering table pages with tad render, as ikb did (ikb-drops-render)
+
+Status
+: open
+
+Note
+: tad dropped render (tad-engine 2026-12-11-tad-drops-render); ikb's own table pages went (its #177). ideal-agent still renders docs/*.md with the pinned tad 0.6.0 and land settles them on a rebase (regen.rs). Next: weigh what reads docs/*.md here (people on GitHub; the generated-page rule in land and the stale-tree check), then drop or replace them (composed pages), and move the tad pin.
+
+About
+: ideal-agent
+
+Opened
+: 2026-12-23
+
+Needs
+: build
