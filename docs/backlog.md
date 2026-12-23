@@ -2316,10 +2316,10 @@ Needs
 ### land's row settling never brings back a row one side removed
 
 Status
-: open
+: done
 
 Note
-: ikb's owner found it for merge=union (2026-12-23): a row removed on one side and changed on the other comes back with no conflict. land's settle_rows (src/land/regen.rs) does the same in its rebase: it keeps every line of both sides of a conflict hunk, so the changed row returns. Next: settle a hunk only when each side only adds lines (both sides' lines are all new keys); a hunk where one side's line is gone and the other's changed is a real conflict.
+: 0.3.129: a rows conflict is re-marked with its base (diff3) and settled per line as a three-way merge: a base row kept on both sides stays, one gone from one side goes, new rows come in once; a base row gone from both sides (removed vs changed, changed on both) is a real conflict. The review's finding: the first cut (settle only pure additions) refused neighbouring edits. A merge by key belongs in tad (its owner's gap).
 
 About
 : land
@@ -2331,4 +2331,4 @@ Needs
 : build
 
 Proof
-: tests/land/regen: a row removed on the branch and changed on main (and the other way) stops land as a real conflict (test to write)
+: regen::records_settle_on_a_rebase (a removed row changed on main stops land); settle_rows unit tests

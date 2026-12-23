@@ -763,10 +763,18 @@ pub const D_2026_12_23_GENERATED_FILES_ARE_NEVER_MERGED_BY_HAND: Idea = Idea {
 };
 
 /// No merge=union on data/*.json: only generated pages are marked merge=binary; a row conflict stays visible, and land settles only rows both sides added
+/// Amended in part by 2026-12-23-rows-settle-three-way-by-line.
 pub const D_2026_12_23_ROWS_ARE_NEVER_MERGED_BY_UNION: Idea = Idea {
     id: "2026-12-23-rows-are-never-merged-by-union",
     table: "decisions",
     stamp: "ef6d593dcd20a6c3",
+};
+
+/// land settles a rows conflict line by line against its base: only a row neither side kept is a real conflict
+pub const D_2026_12_23_ROWS_SETTLE_THREE_WAY_BY_LINE: Idea = Idea {
+    id: "2026-12-23-rows-settle-three-way-by-line",
+    table: "decisions",
+    stamp: "fc981284d9a447e3",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

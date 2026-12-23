@@ -89,6 +89,30 @@ pub fn records_settle_on_a_rebase() {
         "the tree is dirty after a real conflict"
     );
 
+    // a row the branch removed while main changed it never comes back: the conflict is real (decision
+    // 2026-12-23-rows-are-never-merged-by-union)
+    git(&w, &["checkout", "-q", "-b", "drop-row", "origin/main"]);
+    edit(&w.join("data/rows.json"), |t| {
+        t.replace("{\"id\":\"r2\"}\n", "")
+    });
+    run(&w, "make", &["-s", "land-regen"]);
+    git(&w, &["commit", "-qam", "docs: drop r2"]);
+    let before = git(&w, &["rev-parse", "HEAD"]);
+    edit(&o.join("data/rows.json"), |t| {
+        t.replace("{\"id\":\"r2\"}", "{\"id\":\"r2\",\"done\":true}")
+    });
+    run(&o, "make", &["-s", "land-regen"]);
+    git(&o, &["commit", "-qam", "docs: r2 done"]);
+    git(&w, &["fetch", "-q", "origin"]);
+    let l = world.land(&w).go();
+    assert!(
+        l.said(&["data/rows.json conflicts with main for real"]),
+        "a removed row changed on main was settled: {}",
+        l.all()
+    );
+    assert_eq!(git(&w, &["rev-parse", "HEAD"]), before, "the branch moved");
+    assert_eq!(git(&w, &["status", "--porcelain"]), "", "the tree is dirty");
+
     // LAND_REGEN=0 leaves the branch alone
     let l = world.land(&w).env("LAND_REGEN", "0").go();
     assert!(
@@ -113,7 +137,7 @@ pub fn files_marked_generated_settle_on_a_rebase() {
     );
     write(
         &o.join(".gitattributes"),
-        "data/*.json merge=union\nsite/rows.txt merge=binary\nsite/list.txt linguist-generated\nsite/logo.bin merge=binary\n",
+        "site/rows.txt merge=binary\nsite/list.txt linguist-generated\nsite/logo.bin merge=binary\n",
     );
     write(&o.join("site/logo.bin"), "logo one\n");
     run(&o, "make", &["-s", "land-regen"]);

@@ -2869,3 +2869,34 @@ Scope
 
 Tracked by
 : land-rows-stay-removed
+
+
+<a id="2026-12-23-rows-settle-three-way-by-line"></a>
+### 2026-12-23-rows-settle-three-way-by-line
+
+Date
+: 2026-12-23
+
+Brief
+: land settles a rows conflict line by line against its base: only a row neither side kept is a real conflict
+
+Decision
+: In land's rebase, a data/*.json conflict is re-marked with its base and settled per line: a base row on both sides stays, a base row gone from one side goes (that side removed or changed it), each side's new rows come in once; a base row gone from both sides stops land as a real conflict. Never union.
+
+Why
+: The review of the first cut (2026-12-23): settling only where both sides added refused ordinary neighbouring changes - main edits r2 while the branch adds r3 beside it - since git's diff3 puts them in one hunk. The three-way rule settles those and still refuses a row removed on one side and changed on the other, and a row changed on both.
+
+Rejected
+: Only pure additions: refuses ordinary work. A merge by key: tad's to give, raised with its owner.
+
+About
+: land
+
+Amends
+: 2026-12-23-rows-are-never-merged-by-union
+
+Scope
+: land
+
+Tracked by
+: land-rows-stay-removed

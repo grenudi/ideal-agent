@@ -1,6 +1,6 @@
 //! Records appended one line at a time (tad's data/*.json) and pages generated from them (docs/*.md) conflict on
 //! every rebase though nothing real does. A repository that declares `make land-regen` has its branch rebased by
-//! land when main moved: data/*.json settle by keeping both sides' lines, generated pages - docs/**/*.md, and any file
+//! land when main moved: data/*.json settle row by row against their base (a row neither side kept is a real conflict, never brought back), generated pages - docs/**/*.md, and any file
 //! its .gitattributes marks `merge=binary` or `linguist-generated` - by taking main's and regenerating, then `make
 //! land-regen` once more. A page changed on one side and deleted on the other, or one the regeneration does not
 //! write, is a real conflict, as is any other: the rebase is undone and the branch left as it was (tests/land/regen.rs).
@@ -70,20 +70,64 @@ fn abort(dir: &Path, why: String) -> Stop {
     Stop::refuse(why)
 }
 
-/// Keeps every line of both sides once, conflict markers taken out (awk's `!seen[$0]++`).
-fn settle_rows(text: &str) -> String {
-    let mut seen = BTreeSet::new();
+/// A rows file in conflict, marked with its base (diff3: ours, `|||||||` base, `=======`, theirs), settled line by
+/// line as a three-way merge does: a base row still on both sides stays; one gone from one side only was removed or
+/// changed there and goes; each side's new rows come in, each once. A base row gone from both sides - removed on one
+/// and changed on the other, or changed on both - is a real conflict (None): a row one side removed never comes back,
+/// and no row is kept twice (decision 2026-12-23-rows-are-never-merged-by-union).
+fn settle_rows(text: &str) -> Option<String> {
+    crate::realises!(
+        crate::ideas::D_2026_12_23_ROWS_ARE_NEVER_MERGED_BY_UNION,
+        "ef6d593dcd20a6c3"
+    );
+    #[derive(PartialEq)]
+    enum At {
+        Out,
+        Ours,
+        Base,
+        Theirs,
+    }
+    let mut at = At::Out;
+    let (mut ours, mut base, mut theirs): (Vec<&str>, Vec<&str>, Vec<&str>) = Default::default();
     let mut out = String::new();
     for l in text.lines() {
-        if l.starts_with("<<<<<<<") || l.starts_with("=======") || l.starts_with(">>>>>>>") {
-            continue;
-        }
-        if seen.insert(l) {
-            out.push_str(l);
-            out.push('\n');
+        match at {
+            At::Out if l.starts_with("<<<<<<<") => at = At::Ours,
+            At::Out => {
+                out.push_str(l);
+                out.push('\n');
+            }
+            At::Ours if l.starts_with("|||||||") => at = At::Base,
+            // no base section: what each side did cannot be told
+            At::Ours if l.starts_with("=======") => return None,
+            At::Ours => ours.push(l),
+            At::Base if l.starts_with("=======") => at = At::Theirs,
+            At::Base => base.push(l),
+            At::Theirs if l.starts_with(">>>>>>>") => {
+                if base
+                    .iter()
+                    .any(|b| !ours.contains(b) && !theirs.contains(b))
+                {
+                    return None;
+                }
+                let kept = base
+                    .iter()
+                    .filter(|b| ours.contains(b) && theirs.contains(b));
+                let new = ours.iter().chain(&theirs).filter(|r| !base.contains(r));
+                let mut seen = BTreeSet::new();
+                for r in kept.chain(new) {
+                    if seen.insert(*r) {
+                        out.push_str(r);
+                        out.push('\n');
+                    }
+                }
+                (ours, base, theirs) = Default::default();
+                at = At::Out;
+            }
+            At::Theirs => theirs.push(l),
         }
     }
-    out
+    (at == At::Out).then_some(out)
 }
 
 /// The rebase, where the repository declares land-regen and `on` is true.
@@ -122,17 +166,29 @@ pub fn rebase(dir: &Path, on: bool) -> Result<(), Stop> {
             let mut settled: Vec<String> = Vec::new();
             for f in git_says(dir, &["diff", "--name-only", "--diff-filter=U"]).lines() {
                 if f.starts_with("data/") && f.ends_with(".json") {
-                    // a file one side deleted has nothing to settle: that conflict is real
-                    let Ok(text) = std::fs::read_to_string(dir.join(f)) else {
-                        return Err(abort(dir, format!("land: {f} conflicts with main for real - the rebase is undone, rebase by hand - nothing pushed")));
+                    // marked again with its base, so that an addition is told from a removal; a file one side
+                    // deleted has nothing to settle: that conflict is real
+                    let real = || {
+                        format!("land: {f} conflicts with main for real - the rebase is undone, rebase by hand - nothing pushed")
                     };
-                    if std::fs::write(dir.join(f), settle_rows(&text)).is_err() {
+                    if !both_sides(dir, f)
+                        || !git(dir, &["checkout", "-q", "--conflict=diff3", "--", f]).ok
+                    {
+                        return Err(abort(dir, real()));
+                    }
+                    let Some(rows) = std::fs::read_to_string(dir.join(f))
+                        .ok()
+                        .and_then(|t| settle_rows(&t))
+                    else {
+                        return Err(abort(dir, real()));
+                    };
+                    if std::fs::write(dir.join(f), rows).is_err() || !git(dir, &["add", "--", f]).ok
+                    {
                         return Err(abort(
                             dir,
                             format!("land: {f} could not be written in the rebase - undone, nothing pushed"),
                         ));
                     }
-                    git(dir, &["add", "--", f]);
                 } else if settles_as_page(dir, f) && both_sides(dir, f) {
                     // main's side now, the branch's records' share by the regeneration below
                     if !git(dir, &["checkout", "-q", "--ours", "--", f]).ok
@@ -179,10 +235,65 @@ pub fn rebase(dir: &Path, on: bool) -> Result<(), Stop> {
 mod tests {
     #[test]
     fn rows_of_both_sides_kept_once() {
-        let t = "{\"id\":\"r1\"}\n<<<<<<< HEAD\n{\"id\":\"theirs\"}\n=======\n{\"id\":\"mine\"}\n>>>>>>> x\n";
+        // both sides added after r2: kept, each once
+        let t = "{\"id\":\"r1\"}\n<<<<<<< HEAD\n{\"id\":\"r2\"}\n{\"id\":\"theirs\"}\n||||||| base\n{\"id\":\"r2\"}\n=======\n{\"id\":\"r2\"}\n{\"id\":\"mine\"}\n>>>>>>> x\n";
         assert_eq!(
-            super::settle_rows(t),
-            "{\"id\":\"r1\"}\n{\"id\":\"theirs\"}\n{\"id\":\"mine\"}\n"
+            super::settle_rows(t).as_deref(),
+            Some("{\"id\":\"r1\"}\n{\"id\":\"r2\"}\n{\"id\":\"theirs\"}\n{\"id\":\"mine\"}\n")
         );
+    }
+
+    #[test]
+    fn a_row_removed_on_one_side_and_changed_on_the_other_is_real() {
+        let t = "<<<<<<< HEAD\n{\"id\":\"r2\",\"done\":true}\n||||||| base\n{\"id\":\"r2\"}\n=======\n>>>>>>> x\n";
+        assert_eq!(super::settle_rows(t), None);
+        // changed on both sides: real too, never two lines with one key
+        let t = "<<<<<<< HEAD\n{\"id\":\"r2\",\"a\":1}\n||||||| base\n{\"id\":\"r2\"}\n=======\n{\"id\":\"r2\",\"b\":1}\n>>>>>>> x\n";
+        assert_eq!(super::settle_rows(t), None);
+        // no base section: cannot be told
+        let t = "<<<<<<< HEAD\n{\"id\":\"a\"}\n=======\n{\"id\":\"b\"}\n>>>>>>> x\n";
+        assert_eq!(super::settle_rows(t), None);
+    }
+
+    #[test]
+    fn neighbouring_changes_settle_as_three_way() {
+        let r = |s: &str| format!("{{\"id\":\"{s}\"}}");
+        let hunk = |ours: &[String], base: &[String], theirs: &[String]| {
+            format!(
+                "<<<<<<< HEAD\n{}||||||| base\n{}=======\n{}>>>>>>> x\n",
+                ours.iter().map(|l| format!("{l}\n")).collect::<String>(),
+                base.iter().map(|l| format!("{l}\n")).collect::<String>(),
+                theirs.iter().map(|l| format!("{l}\n")).collect::<String>()
+            )
+        };
+        let r2e = "{\"id\":\"r2\",\"e\":1}".to_string();
+        // main edits r2, the branch adds r3 beside it: the edit and the row
+        let t = hunk(std::slice::from_ref(&r2e), &[r("r2")], &[r("r2"), r("r3")]);
+        assert_eq!(
+            super::settle_rows(&t),
+            Some(format!("{r2e}\n{}\n", r("r3")))
+        );
+        // main removes r2, the branch adds r3 beside it: r2 stays removed
+        let t = hunk(&[], &[r("r2")], &[r("r2"), r("r3")]);
+        assert_eq!(super::settle_rows(&t), Some(format!("{}\n", r("r3"))));
+        // two hunks in one file, and an empty base (both sides created the rows)
+        let t = format!(
+            "{}{}\n{}",
+            hunk(&[r("a")], &[], &[r("b")]),
+            r("mid"),
+            hunk(&[r("c")], &[], &[r("c")])
+        );
+        assert_eq!(
+            super::settle_rows(&t),
+            Some(format!(
+                "{}\n{}\n{}\n{}\n",
+                r("a"),
+                r("b"),
+                r("mid"),
+                r("c")
+            ))
+        );
+        // an unclosed hunk: real
+        assert_eq!(super::settle_rows("<<<<<<< HEAD\n{}\n"), None);
     }
 }
