@@ -2209,3 +2209,25 @@ Needs
 
 Proof
 : a first prompt 'Role: comment watch (ideal-agent)' keeps role - and every practice (test to write)
+
+
+<a id="land-stuck-check-run"></a>
+### land never waits forever on a check-run GitHub leaves in_progress after its job and run completed
+
+Status
+: open
+
+Note
+: Sign from lab-machine's owner via linux-phone-oco's orchestration, 2026-12-23: google-walleye-lab #2036, check-run 'modem firmware-served and tqftpserv-log checks prove themselves' stayed in_progress though its job completed green at 01:09 UTC and its workflow run was completed (attempt 1); land's re-run-once rule never fired, so idealkb's pin run sat in land 12 hours until stopped by hand at 13:35 UTC. Shapes to weigh: read the job's conclusion when its check-run is stuck past its run's completion; count the re-run-once rule against the run's completion, not the check-run's; and in any case a bound on land's wait (practice 48). Next: read land's wait loop (src/land/github.rs), test first with a fake gh.
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a fake gh whose check-run stays in_progress while its job and run are completed: land ends (lands or refuses) within its bound (test to write)
