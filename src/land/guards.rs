@@ -230,7 +230,7 @@ pub fn stale_tree(dir: &Path, revert_ok: bool, window: u32) -> Result<(), Stop> 
         }
         // a page rendered from data/ follows its records: a renewed row moves within it (docs #1340), and the
         // records' own change is what is judged
-        if st == "M" && renders && super::regen::generated_page(f) {
+        if st == "M" && renders && super::regen::settles_as_page(dir, f) {
             continue;
         }
         if st == "M" && f == "Cargo.lock" && !manifests.is_empty() {

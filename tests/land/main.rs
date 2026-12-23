@@ -85,6 +85,10 @@ const CASES: &[Case] = &[
         regen::records_settle_on_a_rebase,
     ),
     (
+        "regen::files_marked_generated_settle_on_a_rebase",
+        regen::files_marked_generated_settle_on_a_rebase,
+    ),
+    (
         "title::a_branch_named_pr_squashes_as_its_first_commit",
         title::a_branch_named_pr_squashes_as_its_first_commit,
     ),

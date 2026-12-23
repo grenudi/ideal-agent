@@ -2233,28 +2233,6 @@ Proof
 : a fake gh whose check-run stays in_progress while its job and run are completed: land ends (lands or refuses) within its bound (test to write)
 
 
-<a id="land-settles-marked-files"></a>
-### land settles every file marked generated, and rebases itself when main moved under the merge, instead of sending the session to rebase by hand
-
-Status
-: open
-
-Note
-: From ikb's owner (the Top asked), 2026-12-23: walleye's triage had five conflicts in docs/backlog.md, replayed by hand. land already settles these in a base that declares make land-regen (walleye does): data/*.json by keeping both sides' lines, docs/**/*.md by taking main's and regenerating (src/land/regen.rs). So the conflicts came from a hand rebase - and land's own merge-tree refusal ('rebase on origin/main and land again', src/land/local.rs) sends a session to one. Agreed with ikb: it lays data/*.json merge=union and generated pages merge=binary in .gitattributes (hand rebases settle the rows too; a page is never merged by hand); land reads git check-attr for merge=binary or linguist-generated beside its docs/**/*.md rule, and on a merge-tree conflict runs its own rebase once before refusing. Next: read how walleye's triage met them (hand rebase or the refusal).
-
-About
-: land
-
-Opened
-: 2026-12-23
-
-Needs
-: build
-
-Proof
-: tests/land: a rebase stopping on a merge=binary or linguist-generated file outside docs/**/*.md settles and regenerates; land's merge-tree refusal rebases once itself before refusing (tests to write)
-
-
 <a id="verify-pinned-tad"></a>
 ### make verify uses the pinned tad and fails when render fails
 
@@ -2285,6 +2263,47 @@ Note
 
 About
 : ideal-agent
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="land-settles-marked-files"></a>
+### land settles every file marked generated, and tells a session to land again instead of rebasing by hand
+
+Status
+: done
+
+Note
+: 0.3.128: a file .gitattributes marks merge=binary or linguist-generated settles like docs/**/*.md (main's taken, regenerated) - only when both sides have it and the regeneration writes it, else a real conflict (the review's two silent losses, tested); the stale-tree check uses the same predicate; the merge-tree refusal in a land-regen base says land again (with a clean tree, LAND_REGEN unset), never a hand rebase. Left: land rebasing once itself when main moves under the merge - land-rebases-on-a-race.
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: regen::files_marked_generated_settle_on_a_rebase
+
+
+<a id="land-rebases-on-a-race"></a>
+### land rebases once itself when main moves between its rebase and its merge, before refusing
+
+Status
+: open
+
+Note
+: From decision 2026-12-23-generated-files-are-never-merged-by-hand: today land's merge-tree refusal tells the session to land again (0.3.128); the retry inside land is not built. Next: test with a main that moves after regen::rebase, then retry rebase and merge-tree once.
+
+About
+: land
 
 Opened
 : 2026-12-23

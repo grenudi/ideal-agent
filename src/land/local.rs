@@ -88,7 +88,21 @@ fn merged_tree(dir: &Path, main: &str, head: &str) -> Result<String, Stop> {
     if !o.ok || tree.is_empty() {
         let files: Vec<&str> = o.stdout.lines().skip(1).filter(|l| !l.is_empty()).collect();
         let main = default_branch(dir);
-        return Err(Stop::refuse(format!("land: the branch conflicts with {main} (rebase on origin/{main} and land again) - nothing landed{}", if files.is_empty() { String::new() } else { format!(":\n{}", files.join("\n")) })));
+        // a base that declares land-regen is rebased by land itself, its records and pages settled: main moved under
+        // the merge, so land again - a rebase by hand meets the conflicts land would have settled
+        let how = if super::regen::renders_pages(dir) {
+            format!("land again with a clean tree and LAND_REGEN unset: land rebases on origin/{main} itself, settling records and pages a rebase by hand would leave in conflict")
+        } else {
+            format!("rebase on origin/{main} and land again")
+        };
+        return Err(Stop::refuse(format!(
+            "land: the branch conflicts with {main} ({how}) - nothing landed{}",
+            if files.is_empty() {
+                String::new()
+            } else {
+                format!(":\n{}", files.join("\n"))
+            }
+        )));
     }
     Ok(tree)
 }
