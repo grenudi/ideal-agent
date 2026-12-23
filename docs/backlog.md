@@ -1078,53 +1078,6 @@ Proof
 : a skill test that the skill names no tool flag or version (those are asked of rust-ide-check list), and that bring-up-a-part links it
 
 
-<a id="runs-land-unnamed"></a>
-### Runs land with no role name: the start or land names the gap before a merge signed agent.RUN
-
-Status
-: open
-
-Note
-: Drift round 2026-12-04 (docs #1279, session log 2026-12-04-drift-round): runs land unnamed. agent.d2219f (this builder's own run, started with no Role line) landed 10 of ideal-agent's 12 (#163-#172), 9 after #163 answered the first count; agent.2fe271 landed the four tables-for-things PRs (docs #1242, device-template #52, surya-lab #483, google-walleye-lab #1842). The rule is decision 2026-11-18-a-run-signs-as-role-and-run; agent-env signs a run with no role as agent.RUN (#157), so the gap is the brief, not the signing. Ways to weigh: the start says once, at a start with no Role line, that the run will sign as agent and asks the starter's brief for one; land names the signer and refuses (or asks) when it is agent.*; orchestrate-agents' brief header already requires Role/Name - who starts runs without it. Next: look around (who started each unnamed run, from what brief), then decide start or land.
-
-About
-: organising-agents
-
-Opened
-: 2026-12-04
-
-Needs
-: build
-
-Rank
-: 20
-
-
-<a id="practice-49-reaches-the-lanes"></a>
-### Practice 49 reaches the lanes: a change that makes a thing records it (ikb thing, ikb answer), prompted from land-a-change
-
-Status
-: open
-
-Note
-: Drift round 2026-12-04: tad q unanswered empty and things = 0 in docs, surya-lab, google-walleye-lab and device-template, while 2026-12-03 made new things (walleye's petter, the host lease, osfact's lease and pins). One day is short; the next round reads it again. Likely causes, to read before acting: know-the-thing landed 2026-12-03 (0.3.92-0.3.94) and the bases reached idealkb 0.33.0's tables the same day, so running sessions had not started on it (a-new-way-reaches-a-running-session). Builder's view on the prompt: land-a-change, not the start - practice 49 puts q-until, q-whence and q-why in the change that makes a thing, and land is where every change passes; one line there (a change that makes a new tool, file, service, record or run records it with ikb thing and ikb answer, know-the-thing) costs nothing at the start's weight. Proof: the next drift round finds things > 0 in the lanes that made new things.
-
-About
-: organising-agents
-
-Opened
-: 2026-12-04
-
-Needs
-: research
-
-Proof
-: the next drift round counts things > 0 where new things were made
-
-Rank
-: 30
-
-
 <a id="one-name-per-purpose"></a>
 ### One name per purpose: the record's id, carried whole by Name, branch, brief and session handle
 
@@ -2042,3 +1995,151 @@ About
 
 Opened
 : 2026-12-23
+
+
+<a id="shell-logic-hidden-forms"></a>
+### shell-logic counts practice 21's hidden forms: shell kept as Rust string consts passed to a shell, .awk files, scripts kept as .sh.txt
+
+Status
+: open
+
+Note
+: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): walleye counted 0 of 0 while a reader found three - procedures/steps/src/modem_reads.rs:50-72 (consts FIRST, SECOND, REST: until/while loops), build/initramfs-modem/log-timed.awk, research/walleye-bootimage/2026-12-22-charger-online-root/pack-charger.sh.txt. Next: tests first with these three shapes, then src/shell_logic.rs reads .awk and .sh.txt, and string consts handed to sh -c / Command::new("sh").
+
+About
+: practices
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="kept-script-not-one-off"></a>
+### A script kept to repeat a build or run as a check is not one-off glue (practice 21)
+
+Status
+: open
+
+Note
+: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): 'one-off' is read as 'anything under research/ or in a container check' - docs research/osfact/2026-12-23-debian-trial/fetch-list.sh:10-23 and tools.sh:3 ('so the build can be repeated'), surya-lab debian/in-the-root.sh:42-43,:68 (parses apt-cache and systemctl text), by builder--osfact and lane-coordinator--surya. docs' shell-logic check let two in: why not known yet. Next: the line in write-code-by-the-canon (a skill, ours); the practice text only with the author's word; read why docs' check passed them.
+
+Waits
+: the author's word for a practice text
+
+About
+: practices
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="pin-job-signs"></a>
+### The idealkb pin job signs its landings with a name, and who-lands knows it and the lanes' launcher names
+
+Status
+: open
+
+Note
+: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): every pin-job landing reads Landed-by: unknown, 10 in the day (docs #1438, lab-tools #845, device-template #69, surya #508 #514 #523, walleye #2035 #2040 #2052, ideal-agent #238); who-lands drops 'unknown', so they are not counted at all. Next: find where the pin job runs land (orchestration's rhizoid job) and the name it should carry; who-lands then counts it beside the owner.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+
+<a id="steward-lands-elsewhere"></a>
+### The steward card's never - lands in a repository another role owns - against surya-lab #499 and #501-#503
+
+Status
+: open
+
+Note
+: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): steward--linux-phone-oco--surya-beside-walleye landed data/parts.json and steps.json (#499) and added and dropped backlog items (#501-#503) in surya-lab. Whether the author's turn asked for it: not known yet; the Top has it. If it did, the card's never names the case; if not, the brief that let it.
+
+Waits
+: the Top's read of the author's turn
+
+About
+: organising-agents
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+
+<a id="lanes-land-unrendered"></a>
+### Lab data lands without its pages rendered: tad render on a fresh origin/main rewrites pages beyond the change
+
+Status
+: open
+
+Note
+: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): tad render on fresh origin/main of walleye and surya rewrote research.md, session_log.md, steps.md and turns.md beyond the round's two rows. Who lands data without render (a session, a feed or the pin job): not known yet. Next: read the last landings touching data/ in each, whether they declare make land-regen, and whether land regenerated.
+
+About
+: land
+
+Opened
+: 2026-12-23
+
+Needs
+: research
+
+
+<a id="runs-land-unnamed"></a>
+### Runs land with no role name: the start or land names the gap before a merge signed agent.RUN
+
+Status
+: open
+
+Note
+: Drift round 2026-12-04 (docs #1279, session log 2026-12-04-drift-round): runs land unnamed. agent.d2219f (this builder's own run, started with no Role line) landed 10 of ideal-agent's 12 (#163-#172), 9 after #163 answered the first count; agent.2fe271 landed the four tables-for-things PRs (docs #1242, device-template #52, surya-lab #483, google-walleye-lab #1842). The rule is decision 2026-11-18-a-run-signs-as-role-and-run; agent-env signs a run with no role as agent.RUN (#157), so the gap is the brief, not the signing. Ways to weigh: the start says once, at a start with no Role line, that the run will sign as agent and asks the starter's brief for one; land names the signer and refuses (or asks) when it is agent.*; orchestrate-agents' brief header already requires Role/Name - who starts runs without it. Next: look around (who started each unnamed run, from what brief), then decide start or land. Drift round 2026-12-23: still so - docs 22 signed, none as the owner's title; surya's Owner line names surya-coordinator; ideal-agent #236 and #237 signed agent.d2219f (this owner session, started with no Role line) against Owner ideal-agent-builder. The pin job's unsigned landings are pin-job-signs.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-04
+
+Needs
+: build
+
+Rank
+: 20
+
+
+<a id="practice-49-reaches-the-lanes"></a>
+### Practice 49 reaches the lanes: a change that makes a thing records it (ikb thing, ikb answer), prompted from land-a-change
+
+Status
+: open
+
+Note
+: Drift round 2026-12-04: tad q unanswered empty and things = 0 in docs, surya-lab, google-walleye-lab and device-template, while 2026-12-03 made new things (walleye's petter, the host lease, osfact's lease and pins). One day is short; the next round reads it again. Likely causes, to read before acting: know-the-thing landed 2026-12-03 (0.3.92-0.3.94) and the bases reached idealkb 0.33.0's tables the same day, so running sessions had not started on it (a-new-way-reaches-a-running-session). Builder's view on the prompt: land-a-change, not the start - practice 49 puts q-until, q-whence and q-why in the change that makes a thing, and land is where every change passes; one line there (a change that makes a new tool, file, service, record or run records it with ikb thing and ikb answer, know-the-thing) costs nothing at the start's weight. Proof: the next drift round finds things > 0 in the lanes that made new things. Drift round 2026-12-23: still not reaching - surya-lab's things.json empty after a day that made two packages, kernel/topics.toml and a procedure; walleye's new tool walleye-rmtfs-fsg-oem not checked against the eleven questions.
+
+About
+: organising-agents
+
+Opened
+: 2026-12-04
+
+Needs
+: research
+
+Proof
+: the next drift round counts things > 0 where new things were made
+
+Rank
+: 30
