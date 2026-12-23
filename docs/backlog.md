@@ -2187,3 +2187,25 @@ Needs
 
 Proof
 : a session hit by a limit wakes by its own sleep after the reset and goes on, seen in its transcript (not measured yet)
+
+
+<a id="role-without-a-card"></a>
+### A first prompt naming a role with no card is kept as every practice, not as that word
+
+Status
+: open
+
+Note
+: Seen by the Top 2026-12-23: state 26843521 'role upstreams' and 69fd0f0e 'role comment', no name. Their first prompts (scheduled runs) open with prose on the Role line - 'Role: upstreams coordinator's daily lore watch (ideal-agent), ...' and 'Role: comment watch (ideal-agent), on the lab machine. ...' - and roles::named_in takes the first word. What they got: every practice is likely, since render finds no card, but AGENT_NAME signs as upstreams.RUN and comment.RUN (not checked). Next: test first, then role() keeps a role only when the plugin has its card (else role - and every practice, with one line saying the Role line names no card); and tell those scheduled tasks' owner to write 'Role: patrol' or none.
+
+About
+: hooks
+
+Opened
+: 2026-12-23
+
+Needs
+: build
+
+Proof
+: a first prompt 'Role: comment watch (ideal-agent)' keeps role - and every practice (test to write)
