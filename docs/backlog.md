@@ -2661,10 +2661,10 @@ Rank
 ### land shows the last lines of a passing make land-check, so Checked-with can be read against what ran
 
 Status
-: open
+: done
 
 Note
-: lab-tools' landing-check builder, 2026-12-24: land prints nothing from a passing make land-check, so the check's last line (which crates ran and why) is lost from the landing's output. Next: keep the tail of a passing check (a few lines) in land's output; a failing one already shows it whole.
+: lab-tools' landing-check builder, 2026-12-24: land printed nothing from a passing make land-check, so the check's last line (which crates ran and why) was lost from the landing's output. 0.3.150: on both routes a passing check's last three lines (each cut to 300 characters) follow 'make land-check passed' as 'land: land-check said: ...'; a failing one is shown whole, as before.
 
 About
 : land
@@ -2674,3 +2674,6 @@ Opened
 
 Needs
 : build
+
+Proof
+: check::a_failing_check_stops_before_the_push (3: the passing check's last line is shown)

@@ -648,6 +648,7 @@ fn rustc(args: &[String]) -> i32 {
 /// check.sh's tool only some hosts have: FAKE_LABTOOL=pass passes, else it says why it cannot.
 fn labtool() -> i32 {
     if var("FAKE_LABTOOL") == "pass" {
+        println!("checked crates: host, devlab (both changed)");
         return 0;
     }
     eprintln!("graph unreadable: unknown field pins");

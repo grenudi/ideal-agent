@@ -242,7 +242,22 @@ fn check_in_place(dir: &Path) -> Result<(), Stop> {
         )));
     }
     println!("land: make land-check passed");
+    said_tail(&out.both());
     Ok(())
+}
+
+/// The last lines a passing check said (three at most, each cut to 300 characters), so what it ran - which crates,
+/// and why - stays in the landing's output beside Checked-with (backlog land-check-tail-shown).
+pub(crate) fn said_tail(output: &str) {
+    let lines: Vec<&str> = output
+        .lines()
+        .map(str::trim_end)
+        .filter(|l| !l.trim().is_empty())
+        .collect();
+    for line in &lines[lines.len().saturating_sub(3)..] {
+        let cut: String = line.chars().take(300).collect();
+        println!("land: land-check said: {cut}");
+    }
 }
 
 /// A tag moves only through land, only onto what has landed: by GitHub's route the pull request must show merged;

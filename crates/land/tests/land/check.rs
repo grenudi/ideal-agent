@@ -59,6 +59,12 @@ pub fn a_failing_check_stops_before_the_push() {
         "3: a passing check was not reported: {}",
         l.all()
     );
+    // its last lines are kept in the landing's output (lab-tools' landing-check builder, 2026-12-24)
+    assert!(
+        l.said(&["land-check said: checked crates: host, devlab (both changed)"]),
+        "3: a passing check's last line is not shown: {}",
+        l.all()
+    );
 
     // 4. no switch skips it: LAND_CHECK=0, the old switch, still runs the check and refuses
     world.unfake("labtool");

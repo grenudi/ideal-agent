@@ -297,6 +297,7 @@ impl Prepared<'_> {
             "land: make land-check passed on the merged tree ({})",
             self.with
         );
+        super::said_tail(&o.both());
         Ok(Checked {
             with: self.with.clone(),
             used: self.used.clone(),
