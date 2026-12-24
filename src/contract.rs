@@ -100,8 +100,8 @@ impl Command {
     pub const fn summary(self) -> &'static str {
         match self {
             Command::Guard => "PreToolUse hook: read the event on standard input; refuse (exit 2, the reason on standard error) a Bash command that pushes to main, writes through tad sql, runs Python (the distro-packaged b4 and patatt let through) or sends mail with b4, and a command or a Read, Grep or Glob in a shared clone behind its origin/main; a git worktree add outside the worktree home; a file written under ~/Projects outside a git working tree",
-            Command::Start => "SessionStart hook (the event on standard input): a resumed or compacted session's role and practices again, or a role given by --agent; at a new start only where they come from",
-            Command::Role => "UserPromptSubmit hook (the event on standard input): at a session's first prompt, the role its brief names (Role: NAME) - its card and only its practices - or every practice when none is named",
+            Command::Start => "SessionStart hook (the event on standard input): a resumed or compacted session's role and practices again, or a role given by --agent; at a new start only where they come from; and the red runs on main the session owns, each once (backlog item red-runs-reach-owner)",
+            Command::Role => "UserPromptSubmit hook (the event on standard input): at a session's first prompt, the role its brief names (Role: NAME) - its card and only its practices - or every practice when none is named; at every prompt, the red runs on main the session owns and has not been told of",
             Command::Practices => "The practices, numbered, each with why and for whom - live from ideal-agent's main, else the installed copy",
             Command::Prune => "What agents leave behind, nothing written to for 3 days: build run folders (~/.cache/agent-build/RUN) and clean linked worktrees of the clones under ~/Projects - removed (now) or shown (show); a worktree with uncommitted changes is kept and named. The session start runs `prune now` once a day",
             Command::LayoutCheck => "Check the repository here against its README's ## Map: every tracked top-level folder (dot-folders and LICENSES aside) has a README.md and a Map line `NAME/`, and the Map names no folder that is gone; exit 1 naming each, for a CI step",
@@ -308,6 +308,15 @@ contract! {
         subcommands: &[Command::IdeHint, Command::Stop, Command::Moment],
         env:         Some(Env { name: "XDG_RUNTIME_DIR", ..Env::EMPTY }),
         summary:     "The user's runtime folder: ideal-agent/ide-hint/SESSION[--AGENT]/ marks what a session (or its subagent) has called and been told; without it the search note comes whole every time",
+        ..Input::EMPTY
+    };
+    /// The queue of red runs, when it is not where lpoco-host keeps it.
+    RED_RUNS: String, Command = Input {
+        key:         "red_runs",
+        ty:          Type::Path,
+        subcommands: &[Command::Start, Command::Role],
+        env:         Some(Env { name: "IDEAL_AGENT_RED_RUNS", ..Env::EMPTY }),
+        summary:     "The queue of red runs on main, one JSON object per line, instead of lpoco-host's lpoco/red-runs.jsonl in the state folder: the session's start and its prompts say the red runs it owns, each once",
         ..Input::EMPTY
     };
     /// The man page's date.

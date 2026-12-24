@@ -361,7 +361,7 @@ pub fn parse_card(text: &str) -> Card {
 /// domain's), each its first sentence; or, without a card of that name, every practice and a word why.
 /// A role's start: `before` first (the session's purpose, in its own words), then the card, the brief and the
 /// practices, all within the hook's budget - what gives way is the practices, then the brief's paragraph, never
-/// `before` or the brief's pointer.
+/// `before` or the brief's pointer. `after` follows the practices, its room kept: nothing in it pushes the card out.
 pub fn render(
     root: Option<&Path>,
     session: &str,
@@ -369,6 +369,7 @@ pub fn render(
     text: &str,
     source: &str,
     before: &str,
+    after: &str,
 ) -> String {
     let card = root
         .map(|r| card_path(r, &named.role))
@@ -376,7 +377,7 @@ pub fn render(
         .map(|t| parse_card(&t));
     let Some(card) = card else {
         return format!(
-            "No role card '{}' in ideal-agent's agents/ - every practice instead.\n\n## The practices (ideal-agent)\n\n{}",
+            "No role card '{}' in ideal-agent's agents/ - every practice instead.\n\n## The practices (ideal-agent)\n\n{}{after}",
             named.role,
             practices::render_short(text, source, None)
         );
@@ -386,7 +387,12 @@ pub fn render(
     // the brief's first paragraph takes what the card leaves, keeping room for the practices and the pointers;
     // the whole brief is in its file either way
     let left = hook_output::BUDGET.saturating_sub(
-        before.len() + card.body.len() + CLOSING.len() + PRACTICES_LEAST + BRIEF_POINTERS,
+        before.len()
+            + card.body.len()
+            + after.len()
+            + CLOSING.len()
+            + PRACTICES_LEAST
+            + BRIEF_POINTERS,
     );
     let most = left.clamp(BRIEF_LEAST, FIRST_PARAGRAPH_MOST);
     // the card and the brief come first; the practices come last and take the room left under the cut, with
@@ -403,13 +409,14 @@ pub fn render(
     };
     let mut head = head_with(most);
     // what the estimate left out (retired routes the brief names, long paths) is taken from the paragraph
-    let over = (head.len() + CLOSING.len() + practices::LEAST).saturating_sub(hook_output::BUDGET);
+    let tail = after.len() + CLOSING.len();
+    let over = (head.len() + tail + practices::LEAST).saturating_sub(hook_output::BUDGET);
     if over > 0 && named.brief.is_some() {
         head = head_with(most.saturating_sub(over));
     }
-    let room = hook_output::BUDGET.saturating_sub(head.len() + CLOSING.len());
+    let room = hook_output::BUDGET.saturating_sub(head.len() + tail);
     format!(
-        "{head}{}",
+        "{head}{}{after}",
         practices::render_within(text, source, Some(&keep), room)
     )
 }
@@ -427,9 +434,14 @@ pub const CLOSING: &str = "\nThe ideal agent's hooks refuse git push to main, py
 /// Where a hook's whole output for a session is written when it would pass the cut: one file per hook, so that
 /// one never overwrites another's.
 pub fn whole_file(session: &str, hook: &str) -> Option<PathBuf> {
+    session_file(session, &format!("{hook}.md"))
+}
+
+/// A file of one session's beside its state: SESSION.SUFFIX.
+pub fn session_file(session: &str, suffix: &str) -> Option<PathBuf> {
     state_dir()
         .filter(|_| safe(session))
-        .map(|d| d.join(format!("{session}.{hook}.md")))
+        .map(|d| d.join(format!("{session}.{suffix}")))
 }
 
 crate::realises!(
@@ -477,12 +489,16 @@ pub fn purpose_section(session: &str, name: Option<&str>) -> String {
     }
 }
 
+/// The user's state folder: ~/.local/state (XDG_STATE_HOME when given).
+pub fn state_base() -> Option<PathBuf> {
+    std::env::var_os("XDG_STATE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))
+}
+
 /// The start's state home: ~/.local/state/ideal-agent (XDG_STATE_HOME when given).
 pub fn state_home() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_STATE_HOME")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))?;
-    Some(base.join("ideal-agent"))
+    Some(state_base()?.join("ideal-agent"))
 }
 
 /// Where the role a session read is kept, so that a resume or a compaction reads the same again.
@@ -706,14 +722,14 @@ mod tests {
         let n = named_in(&p).expect("named");
         assert_eq!(n.brief.as_deref(), Some(f.to_str().unwrap()));
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let r = render(Some(root), "", &n, practices::BUILT_IN, "t", "");
+        let r = render(Some(root), "", &n, practices::BUILT_IN, "t", "", "");
         assert!(r.contains("## Your brief") && r.contains("Measure the lanes."));
         let missing = Named {
             brief: Some("/no/such/brief.md".into()),
             ..n
         };
         assert!(
-            render(Some(root), "", &missing, practices::BUILT_IN, "t", "")
+            render(Some(root), "", &missing, practices::BUILT_IN, "t", "", "")
                 .contains("could not be read")
         );
         // a long brief: written whole to the session's file, the start short and pointing to it
@@ -1056,7 +1072,7 @@ mod tests {
             name: None,
             brief: None,
         };
-        let r = render(Some(root), "", &n, practices::BUILT_IN, "test", "");
+        let r = render(Some(root), "", &n, practices::BUILT_IN, "test", "", "");
         assert!(r.starts_with("## Your role: keeper"));
         assert!(r.contains("44. "), "the card's own");
         assert!(r.contains("42. "), "the domain's");
@@ -1071,7 +1087,9 @@ mod tests {
             name: None,
             brief: None,
         };
-        assert!(render(Some(root), "", &none, practices::BUILT_IN, "t", "")
-            .contains("every practice instead"));
+        assert!(
+            render(Some(root), "", &none, practices::BUILT_IN, "t", "", "")
+                .contains("every practice instead")
+        );
     }
 }

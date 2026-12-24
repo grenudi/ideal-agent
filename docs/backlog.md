@@ -2614,7 +2614,7 @@ Status
 : open
 
 Note
-: Asked 2026-12-24 by o-lpoco-o (orchestration), on the Top's word (red-reaches-its-owner): a red run on any repository's main reaches its owner session without anyone remembering to look, and without a model woken to find nothing. The form, agreed by lab-machine's owner (lab-machine #394 records place and form) with lab-tools' (the writer, item host-queues-red-runs-for-their-owner): ~/.local/state/lpoco/red-runs.jsonl on the lab host, one JSON object per line - $schema first (lab-tools' host/schema/red-run.schema.json), then repository, branch, workflow, run, url, job, head, conclusion, owner (the session title from that repository's AGENTS.md Owner, or null), seen; an entry leaves when that workflow is green again. The hook (SessionStart and Stop) says the reds whose owner is this session's Name (the kept Name, roles::kept_name_and_brief), one line each, once per red - keyed by repository, workflow, run, remembered per session; nothing when there are none or the file is absent; a line that does not read against its schema is said as such, never skipped silently.
+: Asked 2026-12-24 by o-lpoco-o (orchestration), on the Top's word (red-reaches-its-owner): a red run on any repository's main reaches its owner session without anyone remembering to look, and without a model woken to find nothing. The form, agreed by lab-machine's owner (lab-machine #394 records place and form) with lab-tools' (the writer, item host-queues-red-runs-for-their-owner): ~/.local/state/lpoco/red-runs.jsonl on the lab host, one JSON object per line - $schema first (lab-tools' host/schema/red-run.schema.json), then repository, branch, workflow, run, url, job, head, conclusion, owner (the session title from that repository's AGENTS.md Owner, or null), seen; an entry leaves when that workflow is green again. The hook (SessionStart and Stop) says the reds whose owner is this session's Name (the kept Name, roles::kept_name_and_brief), one line each, once per red - keyed by repository, workflow, run, remembered per session; nothing when there are none or the file is absent; a line that does not read against its schema is said as such, never skipped silently. 0.3.148: built - src/red_runs.rs; said at SessionStart and UserPromptSubmit (a Stop hook's context keeps the session going, so none there), after the practices in room kept for it; matched to the kept Name or the app title (an empty name matches nothing); at most 10 listed (fields cut at 200 chars) and only the listed marked told, the rest following ten at a time; unread lines in one line; a compaction or clear says them again; only a regular file, at most 1 MiB. Open until lab-tools' writer lands a real queue (its owner_of to take the title after 'session titled', asked 2026-12-24) and its schema, against which each line is then read.
 
 About
 : hooks
@@ -2624,6 +2624,9 @@ Opened
 
 Needs
 : build
+
+Proof
+: tests/red_runs_cli.rs and red_runs unit tests; live with a fake queue: said once, again after a compaction, a 20 KB field leaves the card and practices whole, a FIFO answers in 45 ms
 
 Rank
 : 7

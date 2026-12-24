@@ -18,7 +18,7 @@ project's own data; this place keeps only what is general.
 - `agents/` - the role cards, one per role, which Claude Code also offers as subagents (no README: every .md there loads as an agent)
 - `skills/` - the methods, one folder per skill (`NAME/SKILL.md`)
 - `hooks/` - `hooks.json`: which of the program's commands each Claude Code hook runs, rendered by the program
-- `src/` - the program (Rust): guard, start and role, practices, prune, layout-check, shell-logic, ide-use, ide-hint, ideas (the ideas pinned in the code), adapter (Claude's manifests rendered)
+- `src/` - the program (Rust): guard, start and role, red runs to their owner, practices, prune, layout-check, shell-logic, ide-use, ide-hint, ideas (the ideas pinned in the code), adapter (Claude's manifests rendered)
 - `crates/` - `shell-reader`: a shell line read as the commands it runs, a crate a guard outside this program takes by itself; `idea-pins`: the ideas' stamps and `realises!`, which its crates pin them by; `land`: the current branch to main and the data files' schema check, a binary of its own with its tests
 - `tests/` - tests of how agents work: a tool agents work through, asked as an agent asks it (the composed IDE's rename)
 - `scripts/` - `agent-env`, the shell every session starts from, and the checks run by hand or by patrol
@@ -57,6 +57,7 @@ installs.
 | **UserPromptSubmit hook** | at a session's first prompt, the role it names (`Role: keeper`) - its card and only its practices, live from this repository's main (`data/practices.json`) - or every practice when it names none |
 | **PreToolUse hook** (Bash) | refuses a `git push` that reaches main, `tad sql` that writes (`ikb set` and `ikb remove` instead), Python (`python`, `pip` and their kin; installing only the tools the author approved, by name: dtschema, yamllint; b4 and patatt run from the distribution) and b4 that sends mail - in every simple command of a line, `sh -c` and `$(...)` included - and says why |
 | **PostToolUse hook** (every tool) | the ways bound to that act's moment (`data/moments.json`, recorded with `ikb moment`): after `git commit`, land; after a hand edit in a base's `data/`, record through ikb; after a text search on Rust, the IDE call that answers it |
+| **SessionStart and UserPromptSubmit hooks** | the red runs on main whose `owner` is a name the session goes by (its Name, or the title the app gave it), one line each, once per run; read from lpoco-host's queue `~/.local/state/lpoco/red-runs.jsonl` (IDEAL_AGENT_RED_RUNS elsewhere; a regular file, its first 1 MiB). At most 10 listed and the rest counted, listed at the next start or prompt; the lines that do not read in one line; they follow the practices and push nothing of the card out; after a compaction or a clear the current ones are said again. Stop says nothing of them: a Stop hook reaches the session only by keeping it going |
 | **PreCompact hook** | tells the summary to keep the role, the brief's Name and Brief path, each place worked in with what is not landed there, and the step in hand |
 | **Stop hook** | when a place the session wrote in holds work not landed, keeps the turn going once, naming it: land it, or say why it stays |
 | **every hook** | says at most 9,500 B, under the app's cut to a 2 KB preview; past it, the whole in a file it names |

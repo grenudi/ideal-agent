@@ -64,6 +64,14 @@ pub enum Touched {
     Written,
 }
 
+/// The title the app gave the session whose transcript this is (SESSION/custom-title.json beside it), where it
+/// gave one.
+pub fn title(transcript: &Path) -> Option<String> {
+    let kept = transcript.with_extension("").join("custom-title.json");
+    let value: Value = serde_json::from_str(&std::fs::read_to_string(kept).ok()?).ok()?;
+    value["customTitle"].as_str().map(str::to_string)
+}
+
 /// The folders a transcript's tool calls wrote in or moved to, each once, in their order, at most
 /// MOST_FOLDERS. A line that is not valid UTF-8 is read lossily.
 pub fn folders_named(transcript: impl BufRead) -> Vec<Folder> {

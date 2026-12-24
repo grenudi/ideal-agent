@@ -16,6 +16,7 @@ pub mod practices;
 pub mod precompact;
 pub mod prune;
 pub mod purpose;
+pub mod red_runs;
 pub mod roles;
 pub mod session_work;
 pub mod shell;

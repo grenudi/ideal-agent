@@ -80,7 +80,7 @@ pub const HOOKS: &[Hook] = &[
     },
 ];
 
-const HOOKS_DESCRIPTION: &str = "The ways held when they are tried, and said at their moment after a tool (data/moments.json - the IDE named when a session searches Rust past it among them): no git push to main, no tad sql that writes, no Python, no reads in a shared clone behind its origin/main; the inbox at every session start; at the first prompt the role its brief names - its card and only its practices - or every practice; before a compaction, the summary told to keep the role and the task; at a turn's end, work left unlanded where the session worked named once.";
+const HOOKS_DESCRIPTION: &str = "The ways held when they are tried, and said at their moment after a tool (data/moments.json - the IDE named when a session searches Rust past it among them): no git push to main, no tad sql that writes, no Python, no reads in a shared clone behind its origin/main; the inbox at every session start; the red runs on main a session owns said at its start and its prompts, each once; at the first prompt the role its brief names - its card and only its practices - or every practice; before a compaction, the summary told to keep the role and the task; at a turn's end, work left unlanded where the session worked named once.";
 
 /// Each file of Claude's adapter, relative to the root, with what the program renders into it.
 pub fn claude(version: &str) -> Result<Vec<(&'static str, String)>> {
