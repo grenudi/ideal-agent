@@ -2677,3 +2677,25 @@ Needs
 
 Proof
 : check::a_failing_check_stops_before_the_push (3: the passing check's last line is shown)
+
+
+<a id="builds-never-on-tmpfs"></a>
+### The guard refuses a cargo build whose target dir is on a tmpfs (/tmp), naming $AGENT_BUILD
+
+Status
+: open
+
+Note
+: The Top, 2026-12-24 (night): /tmp - memory - reached 90 %, swap nearly full, before the phone runs at 00:15; three sessions' builders did it independently, this builder's among them (3.9 GB of cargo targets in its scratchpad: an old-vs-new comparison, a review's guard builds, a 1.88 clippy target). A sentence in a brief will not hold; the guard knows places. Next: the guard refuses cargo (build, test, run, clippy, install, check) whose target dir is on a tmpfs - CARGO_TARGET_DIR or --target-dir under /tmp, or a cargo run in a worktree or copy below /tmp with no target dir set elsewhere - and names $AGENT_BUILD as the place. By the rule for a changed check: old and new guards on the same real lines first (the corpus of 81,861 agent commands).
+
+About
+: hooks
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 1
