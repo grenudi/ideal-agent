@@ -19,6 +19,9 @@ cite the id when you choose (decision 2026-11-17-a-programmer-consulted-like-a-r
   stack first; else it goes to the author as an option against practice 21's three conditions.
 - One invocation surface per program, declared with argenv (`declared-invocation-surface`, practice 43): a
   program still on clap moves when it is next changed, in that change.
+- A fix that loosens a check (a guard, a refusal) runs the old and the new version on the same set of cases, the
+  refusals it had among them, and shows that only the one meant has gone (the Top, 2026-12-24: a guard fix let
+  `echo hi>f` through while it freed a quoted jq filter).
 
 **What every change meets**:
 - **A test first**, failing for the missing thing (`test-at-the-seams`); real output pinned before a refactor

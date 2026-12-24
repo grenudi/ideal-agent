@@ -70,13 +70,33 @@ pub fn is_assignment(word: &str) -> bool {
     }
 }
 
+/// One simple command of a shell line: its words, and its redirections - each operator (`>`, `>>`, `2>`, `&>`,
+/// `2>&`, `<`, `<<<`, ...) with its target - kept apart from the words, as the shell has them.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Simple {
+    pub words: Vec<String>,
+    pub redirections: Vec<(String, String)>,
+}
+
 /// The simple commands of a shell line, each as its words: split at ; & | && || newlines, parentheses,
-/// braces, and command substitutions (whose insides are commands of their own); quotes are kept together.
+/// braces, and command substitutions (whose insides are commands of their own); quotes are kept together, and
+/// redirections are no words (`parse` has them).
 pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
-    let mut all = Vec::new();
+    parse(line).into_iter().map(|s| s.words).collect()
+}
+
+/// The simple commands of a shell line, with their redirections. An unquoted `>` or `<` - with the descriptor
+/// digits or `&` right before it - is an operator wherever it stands (`echo hi>f` writes f), and the word after it
+/// is its target, never an argument; a quoted one is part of its word (`'select(.a > 1)'`, `"a>b"`). The quotes
+/// are known only here, so this is where it is decided (the Top, 2026-12-24: a quoted jq filter read as a
+/// redirection, then glued redirections let through).
+pub fn parse(line: &str) -> Vec<Simple> {
+    let mut all: Vec<Simple> = Vec::new();
     let mut words: Vec<String> = Vec::new();
     let mut word = String::new();
     let mut in_word = false;
+    // redirections of the command being read: (operator, the index its target will have among the words)
+    let mut ops: Vec<(String, usize)> = Vec::new();
     // here-documents begun on this line, read from the next: (delimiter, quoted, <<- strips tabs)
     let mut pending: Vec<(String, bool, bool)> = Vec::new();
     let chars: Vec<char> = line.chars().collect();
@@ -87,11 +107,26 @@ pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
             *in_word = false;
         }
     };
-    let end_command = |all: &mut Vec<Vec<String>>, words: &mut Vec<String>| {
-        if !words.is_empty() {
-            all.push(std::mem::take(words));
-        }
-    };
+    let end_command =
+        |all: &mut Vec<Simple>, words: &mut Vec<String>, ops: &mut Vec<(String, usize)>| {
+            let mut w = std::mem::take(words);
+            let mut redirections = Vec::new();
+            for (op, at) in std::mem::take(ops).into_iter().rev() {
+                let target = if at < w.len() {
+                    w.remove(at)
+                } else {
+                    String::new()
+                };
+                redirections.push((op, target));
+            }
+            redirections.reverse();
+            if !w.is_empty() || !redirections.is_empty() {
+                all.push(Simple {
+                    words: w,
+                    redirections,
+                });
+            }
+        };
     while i < chars.len() {
         let c = chars[i];
         match c {
@@ -116,11 +151,7 @@ pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
                 }
                 // a substitution inside double quotes is a command too
                 if inner.contains("$(") || inner.contains('`') {
-                    all.extend(
-                        substitutions(&inner)
-                            .iter()
-                            .flat_map(|s| simple_commands(s)),
-                    );
+                    all.extend(substitutions(&inner).iter().flat_map(|s| parse(s)));
                 }
                 word.push_str(&inner);
             }
@@ -183,7 +214,7 @@ pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
             }
             '\n' if !pending.is_empty() => {
                 end_word(&mut words, &mut word, &mut in_word);
-                end_command(&mut all, &mut words);
+                end_command(&mut all, &mut words, &mut ops);
                 i += 1;
                 for (delimiter, quoted, strip_tabs) in std::mem::take(&mut pending) {
                     let mut body = String::new();
@@ -206,7 +237,7 @@ pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
                         body.push('\n');
                     }
                     if !quoted {
-                        all.extend(substitutions(&body).iter().flat_map(|s| simple_commands(s)));
+                        all.extend(substitutions(&body).iter().flat_map(|s| parse(s)));
                     }
                 }
                 continue;
@@ -226,7 +257,31 @@ pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
                     word.pop();
                 }
                 end_word(&mut words, &mut word, &mut in_word);
-                end_command(&mut all, &mut words);
+                end_command(&mut all, &mut words, &mut ops);
+            }
+            // an unquoted redirection (a here-document is read above): an operator of its own kind, taking the
+            // descriptor digits or `&` right before it, and the next word as its target
+            '>' | '<' => {
+                let mut op = String::new();
+                if in_word
+                    && !word.is_empty()
+                    && word.chars().all(|ch| ch.is_ascii_digit() || ch == '&')
+                {
+                    op = std::mem::take(&mut word);
+                    in_word = false;
+                } else {
+                    end_word(&mut words, &mut word, &mut in_word);
+                }
+                op.push(c);
+                while let Some(&n) = chars.get(i + 1) {
+                    if matches!(n, '>' | '&' | '|') || (c == '<' && n == '<') {
+                        op.push(n);
+                        i += 1;
+                    } else {
+                        break;
+                    }
+                }
+                ops.push((op, words.len()));
             }
             _ => {
                 in_word = true;
@@ -236,7 +291,7 @@ pub fn simple_commands(line: &str) -> Vec<Vec<String>> {
         i += 1;
     }
     end_word(&mut words, &mut word, &mut in_word);
-    end_command(&mut all, &mut words);
+    end_command(&mut all, &mut words, &mut ops);
     all
 }
 
@@ -308,11 +363,41 @@ mod tests {
         assert_eq!(programs("cat <<< 'python3'\nls"), ["cat", "ls"]);
     }
 
+    /// An unquoted `>` is an operator wherever it stands, its target the next word; a quoted one is part of its word
+    /// (the Top, 2026-12-24: two faults of a guess made after the quotes were gone).
+    #[test]
+    fn redirections_are_told_from_quoted_words_by_the_parse() {
+        let r = |line: &str| {
+            parse(line)
+                .into_iter()
+                .flat_map(|s| s.redirections)
+                .collect::<Vec<_>>()
+        };
+        let w = |line: &str| simple_commands(line).concat();
+        let to = |op: &str, t: &str| vec![(op.to_string(), t.to_string())];
+        assert_eq!(r("echo hi>loose.txt"), to(">", "loose.txt"));
+        assert_eq!(w("echo hi>loose.txt"), ["echo", "hi"]);
+        assert_eq!(r("echo hi>>loose.txt"), to(">>", "loose.txt"));
+        assert_eq!(r("echo \"a b\">loose.txt"), to(">", "loose.txt"));
+        assert_eq!(r("echo \"a>b\">loose.txt"), to(">", "loose.txt"));
+        assert_eq!(w("echo \"a>b\">loose.txt"), ["echo", "a>b"]);
+        assert_eq!(r("echo hi 2>loose.txt"), to("2>", "loose.txt"));
+        assert_eq!(r("echo hi &>loose.txt"), to("&>", "loose.txt"));
+        assert_eq!(r(">loose.txt"), to(">", "loose.txt"));
+        assert!(r("jq '.[] | select(.a > 1)' f").is_empty());
+        assert!(r("awk '$3 > 10' f").is_empty());
+        assert!(r("echo a\\>b").is_empty(), "an escaped > is quoted");
+    }
+
     #[test]
     fn a_duplicated_descriptor_is_a_redirection_not_a_command() {
         assert_eq!(
             simple_commands("make 2>&1 | tail -5"),
-            [vec!["make", "2>&1"], vec!["tail", "-5"]]
+            [vec!["make"], vec!["tail", "-5"]]
+        );
+        assert_eq!(
+            parse("make 2>&1 | tail -5")[0].redirections,
+            [("2>&".to_string(), "1".to_string())]
         );
         assert_eq!(programs("cmd &> log; cat 0<&3"), ["cmd", "cat"]);
         assert_eq!(programs("sleep 1 & ls"), ["sleep", "ls"]);

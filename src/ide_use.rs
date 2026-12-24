@@ -115,9 +115,15 @@ fn tool_use(name: &str, input: &Value, c: &mut Count) {
 /// line (`git ls-files '*.rs' | xargs sed -i`, `find -name '*.rs' -exec sed -i ... {} +`) is on Rust when the
 /// line names Rust.
 pub fn command_line(line: &str, c: &mut Count) {
-    let commands: Vec<Vec<String>> = shell::simple_commands(line)
-        .iter()
-        .map(|w| shell::unwrapped(w))
+    // each redirection the reader found (where the quotes were known) given back as one word, OPERATOR+TARGET,
+    // the shape redirects_onto_rust reads - a `>` inside a quoted word is never one
+    let commands: Vec<Vec<String>> = shell::parse(line)
+        .into_iter()
+        .map(|s| {
+            let mut w = shell::unwrapped(&s.words);
+            w.extend(s.redirections.into_iter().map(|(op, t)| format!("{op}{t}")));
+            w
+        })
         .collect();
     let line_on_rust = commands.iter().flatten().any(|w| names_rust(w));
     for words in &commands {

@@ -21,7 +21,7 @@
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
 use crate::land::proc::default_branch_here;
-use crate::shell::{simple_commands, unwrapped};
+use crate::shell::{parse, unwrapped};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -249,36 +249,21 @@ fn worktree_outside_home(args: &[String], here: &Path) -> Option<String> {
         )
     })
 }
-
-/// Where a shell line writes a file by redirection (`> F`, `>> F`, `2>F`), best effort: what the parse sees.
-fn redirect_targets(words: &[String], here: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let mut it = words.iter().peekable();
-    while let Some(w) = it.next() {
-        // a redirection is a word that opens with it - `>F`, `>>F`, `2>F`, `&>F`; a word with `>` inside (a quoted
-        // jq or awk filter, whose quotes the parse took off) is an argument
-        let opens = w.trim_start_matches(|c: char| c.is_ascii_digit() || c == '&');
-        if !opens.starts_with('>') {
-            continue;
-        }
-        let Some(at) = w.rfind('>') else { continue };
-        let after = &w[at + 1..];
-        if after.starts_with('&') || w[..at].ends_with('<') {
-            continue;
-        }
-        let target = if after.is_empty() {
-            match it.peek() {
-                Some(n) => n.as_str(),
-                None => continue,
-            }
-        } else {
-            after
-        };
-        if target != "/dev/null" && !target.starts_with('&') {
-            out.push(expand_path(target, here));
-        }
-    }
-    out
+/// Where a simple command writes a file by redirection: the targets of its output operators (`>`, `>>`, `2>`,
+/// `&>`, `>|`), as the shell reader found them where the quotes were still known - never a `>` inside a quoted word,
+/// never a descriptor duplicated (`2>&1`).
+fn redirect_targets(redirections: &[(String, String)], here: &Path) -> Vec<PathBuf> {
+    redirections
+        .iter()
+        .filter(|(op, target)| {
+            op.contains('>')
+                && !op.ends_with('&')
+                && !target.is_empty()
+                && target != "/dev/null"
+                && !target.starts_with('&')
+        })
+        .map(|(_, target)| expand_path(target, here))
+        .collect()
 }
 
 /// Whether a path under ~/Projects is outside every git working tree there - a loose file where only clones
@@ -369,19 +354,20 @@ pub fn refused(
 ) -> Option<String> {
     // where each simple command runs: a `cd` moves the ones after it
     let mut here = cwd.to_path_buf();
-    for words in simple_commands(command) {
-        let words = unwrapped(&words);
+    for simple in parse(command) {
+        // a write by redirection, even of a command with no words (`>f`)
+        for t in redirect_targets(&simple.redirections, &here) {
+            if loose(&t) {
+                return Some(loose_write(&t));
+            }
+        }
+        let words = unwrapped(&simple.words);
         let Some(first) = words.first() else { continue };
         let program = first.rsplit('/').next().unwrap_or(first);
         let args = &words[1..];
         if program == "cd" {
             here = expand_path(args.first().map_or("~", String::as_str), &here);
             continue;
-        }
-        for t in redirect_targets(&words, &here) {
-            if loose(&t) {
-                return Some(loose_write(&t));
-            }
         }
         let cwd = here.as_path();
         if matches!(program, "sh" | "bash" | "zsh" | "dash" | "fish") {
@@ -1030,6 +1016,15 @@ mod tests {
             "echo x > /home/u/Projects/ORG/notes.md",
             "cat a >>/home/u/Projects/ORG/log",
             "cd /home/u/Projects/ORG && ls 2> err.log",
+            // an unquoted > ends the word before it, wherever it stands (the Top, 2026-12-24: 0.3.138 let these by)
+            "cd /home/u/Projects/ORG && echo hi>loose.txt",
+            "cd /home/u/Projects/ORG && echo hi>>loose.txt",
+            "cd /home/u/Projects/ORG && echo \"a b\">loose.txt",
+            "cd /home/u/Projects/ORG && echo hi > loose.txt",
+            "cd /home/u/Projects/ORG && echo hi 2>loose.txt",
+            "cd /home/u/Projects/ORG && echo \"a>b\">loose.txt",
+            "cd /home/u/Projects/ORG && >loose.txt",
+            "cd /home/u/Projects/ORG && echo hi &>loose.txt",
         ] {
             assert!(
                 says_loose(c, "/tmp").is_some_and(|w| w.contains("only clones live")),

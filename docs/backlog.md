@@ -2505,3 +2505,25 @@ Needs
 
 Proof
 : guard::tests::a_loose_file_under_projects_is_refused_where_the_parse_sees_it (a quoted jq and awk filter allowed); live: the Top's jq filter in ~/Projects exits 0, a loose write there is refused
+
+
+<a id="redirections-by-the-parse"></a>
+### Redirections are told from quoted words by the shell reader, where the quotes are known - the guard asks for them
+
+Status
+: done
+
+Note
+: The Top, 2026-12-24: 0.3.138 (#268) let 'echo hi>loose.txt', '>>' and '"a b">' through in ~/Projects while freeing a quoted jq filter: the reader took the quotes off and the guard guessed by a character. 0.3.139: shell::parse gives each simple command its words and its redirections (operator with its fd or &, and its target), an unquoted > or < being an operator wherever it stands; simple_commands is its words; guard and ide_use read the redirections. A maintained parser (brush-parser, MIT) is the lasting home - with shell-reader-own-crate. The rule for a loosened check (old and new on the same cases) is in write-code-by-the-canon.
+
+About
+: hooks
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Proof
+: shell::tests::redirections_are_told_from_quoted_words_by_the_parse; guard::tests::a_loose_file_under_projects_is_refused_where_the_parse_sees_it; old-and-new run: 0.3.137, 0.3.138 and 0.3.139 on 14 cases in ~/Projects - only the quoted jq, quoted awk and escaped > changed from 0.3.137
