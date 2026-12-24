@@ -162,3 +162,21 @@ Schema
 
 Observed
 : 2026-12-24
+
+
+### Row 10
+
+Data file
+: conveyor.toml
+
+Producer
+: linux-package-distribution-oco/conveyor
+
+Item
+: declaration-schema
+
+Owner
+: the package conveyor's owner (linux-package-distribution-oco/conveyor): a message, or an upstream item naming it - its declaration (packaging/conveyor.toml, packaging/NAME/conveyor.toml) gets a schema generated from its types, and each declaration names it
+
+Observed
+: 2026-12-24
