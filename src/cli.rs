@@ -124,6 +124,17 @@ pub fn guard() -> Result<()> {
         eprintln!("ideal-agent guard: {why}");
         std::process::exit(2);
     }
+    // a question to the author: a note on the way of a question, never a refusal
+    let event: serde_json::Value = serde_json::from_str(&input).unwrap_or_default();
+    if event["tool_name"] == "AskUserQuestion" {
+        let session = event["session_id"].as_str().unwrap_or("");
+        let role = roles::recall(session).flatten().map(|n| n.role);
+        if let Some(note) =
+            ideal_agent::purpose::ask_note(role.as_deref(), subagent_of(&event).is_some())
+        {
+            println!("{}", ideal_agent::purpose::pre_tool_note(&note));
+        }
+    }
     Ok(())
 }
 
@@ -147,6 +158,15 @@ pub fn start(given: &Given) -> Result<()> {
     let source = event["source"].as_str().unwrap_or("");
     let subagent = subagent_of(&event);
     let (text, from_where) = given.practices();
+    // after a resume, a compaction or a clear the session's own purpose comes back first, before its card - the one
+    // way text returns by mechanism after a compaction (a SessionStart hook's output) - within the start's budget;
+    // a subagent's is not its parent's
+    let before = if subagent.is_none() && !session.is_empty() && source != "startup" {
+        let name = roles::recall(session).flatten().and_then(|n| n.name);
+        roles::purpose_section(session, name.as_deref())
+    } else {
+        String::new()
+    };
     let mut out = if let Some(named) = carded_agent(root, &event) {
         // started as a role (claude --agent ideal-agent:ROLE), or a role subagent: its card is the system
         // prompt already. Kept only by the session itself, and at a compaction never over what is kept - so a
@@ -154,26 +174,26 @@ pub fn start(given: &Given) -> Result<()> {
         if subagent.is_none() && (source != "compact" || roles::recall(session).is_none()) {
             roles::remember(session, Some(&named));
         }
-        roles::render(root, session, &named, &text, &from_where)
+        roles::render(root, session, &named, &text, &from_where, &before)
     } else if subagent.is_some() {
         // a subagent with no role card: every practice, the parent's state left as it is
-        all_practices(&text, &from_where)
+        all_practices("", &text, &from_where)
     } else if let Some(kept) = (source != "startup")
         .then(|| roles::recall(session))
         .flatten()
     {
         // a resume, a compaction or a clear reads again what this session was given
         match kept {
-            Some(named) => roles::render(root, session, &named, &text, &from_where),
-            None => all_practices(&text, &from_where),
+            Some(named) => roles::render(root, session, &named, &text, &from_where, &before),
+            None => all_practices(&before, &text, &from_where),
         }
     } else if session.is_empty() {
-        all_practices(&text, &from_where)
+        all_practices("", &text, &from_where)
     } else if source != "startup" && !roles::awaiting(session) {
         // a resumed session with no state kept under the first-prompt rule - started before roles, or
         // re-roled by a message under 0.3.1: every practice, and no later prompt names its role
         roles::remember(session, None);
-        all_practices(&text, &from_where)
+        all_practices(&before, &text, &from_where)
     } else {
         roles::await_first(session);
         "## The practices (ideal-agent)\n\nThey come with your first prompt: your role's card and only its practices when the brief names a role (`Role: NAME` - coordinator, lane-coordinator, orchestrator, keeper, research-lead, builder, patrol, steward), else every practice.\n".to_string()
@@ -206,11 +226,20 @@ pub fn role(given: &Given) -> Result<()> {
     let out = match roles::named_in(event["prompt"].as_str().unwrap_or("")) {
         Some(named) => {
             roles::remember(session, Some(&named));
-            roles::render(given.root.as_deref(), session, &named, &text, &from_where)
+            // a renewal under the same name finds its predecessor's purpose: the hand-over's first words
+            let before = roles::purpose_section(session, named.name.as_deref());
+            roles::render(
+                given.root.as_deref(),
+                session,
+                &named,
+                &text,
+                &from_where,
+                &before,
+            )
         }
         None => {
             roles::remember(session, None);
-            all_practices(&text, &from_where)
+            all_practices(&roles::purpose_section(session, None), &text, &from_where)
         }
     };
     say(out, session, "role");
@@ -417,6 +446,26 @@ pub fn ide_hint(given: &Given) -> Result<()> {
     Ok(())
 }
 
+/// After a landing - a natural pause - the session's purpose named once when it is missing or an hour old; never a
+/// subagent's (its parent's file is not its own).
+fn purpose_note(event: &serde_json::Value) -> Option<String> {
+    if subagent_of(event).is_some() || event["tool_name"] != "Bash" {
+        return None;
+    }
+    if !ideal_agent::purpose::lands(event["tool_input"]["command"].as_str().unwrap_or("")) {
+        return None;
+    }
+    let session = event["session_id"].as_str().unwrap_or("");
+    let name = roles::recall(session).flatten().and_then(|n| n.name);
+    let f = roles::purpose_file(session, name.as_deref())?;
+    // a file there whose time is ahead of the clock is fresh, not missing
+    let age = std::fs::metadata(&f)
+        .and_then(|m| m.modified())
+        .ok()
+        .map(|t| t.elapsed().unwrap_or_default());
+    ideal_agent::purpose::note(&f, age)
+}
+
 /// ide-hint's note for one event, its marks kept under the runtime folder.
 fn ide_hint_note(runtime_dir: Option<&Path>, event: &serde_json::Value) -> Option<String> {
     let marks = runtime_dir
@@ -478,6 +527,7 @@ pub fn moment(given: &Given) -> Result<()> {
         }
         notes.push(m.said(practices_text.as_deref().unwrap_or("")));
     }
+    notes.extend(purpose_note(&event));
     if !notes.is_empty() {
         let note = hook_output::head(&notes.join("\n\n"), hook_output::BUDGET).to_string();
         println!("{}", ide_hint::render(&note));
@@ -502,11 +552,29 @@ pub fn precompact(given: &Given) -> Result<()> {
         event["cwd"].as_str().map(Path::new),
         session_work::Touched::Any,
     );
-    let out = precompact::instructions(
+    let mut out = precompact::instructions(
         precompact::Given::from_recall(&kept),
         brief.as_deref(),
         &places,
     );
+    // the session's purpose in its own words: its file comes back first after the compaction, and the summary keeps
+    // its opening words as they are - a summary written while drifting would carry the drift on
+    if subagent.is_none() {
+        let name = kept.clone().flatten().and_then(|n| n.name);
+        if let Some(f) = roles::purpose_file(session, name.as_deref()) {
+            match std::fs::read_to_string(&f).ok().filter(|t| !t.trim().is_empty()) {
+                Some(t) => out.push_str(&format!(
+                    "- Purpose, in the session's own words (given back whole from {} after the compaction); keep its opening as it is: {}\n",
+                    f.display(),
+                    ideal_agent::purpose::opening(t.trim(), 400).replace('\n', " ")
+                )),
+                None => out.push_str(&format!(
+                    "- Purpose: not written yet; its place is {}.\n",
+                    f.display()
+                )),
+            }
+        }
+    }
     say(out, &whole_key(&event, session), "precompact");
     Ok(())
 }
@@ -865,12 +933,18 @@ fn agent_env(file: &Path, root: &Path) {
     }
 }
 
-/// Every practice, each its first sentence, within the room a hook has.
-fn all_practices(text: &str, source: &str) -> String {
+/// The core, then every practice, each its first sentence, within the room a hook has: a session given no role reads
+/// the purpose before the ways too.
+fn all_practices(before: &str, text: &str, source: &str) -> String {
+    let core = format!(
+        "## Purpose first (ideal-agent)\n\n{}\n\n",
+        ideal_agent::adapter::CORE.trim_end()
+    );
     let title = "## The practices (ideal-agent)\n\n";
-    let room = hook_output::BUDGET.saturating_sub(title.len() + roles::CLOSING.len());
+    let room = hook_output::BUDGET
+        .saturating_sub(before.len() + core.len() + title.len() + roles::CLOSING.len());
     format!(
-        "{title}{}",
+        "{before}{core}{title}{}",
         practices::render_within(text, source, None, room)
     )
 }

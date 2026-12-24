@@ -2928,3 +2928,34 @@ Scope
 
 Tracked by
 : land-merges-on-a-rerun
+
+
+<a id="2026-12-24-purpose-before-rules"></a>
+### 2026-12-24-purpose-before-rules
+
+Date
+: 2026-12-24
+
+Brief
+: Every role holds a purpose before rules: one short core above every card, a purpose each session writes in its own words and gets back first, questions to agents first
+
+Decision
+: One core (src/core.md), rendered at the top of every card and said first by the start hook for every session: ask what it is for, for whom, how it really is and why it got so; the best way by our ways, checked against the purpose, said; ways give way to purpose, bounds never do - a bound is crossed only on the author's own words for that step, quoted as said, one that seems wrong is raised; a question is found out first, then asked of the agent who knows (owner, lane coordinator, the Top); only his hands, money, a post in his name, a word on direction or his word on a bound reach him, through the Top, as a finished matter; in a talk he leads, talk with him; what can be undone, nobody needs held and breaks nothing others stand on is done and told after. Bounds listed once beside it. Card lines the core says are taken out. Each session keeps a purpose file in its own words (what it is for, for whom, what best looks like, what it understood, what it no longer believes - a help, not a form), renewed at natural pauses, given back first after a compaction and at a hand-over by name. A note, never a refusal, when a session with a role other than a coordinator's asks the author a question. The drift round reads a sample of turns for it and reports examples.
+
+Why
+: The author, 2026-12-23 and 24 (four turns): agents hold understanding of purpose, not instructions; the gate is quality, not his word; agents talk to each other first; purpose hygiene that survives compaction. The Top's design review (2026-12-24): bounds need their edge (surya's coordinator was right to refuse an erase on a relayed word), 'breaks nothing others stand on', 'why did it get so', talks he leads, shorter. Two blind readers given only the core handled the router-address leak (fix the cause, no question), the archiving (do it, tell after) and the relayed erase (refuse, ask for his own words) as meant; both asked whether his word lifts a bound, so the core says so. Outside: OpenAI's ExecPlan keeps a self-written purpose renewed at stops; only a SessionStart compact hook's output returns by mechanism after a Claude Code compaction; goal-drift research suggests renewing at pauses, not at compaction.
+
+Rejected
+: The core as one more practice or a skill: read only when loaded, and subagents would miss it. A refusal at a question to the author: another gate; the drift round measures instead. A Stop hook reading a final '?': misfires on questions to peers. A fixed purpose form: a session that says it better in five sentences should.
+
+About
+: organising-agents
+
+Amends
+: 2026-12-23-four-things-wait-on-the-author
+
+Scope
+: every role: cards, subagents, scheduled runs; ideal-agent's start, precompact and guard hooks; the patrol's drift round
+
+Tracked by
+: purpose-first

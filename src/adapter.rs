@@ -51,7 +51,7 @@ pub const HOOKS: &[Hook] = &[
     Hook {
         event: "PreToolUse",
         matcher: Some(
-            "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session",
+            "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|AskUserQuestion",
         ),
         subcommand: "guard",
         timeout: 10,
@@ -110,9 +110,57 @@ exec "$bin" land "$@"
     )
 }
 
-/// Write Claude's adapter at ROOT.
+/// The core every role carries (purpose before rules), held once here and rendered at the top of every card, so that
+/// a role started as a session and one run as a subagent read the same words first (decision
+/// 2026-12-24-purpose-before-rules).
+pub const CORE: &str = include_str!("core.md");
+const CORE_OPEN: &str = "<!-- core: src/core.md, rendered -->";
+const CORE_CLOSE: &str = "<!-- /core -->";
+
+/// A card with the core at the top of its body, under its frontmatter; an older copy of the core is replaced.
+pub fn with_core(card: &str) -> String {
+    crate::realises!(
+        crate::ideas::D_2026_12_24_PURPOSE_BEFORE_RULES,
+        "5672fe427ad2b907"
+    );
+    let (front, body) = match card
+        .strip_prefix("---\n")
+        .and_then(|t| t.find("\n---\n").map(|i| t.split_at(i + 5)))
+    {
+        Some((f, b)) => (format!("---\n{f}"), b),
+        None => (String::new(), card),
+    };
+    let body = match (body.find(CORE_OPEN), body.find(CORE_CLOSE)) {
+        (Some(a), Some(b)) if a < b => format!("{}{}", &body[..a], &body[b + CORE_CLOSE.len()..]),
+        _ => body.to_string(),
+    };
+    format!(
+        "{front}\n{CORE_OPEN}\n{}\n{CORE_CLOSE}\n\n{}\n",
+        CORE.trim_end(),
+        body.trim()
+    )
+}
+
+/// Every card of the plugin (agents/*.md), as the program renders it: with the core.
+fn cards(root: &Path) -> Result<Vec<(String, String)>> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(root.join("agents"))?.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if name.ends_with(".md") {
+            let text = std::fs::read_to_string(e.path())?;
+            out.push((format!("agents/{name}"), with_core(&text)));
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// Write Claude's adapter at ROOT, the cards' core included.
 pub fn write(root: &Path, version: &str) -> Result<()> {
     for (file, text) in claude(version)? {
+        std::fs::write(root.join(file), text)?;
+    }
+    for (file, text) in cards(root)? {
         std::fs::write(root.join(file), text)?;
     }
     Ok(())
@@ -120,8 +168,13 @@ pub fn write(root: &Path, version: &str) -> Result<()> {
 
 /// The files at ROOT that are not what the program renders, each named with the command that writes it.
 pub fn check(root: &Path, version: &str) -> Result<Vec<String>> {
-    Ok(claude(version)?
+    let owned: Vec<(String, String)> = claude(version)?
         .into_iter()
+        .map(|(f, t)| (f.to_string(), t))
+        .collect();
+    Ok(owned
+        .into_iter()
+        .chain(cards(root)?)
         .filter(|(file, text)| std::fs::read_to_string(root.join(file)).ok().as_ref() != Some(text))
         .map(|(file, _)| {
             format!(

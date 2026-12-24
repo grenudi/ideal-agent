@@ -2385,7 +2385,7 @@ Rank
 ### Every role holds a purpose before rules: a short core above the cards, a purpose each session writes and gets back first after compaction, questions to agents first
 
 Status
-: open
+: done
 
 Note
 : The author's four turns of 2026-12-23 and 24, relayed by the Top on 2026-12-24: their own moments are not known, so each is kept at the moment the relay arrived, in the order he said them. Design sent to the Top first (one page in the shared notes folder, purpose-first-design.md); the cards change after his answer. Parts: the core carried by every role; a purpose file per session, given back first after compaction; the way of a question; the drift round reading a sample of turns for it.
@@ -2398,6 +2398,9 @@ Opened
 
 Needs
 : build
+
+Proof
+: tests/claude_adapter.rs a_purpose_comes_back_first_after_a_compaction_and_at_a_hand_over, a_question_to_the_author_gets_a_note_and_is_never_refused; purpose::tests; two blind readings of the core
 
 Rank
 : 1

@@ -342,6 +342,10 @@ pub fn parse_card(text: &str) -> Card {
     let mut kept = Vec::new();
     let mut practices = Vec::new();
     for line in body.lines() {
+        // the core's markers are for the adapter, not the reader
+        if line.starts_with("<!-- core") || line.starts_with("<!-- /core") {
+            continue;
+        }
         match line.strip_prefix("Practices:") {
             Some(p) => practices.extend(numbers(p)),
             None => kept.push(line),
@@ -355,12 +359,16 @@ pub fn parse_card(text: &str) -> Card {
 
 /// What a session reads when its role is known: the card, then only its practices (the card's and the
 /// domain's), each its first sentence; or, without a card of that name, every practice and a word why.
+/// A role's start: `before` first (the session's purpose, in its own words), then the card, the brief and the
+/// practices, all within the hook's budget - what gives way is the practices, then the brief's paragraph, never
+/// `before` or the brief's pointer.
 pub fn render(
     root: Option<&Path>,
     session: &str,
     named: &Named,
     text: &str,
     source: &str,
+    before: &str,
 ) -> String {
     let card = root
         .map(|r| card_path(r, &named.role))
@@ -377,8 +385,9 @@ pub fn render(
     keep.extend(named.also.iter().cloned());
     // the brief's first paragraph takes what the card leaves, keeping room for the practices and the pointers;
     // the whole brief is in its file either way
-    let left = hook_output::BUDGET
-        .saturating_sub(card.body.len() + CLOSING.len() + PRACTICES_LEAST + BRIEF_POINTERS);
+    let left = hook_output::BUDGET.saturating_sub(
+        before.len() + card.body.len() + CLOSING.len() + PRACTICES_LEAST + BRIEF_POINTERS,
+    );
     let most = left.clamp(BRIEF_LEAST, FIRST_PARAGRAPH_MOST);
     // the card and the brief come first; the practices come last and take the room left under the cut, with
     // some kept for the line a start adds after them - so that what gives way is practices, one command away,
@@ -388,7 +397,7 @@ pub fn render(
             brief_section(root, brief_file(session), p, most)
         });
         format!(
-            "## Your role: {} (ideal-agent)\n\n{}\n{brief}\n## The practices of this role (ideal-agent)\n\n",
+            "{before}## Your role: {} (ideal-agent)\n\n{}\n{brief}\n## The practices of this role (ideal-agent)\n\n",
             named.role, card.body
         )
     };
@@ -421,6 +430,51 @@ pub fn whole_file(session: &str, hook: &str) -> Option<PathBuf> {
     state_dir()
         .filter(|_| safe(session))
         .map(|d| d.join(format!("{session}.{hook}.md")))
+}
+
+crate::realises!(
+    crate::ideas::D_2026_12_24_PURPOSE_BEFORE_RULES,
+    "5672fe427ad2b907"
+);
+/// Where a session keeps its purpose in its own words: by the name it signs with, so that a renewal under that name
+/// finds it, else by the session (decision 2026-12-24-purpose-before-rules).
+pub fn purpose_file(session: &str, name: Option<&str>) -> Option<PathBuf> {
+    let key = name.filter(|n| safe(n)).unwrap_or(session);
+    (safe(key))
+        .then(|| state_home().map(|h| h.join("purposes").join(format!("{key}.md"))))
+        .flatten()
+}
+
+/// How much of a purpose a start gives back; the rest is in its file.
+const PURPOSE_MOST: usize = 1500;
+
+/// What a start says of the session's purpose: its own words first, when it has written them; else where to write
+/// them. A help, not a form.
+pub fn purpose_section(session: &str, name: Option<&str>) -> String {
+    let Some(f) = purpose_file(session, name) else {
+        return String::new();
+    };
+    match std::fs::read_to_string(&f)
+        .ok()
+        .filter(|t| !t.trim().is_empty())
+    {
+        Some(t) => {
+            let head = crate::purpose::opening(t.trim(), PURPOSE_MOST);
+            let more = if head.len() < t.trim().len() {
+                format!("\n\n(the rest in {})", f.display())
+            } else {
+                String::new()
+            };
+            format!(
+                "## Your purpose, in your own words ({})\n\n{head}{more}\n\n",
+                f.display()
+            )
+        }
+        None => format!(
+            "Your purpose, in your own words: {} (given back first).\n\n",
+            f.display()
+        ),
+    }
 }
 
 /// The start's state home: ~/.local/state/ideal-agent (XDG_STATE_HOME when given).
@@ -637,14 +691,16 @@ mod tests {
         let n = named_in(&p).expect("named");
         assert_eq!(n.brief.as_deref(), Some(f.to_str().unwrap()));
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let r = render(Some(root), "", &n, practices::BUILT_IN, "t");
+        let r = render(Some(root), "", &n, practices::BUILT_IN, "t", "");
         assert!(r.contains("## Your brief") && r.contains("Measure the lanes."));
         let missing = Named {
             brief: Some("/no/such/brief.md".into()),
             ..n
         };
-        assert!(render(Some(root), "", &missing, practices::BUILT_IN, "t")
-            .contains("could not be read"));
+        assert!(
+            render(Some(root), "", &missing, practices::BUILT_IN, "t", "")
+                .contains("could not be read")
+        );
         // a long brief: written whole to the session's file, the start short and pointing to it
         let long = format!(
             "# A long brief\nThe first paragraph.\n\n{}",
@@ -931,7 +987,7 @@ mod tests {
             name: None,
             brief: None,
         };
-        let r = render(Some(root), "", &n, practices::BUILT_IN, "test");
+        let r = render(Some(root), "", &n, practices::BUILT_IN, "test", "");
         assert!(r.starts_with("## Your role: keeper"));
         assert!(r.contains("44. "), "the card's own");
         assert!(r.contains("42. "), "the domain's");
@@ -946,7 +1002,7 @@ mod tests {
             name: None,
             brief: None,
         };
-        assert!(render(Some(root), "", &none, practices::BUILT_IN, "t")
+        assert!(render(Some(root), "", &none, practices::BUILT_IN, "t", "")
             .contains("every practice instead"));
     }
 }

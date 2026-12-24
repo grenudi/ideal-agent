@@ -17,6 +17,7 @@ pub mod practices;
 pub mod precompact;
 pub mod producers;
 pub mod prune;
+pub mod purpose;
 pub mod roles;
 pub mod schemas;
 pub mod session_work;

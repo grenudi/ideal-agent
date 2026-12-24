@@ -273,6 +273,118 @@ fn a_subagents_role_never_changes_its_parents() {
     );
 }
 
+/// The session's purpose, in its own words, comes back first after a compaction - before its card - and the summary
+/// keeps its opening; a renewal under the same name gets it at its first prompt (decision
+/// 2026-12-24-purpose-before-rules). Without one written, the start says where it goes.
+#[test]
+fn a_purpose_comes_back_first_after_a_compaction_and_at_a_hand_over() {
+    let s = state("purpose");
+    let first = first_prompt(&s, "p1", "Role: builder\nName: b--x--purpose");
+    assert!(
+        first.contains("purposes/b--x--purpose.md"),
+        "the start does not say where the purpose goes: {first}"
+    );
+    let dir = s.join("ideal-agent/purposes");
+    std::fs::create_dir_all(&dir).unwrap();
+    let words = "For: the phone is used for the person who holds it; bring-up is not the goal.\nNo longer believe: that the same outcomes as the last run means good.";
+    std::fs::write(dir.join("b--x--purpose.md"), words).unwrap();
+    let compact = serde_json::json!({
+        "session_id": "p1", "hook_event_name": "SessionStart", "source": "compact", "cwd": "/tmp"
+    });
+    let (ok, out) = hook("start", &s, &compact.to_string());
+    assert!(ok);
+    let purpose = out.find("the phone is used for the person who holds it");
+    let card = out.find("## Your role: builder");
+    assert!(
+        purpose.is_some() && card.is_some() && purpose < card,
+        "the purpose does not come first, before the card: {out}"
+    );
+    let pre = serde_json::json!({
+        "session_id": "p1", "hook_event_name": "PreCompact", "trigger": "auto", "custom_instructions": ""
+    });
+    let (_, told) = hook("precompact", &s, &pre.to_string());
+    assert!(
+        told.contains("keep its opening as it is")
+            && told.contains("the phone is used for the person"),
+        "the summary is not told to keep the purpose's opening: {told}"
+    );
+    // a renewal under the same name: the predecessor's purpose is its first words
+    let renewed = first_prompt(&s, "p2", "Role: builder\nName: b--x--purpose");
+    assert!(
+        renewed.starts_with("## Your purpose, in your own words"),
+        "a hand-over does not start from the purpose: {renewed}"
+    );
+    // a long purpose, the largest card and a long brief: the purpose's room is kept inside the budget - nothing cut,
+    // the brief's pointer to its whole still there
+    std::fs::write(
+        dir.join("p--x--long.md"),
+        format!(
+            "For: {}",
+            "the phone is for the person who holds it. ".repeat(60)
+        ),
+    )
+    .unwrap();
+    let brief = s.join("long-brief.md");
+    std::fs::write(
+        &brief,
+        format!(
+            "# A brief\n\nRole: patrol\n\n{}\n",
+            format!("{}\n", "word ".repeat(15)).repeat(20)
+        ),
+    )
+    .unwrap();
+    let long = first_prompt(
+        &s,
+        "p3",
+        &format!("Role: patrol\nName: p--x--long\nBrief: {}", brief.display()),
+    );
+    assert!(
+        long.starts_with("## Your purpose")
+            && long.contains("Whole in ")
+            && !long.contains("cut here"),
+        "the purpose crowded out the brief or was cut: {long}"
+    );
+    assert!(
+        long.len() <= HOOK_OUTPUT_BUDGET,
+        "over the cut: {} B",
+        long.len()
+    );
+}
+
+/// Before a session asks the author a question, a note on the way of a question - never a refusal; the Top and a
+/// talk he leads (a session given no role) are left alone.
+#[test]
+fn a_question_to_the_author_gets_a_note_and_is_never_refused() {
+    let s = state("ask");
+    first_prompt(&s, "b", "Role: builder\nName: b--x--ask");
+    first_prompt(&s, "top", "Role: coordinator\nName: c--top");
+    first_prompt(&s, "talk", "can we talk about Racket?");
+    let ask = |session: &str| {
+        let e = serde_json::json!({
+            "session_id": session, "hook_event_name": "PreToolUse", "tool_name": "AskUserQuestion",
+            "tool_input": {"questions": []}, "cwd": "/tmp"
+        });
+        hook("guard", &s, &e.to_string())
+    };
+    let (ok, out) = ask("b");
+    assert!(ok, "a question was refused");
+    let v: serde_json::Value =
+        serde_json::from_str(out.trim()).expect("the note is the hook's JSON");
+    assert!(
+        v["hookSpecificOutput"]["additionalContext"]
+            .as_str()
+            .is_some_and(|n| n.contains("is it his?")),
+        "no note on the way of a question: {out}"
+    );
+    for quiet in ["top", "talk"] {
+        let (ok, out) = ask(quiet);
+        assert!(
+            ok && out.trim().is_empty(),
+            "{quiet} was given a note: {out}"
+        );
+    }
+}
+
 #[test]
 fn a_compaction_is_told_to_keep_the_role_and_the_task() {
     let s = state("precompact");

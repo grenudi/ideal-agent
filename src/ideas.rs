@@ -734,6 +734,7 @@ pub const D_2026_12_23_LAND_IS_A_TOOL_ALONE: Idea = Idea {
 };
 
 /// What waits on the author is one of four: hands nothing else replaces, money, a post in his name, a word on direction; the coordinator reads the work, not only the report
+/// Amended in part by 2026-12-24-purpose-before-rules.
 pub const D_2026_12_23_FOUR_THINGS_WAIT_ON_THE_AUTHOR: Idea = Idea {
     id: "2026-12-23-four-things-wait-on-the-author",
     table: "decisions",
@@ -782,6 +783,13 @@ pub const D_2026_12_23_A_CHECK_PASSES_ONLY_BY_ITS_CONCLUSION: Idea = Idea {
     id: "2026-12-23-a-check-passes-only-by-its-conclusion",
     table: "decisions",
     stamp: "bab0379c72e9430a",
+};
+
+/// Every role holds a purpose before rules: one short core above every card, a purpose each session writes in its own words and gets back first, questions to agents first
+pub const D_2026_12_24_PURPOSE_BEFORE_RULES: Idea = Idea {
+    id: "2026-12-24-purpose-before-rules",
+    table: "decisions",
+    stamp: "5672fe427ad2b907",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
