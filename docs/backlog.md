@@ -2089,7 +2089,13 @@ Status
 : open
 
 Note
-: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): tad render on fresh origin/main of walleye and surya rewrote research.md, session_log.md, steps.md and turns.md beyond the round's two rows. Who lands data without render (a session, a feed or the pin job): not known yet. Next: read the last landings touching data/ in each, whether they declare make land-regen, and whether land regenerated.
+: Read 2026-12-24 (a researcher, origin/main of google-walleye-lab 15492c2e and surya-lab f18d76b): nobody lands data wrongly - every landing went through land (Landed-by on all). No landing has made the pages since tad dropped render (tad-engine 2ca215a, #142, 2026-12-11, decision 2026-12-11-tad-drops-render): both labs pin tad 0.19.1 (bin/install-tad.sh:5, #1968), which has no render; their land-regen is only canon (walleye Makefile:21, surya Makefile:14); land runs land-regen only on a rebase (src/land/regen.rs:134-151) and the stale-tree check passes docs/*.md over in a land-regen base (guards.rs:231-234). The pages, still headed 'Generated from data/ by tad', move only when a session runs an old tad by hand (~/.local/bin/tad is 0.13.0 since 2026-12-23 16:11, by what not known yet) - then one diff carries everyone's backlog (walleye #2229: 92 lines of backlog.md and 145 of research.md for one row). Today walleye's render moves 7 pages (+274 -37); surya's none. Ways: retire the pages (tad q/view; Takes-out lines, READMEs fixed); write the ones people need as composed pages (land-regen runs ikb compose, compose --check in CI; ikb #230 may lean this way); land always running land-regen alone fixes nothing while it is canon; keeping tad 0.13 for render goes against the decision. ideal-agent's own pages: ideal-agent-drops-render.
+
+Waits
+: the lane owners' choice for their pages, through the Top
+
+Waits kind
+: none
 
 About
 : land
@@ -2098,7 +2104,7 @@ Opened
 : 2026-12-23
 
 Needs
-: research
+: build
 
 
 <a id="runs-land-unnamed"></a>
