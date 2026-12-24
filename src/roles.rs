@@ -500,6 +500,21 @@ fn safe(id: &str) -> bool {
 /// What a session was given: `Some(Some(named))` a role, `Some(None)` every practice, `None` nothing yet.
 /// The state is one line per key - `role R` (or `role -`), `also N...`, `name N` - so that scripts/agent-env
 /// reads the name with sed.
+/// The Name and Brief a session's state keeps, whatever its role - a session given every practice (no role, or a
+/// Role line naming no card) still signs with its name and keeps its brief.
+pub fn kept_name_and_brief(session: &str) -> (Option<String>, Option<String>) {
+    let t = state_dir()
+        .filter(|_| safe(session))
+        .and_then(|d| std::fs::read_to_string(d.join(session)).ok())
+        .unwrap_or_default();
+    let value = |key: &str| {
+        t.lines()
+            .find_map(|l| l.strip_prefix(key).map(|v| v.trim().to_string()))
+            .filter(|v| !v.is_empty())
+    };
+    (value("name "), value("brief "))
+}
+
 pub fn recall(session: &str) -> Option<Option<Named>> {
     if !safe(session) {
         return None;

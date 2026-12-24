@@ -351,6 +351,56 @@ fn a_purpose_comes_back_first_after_a_compaction_and_at_a_hand_over() {
     );
 }
 
+/// A Role line in prose names no card (scheduled runs 2026-12-23: "Role: upstreams coordinator's daily lore watch
+/// (ideal-agent), ..." kept as `role upstreams`): every practice, said, and kept as `role -` - never a role of that
+/// word, which would sign the work with it.
+#[test]
+fn a_role_line_naming_no_card_is_every_practice() {
+    let s = state("nocard");
+    let out = first_prompt(
+        &s,
+        "lore",
+        "Role: upstreams coordinator's daily lore watch (ideal-agent), for linux-phone-oco on the lab machine.",
+    );
+    assert!(
+        out.contains("The Role line names no card ('upstreams')")
+            && out.contains("## The practices (ideal-agent)"),
+        "a cardless role was not said as every practice: {out}"
+    );
+    let kept = std::fs::read_to_string(s.join("ideal-agent/sessions/lore")).unwrap();
+    assert!(
+        kept.starts_with("role -\n"),
+        "kept as a role of that word: {kept}"
+    );
+    // a typo of a role keeps the name the work is signed with
+    first_prompt(&s, "typo", "Role: coordiantor\nName: c--x--typo");
+    let kept = std::fs::read_to_string(s.join("ideal-agent/sessions/typo")).unwrap();
+    assert!(
+        kept.starts_with("role -\n") && kept.contains("name c--x--typo"),
+        "the name was lost: {kept}"
+    );
+    // and through a compaction: its purpose found by its name, the summary told to keep the name
+    let dir = s.join("ideal-agent/purposes");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("c--x--typo.md"), "For: the typo's own purpose.").unwrap();
+    let compact = serde_json::json!({
+        "session_id": "typo", "hook_event_name": "SessionStart", "source": "compact", "cwd": "/tmp"
+    });
+    let (_, out) = hook("start", &s, &compact.to_string());
+    assert!(
+        out.contains("the typo's own purpose"),
+        "the purpose was not found by its name after a compaction: {out}"
+    );
+    let pre = serde_json::json!({
+        "session_id": "typo", "hook_event_name": "PreCompact", "trigger": "auto", "custom_instructions": ""
+    });
+    let (_, told) = hook("precompact", &s, &pre.to_string());
+    assert!(
+        told.contains("- Name: c--x--typo"),
+        "the summary is not told to keep the name: {told}"
+    );
+}
+
 /// Before a session asks the author a question, a note on the way of a question - never a refusal; the Top and a
 /// talk he leads (a session given no role) are left alone.
 #[test]

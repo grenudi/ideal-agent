@@ -2193,10 +2193,10 @@ Proof
 ### A first prompt naming a role with no card is kept as every practice, not as that word
 
 Status
-: open
+: done
 
 Note
-: Seen by the Top 2026-12-23: state 26843521 'role upstreams' and 69fd0f0e 'role comment', no name. Their first prompts (scheduled runs) open with prose on the Role line - 'Role: upstreams coordinator's daily lore watch (ideal-agent), ...' and 'Role: comment watch (ideal-agent), on the lab machine. ...' - and roles::named_in takes the first word. What they got: every practice is likely, since render finds no card, but AGENT_NAME signs as upstreams.RUN and comment.RUN (not checked). Next: test first, then role() keeps a role only when the plugin has its card (else role - and every practice, with one line saying the Role line names no card); and tell those scheduled tasks' owner to write 'Role: patrol' or none.
+: 0.3.132: a first prompt whose Role line names no card (a Role line in prose, as the scheduled runs' 'Role: upstreams coordinator's daily lore watch ...', or a typo) is kept as role - with every practice, its Name and Brief kept (the work is still signed with its name), and the start says the Role line names no card. Test a_role_line_naming_no_card_is_every_practice. The scheduled tasks' prompts are their owners' to correct.
 
 About
 : hooks
@@ -2215,10 +2215,10 @@ Proof
 ### land never waits forever on a check-run GitHub leaves in_progress after its job and run completed
 
 Status
-: open
+: done
 
 Note
-: Sign from lab-machine's owner via linux-phone-oco's orchestration, 2026-12-23: google-walleye-lab #2036, check-run 'modem firmware-served and tqftpserv-log checks prove themselves' stayed in_progress though its job completed green at 01:09 UTC and its workflow run was completed (attempt 1); land's re-run-once rule never fired, so idealkb's pin run sat in land 12 hours until stopped by hand at 13:35 UTC. Shapes to weigh: read the job's conclusion when its check-run is stuck past its run's completion; count the re-run-once rule against the run's completion, not the check-run's; and in any case a bound on land's wait (practice 48). Next: read land's wait loop (src/land/github.rs), test first with a fake gh.
+: 0.3.132: the wait for checks is never without end. With no usual time to read, the stuck limit is 1800 s (it was none, so a watch could block for ever); past the limit, 8 looks that find nothing re-runnable (as google-walleye-lab #2036 waited 12 hours) refuse, naming the unfinished checks - and when the limit was read from the median rather than set, only after an hour in all, so a healthy long check is not refused; a re-run starts the count again. The merge guard of 0.3.130 judges by the rollup after the wait. Test stuck::a_check_stuck_with_nothing_to_re_run_refuses_in_time.
 
 About
 : land
@@ -2338,10 +2338,10 @@ Proof
 ### land says it is running its land-check, and refuses a second land on the same branch while one runs
 
 Status
-: open
+: done
 
 Note
-: From lab-tools' owner, 2026-12-23: in the background land printed nothing until its local make land-check ended (about 10 minutes in lab-tools); the empty output was taken for a dead land and a second was started, racing the first in the same worktree. Next: one line at the start ('land: running make land-check on the merged tree ...'), and a lock per repository and branch (practice 48: its owner the run, its end the run's).
+: 0.3.132: land says its first line before anything slow (land: landing BRANCH (pid N) - each step is said as it goes), and holds an exclusive flock on its branch's file in the repository's common git folder (land-running/BRANCH.lock) for the whole landing, its release included; a second land on the branch is refused while the first runs, with the first's pid and time; the kernel lets the lock go when the run ends, however it ends. Test running::a_second_land_on_a_branch_is_refused_while_one_runs.
 
 About
 : land
@@ -2404,3 +2404,63 @@ Proof
 
 Rank
 : 1
+
+
+<a id="guard-schema-redirect"></a>
+### The schema check before a landing runs in land at the repository's top, and a check that cannot run stops it
+
+Status
+: done
+
+Note
+: The Top, 2026-12-24: the guard's schema check took the 2>&1 of 'land 2>&1' for a folder, could not run there, and let land go on unchecked. A first fix read redirections; the review showed the guard's guessing of land's folder from a shell line fails in many more ways (cd --, $PWD, subshells, land --cache) and that from a subfolder the check read no file and passed. 0.3.132: the check moved into land (land::guards::schemas, at git rev-parse --show-toplevel, LAND_SCHEMA_OK=1 declared in the contract); the guard no longer guesses; a check that cannot run stops land (practice 24).
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Proof
+: data_schemas::land_refuses_a_branch_adding_a_file_that_names_no_schema (at the top, from a subfolder, LAND_SCHEMA_OK=1, no clone stops)
+
+
+<a id="land-schema-untracked"></a>
+### land's schema check reads only what the branch adds or changes, not untracked files in the tree
+
+Status
+: open
+
+Note
+: Re-review of 0.3.132, 2026-12-24: an untracked scratch-report.json (not in the branch) refuses the land, though the check says 'the branch adds or changes'; carried over from the guard. A report a land-check leaves would refuse the retry. Next: judge the files of git diff --name-only BASE...HEAD, test first.
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+
+<a id="land-release-one-at-a-time"></a>
+### A land's release is held like its landing: a second land --release is refused while one releases
+
+Status
+: open
+
+Note
+: Re-review of 0.3.132: after the merge the worktree is on main or detached, so a second run takes main.lock or HEAD.lock and a land --release can run beside the first one's release. Next: the release phase holds one lock per repository (release.lock), test first.
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build

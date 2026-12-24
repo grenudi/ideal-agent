@@ -66,7 +66,8 @@ follow its own AGENTS.md there.
 project whose question it answers, tied (`--about`) to the decision, research or item it led to:
 `ikb turn --at "$(date -Is)" --text @- --about ID [--after TURN] <<'EOF'`, his words, `EOF` (idealkb 0.28.0 lays it in every
 base; a base names what `turns.about` may point to in its `[[rules.references]]`). A turn spanning projects
-goes where its question is owned; the others point to it.
+goes where its question is owned; the others point to it. While he only experiments (in a
+talk he leads), his words need not be kept: record what was learned, and his words where a decision rests on them.
 marshall-oco/conversation is retired, kept as history (decision 2026-12-02-the-authors-words-live-with-the-work).
 
 ## Hand-over

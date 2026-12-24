@@ -16,6 +16,7 @@ mod push;
 mod regen;
 mod release;
 mod rerun;
+mod running;
 mod stuck;
 mod title;
 mod trace;
@@ -76,6 +77,10 @@ const CASES: &[Case] = &[
     (
         "guard::a_licence_mark_refused",
         guard::a_licence_mark_refused,
+    ),
+    (
+        "running::a_second_land_on_a_branch_is_refused_while_one_runs",
+        running::a_second_land_on_a_branch_is_refused_while_one_runs,
     ),
     (
         "check::a_failing_check_stops_before_the_push",
@@ -227,6 +232,10 @@ const CASES: &[Case] = &[
     (
         "stuck::a_completed_run_stalling_again_refuses",
         stuck::a_completed_run_stalling_again_refuses,
+    ),
+    (
+        "stuck::a_check_stuck_with_nothing_to_re_run_refuses_in_time",
+        stuck::a_check_stuck_with_nothing_to_re_run_refuses_in_time,
     ),
     (
         "local::main_moves_to_the_checked_squash",

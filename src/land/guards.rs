@@ -423,6 +423,52 @@ fn a_licence_system_file(path: &str) -> bool {
         || path.contains("/LICENSES/")
 }
 
+crate::realises!(
+    crate::ideas::D_2026_12_08_A_REFUSED_SCHEMA_ESCALATES_TO_ITS_PRODUCER,
+    "39f8498fae9697b0"
+);
+crate::realises!(crate::ideas::P_24_A_CHECK_MUST_STOP, "fbff63842baf8740");
+/// A data file the branch adds or changes since the default branch that names no schema or is off it (ideal-agent
+/// schemas; the canon's practice schema-from-the-types), checked by land itself at the repository's top - not by the
+/// guard guessing land's folder from a shell line (the Top, 2026-12-24: `land 2>&1` was checked in a folder named
+/// `2>&1` and let through). Offline; a check that cannot run stops the land and says why (practice 24). Each refused
+/// file names its producer, to escalate to (decision 2026-12-08-a-refused-schema-escalates-to-its-producer).
+/// LAND_SCHEMA_OK=1 lands it anyway, deliberately.
+pub fn schemas(dir: &Path, schema_ok: bool) -> Result<(), Stop> {
+    if schema_ok {
+        return Ok(());
+    }
+    let top = git_says(dir, &["rev-parse", "--show-toplevel"]);
+    let top = if top.is_empty() {
+        dir.to_path_buf()
+    } else {
+        std::path::PathBuf::from(top)
+    };
+    let base = format!("origin/{}", default_branch(&top));
+    let (asked, findings) = crate::schemas::check(
+        &top,
+        Some(&base),
+        crate::schemas::Reach::Offline,
+        &crate::producers::known(),
+    )
+    .map_err(|e| {
+        Stop::refuse(format!(
+            "land: the schema check could not run in {}: {e:#} - nothing pushed (LAND_SCHEMA_OK=1 lands without it, deliberately)",
+            top.display()
+        ))
+    })?;
+    if findings.iter().any(|f| f.refused) {
+        return Err(Stop::refuse(format!(
+            "land: {}Escalate each to its producer's owner as said - a message, or an upstream item naming the \
+             producer - so the work goes where it belongs (decision \
+             2026-12-08-a-refused-schema-escalates-to-its-producer). LAND_SCHEMA_OK=1 lands it anyway, \
+             deliberately: name the producer's item in the commit - nothing pushed",
+            crate::schemas::report(asked, &findings)
+        )));
+    }
+    Ok(())
+}
+
 /// A change that imprints a licence (decision 2026-12-09-every-project-0bsd-said-once): its own diff adds a line
 /// carrying a licence mark, or adds a licence system's file. The licence is said once, at the root; others' code
 /// keeping its own terms lands with LAND_LICENCE_MARK_OK=1.

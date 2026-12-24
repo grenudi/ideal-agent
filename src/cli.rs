@@ -162,7 +162,7 @@ pub fn start(given: &Given) -> Result<()> {
     // way text returns by mechanism after a compaction (a SessionStart hook's output) - within the start's budget;
     // a subagent's is not its parent's
     let before = if subagent.is_none() && !session.is_empty() && source != "startup" {
-        let name = roles::recall(session).flatten().and_then(|n| n.name);
+        let name = roles::kept_name_and_brief(session).0;
         roles::purpose_section(session, name.as_deref())
     } else {
         String::new()
@@ -223,18 +223,35 @@ pub fn role(given: &Given) -> Result<()> {
         return Ok(());
     }
     let (text, from_where) = given.practices();
+    let root = given.root.as_deref();
+    let carded = |role: &str| root.is_none_or(|r| roles::card_path(r, role).is_file());
     let out = match roles::named_in(event["prompt"].as_str().unwrap_or("")) {
-        Some(named) => {
+        Some(named) if carded(&named.role) => {
             roles::remember(session, Some(&named));
             // a renewal under the same name finds its predecessor's purpose: the hand-over's first words
             let before = roles::purpose_section(session, named.name.as_deref());
-            roles::render(
-                given.root.as_deref(),
-                session,
-                &named,
+            roles::render(root, session, &named, &text, &from_where, &before)
+        }
+        // a Role line in prose ("Role: comment watch (ideal-agent), ...") names no card: kept as every practice,
+        // and said - never as a role of that word; its Name (the work is signed with it) and Brief are kept
+        Some(named) => {
+            let kept = roles::Named {
+                role: "-".into(),
+                ..named.clone()
+            };
+            roles::remember(session, Some(&kept));
+            let brief = named
+                .brief
+                .as_deref()
+                .map_or_else(String::new, |b| format!(" Your brief: {b}."));
+            let said = format!(
+                "The Role line names no card ('{}'): every practice holds. A role is one of the plugin's cards - `Role: patrol`, `Role: builder` - or no Role line.{brief}\n\n",
+                named.role
+            );
+            all_practices(
+                &(said + &roles::purpose_section(session, named.name.as_deref())),
                 &text,
                 &from_where,
-                &before,
             )
         }
         None => {
@@ -456,7 +473,7 @@ fn purpose_note(event: &serde_json::Value) -> Option<String> {
         return None;
     }
     let session = event["session_id"].as_str().unwrap_or("");
-    let name = roles::recall(session).flatten().and_then(|n| n.name);
+    let name = roles::kept_name_and_brief(session).0;
     let f = roles::purpose_file(session, name.as_deref())?;
     // a file there whose time is ahead of the clock is fresh, not missing
     let age = std::fs::metadata(&f)
@@ -560,7 +577,16 @@ pub fn precompact(given: &Given) -> Result<()> {
     // the session's purpose in its own words: its file comes back first after the compaction, and the summary keeps
     // its opening words as they are - a summary written while drifting would carry the drift on
     if subagent.is_none() {
-        let name = kept.clone().flatten().and_then(|n| n.name);
+        let (name, brief) = roles::kept_name_and_brief(session);
+        // a session given every practice keeps its Name and Brief too (a Role line naming no card)
+        if matches!(kept, Some(None)) {
+            if let Some(n) = &name {
+                out.push_str(&format!("- Name: {n} (the work is signed with it)\n"));
+            }
+            if let Some(b) = &brief {
+                out.push_str(&format!("- Brief: {b}\n"));
+            }
+        }
         if let Some(f) = roles::purpose_file(session, name.as_deref()) {
             match std::fs::read_to_string(&f).ok().filter(|t| !t.trim().is_empty()) {
                 Some(t) => out.push_str(&format!(
@@ -1026,6 +1052,7 @@ pub fn land() -> Result<()> {
         release: release.as_deref().is_none_or(|v| v == "1"),
         release_said: release.unwrap_or_default(),
         revert_ok: get(&Contract::LAND_REVERT_OK).as_deref() == Some("1"),
+        schema_ok: get(&Contract::LAND_SCHEMA_OK).as_deref() == Some("1"),
         revert_window: get(&Contract::LAND_REVERT_WINDOW)
             .and_then(|v| v.parse().ok())
             .unwrap_or(20),

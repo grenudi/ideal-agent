@@ -485,13 +485,27 @@ enum Watched {
     Refused(Stop),
 }
 
-/// The limit past which a watch looks for a stuck check: LAND_STUCK_AFTER, else 3 x the usual time + 120 s (read and
-/// said once per landing).
+/// When no usual time can be read: the limit past which a watch looks for a stuck check.
+const STUCK_UNKNOWN: u64 = 1800;
+
+/// How many looks past the limit find nothing to re-run before land refuses: a check left in_progress whose job
+/// cannot be read as ended (google-walleye-lab #2036, 2026-12-23: land waited 12 hours) is never waited on for ever.
+const LOOKS_PAST_THE_LIMIT: u32 = 8;
+
+/// The least time waited before such a refusal when the limit was read, not set: a median of short runs must not
+/// refuse a healthy long check.
+const STUCK_FLOOR: u64 = 3600;
+
+/// The limit past which a watch looks for a stuck check: LAND_STUCK_AFTER, else 3 x the usual time + 120 s, else
+/// STUCK_UNKNOWN - never none (read and said once per landing).
 fn stuck_limit(dir: &Path, w: &Waits) -> Option<u64> {
     if w.stuck_after.is_some() {
         return w.stuck_after;
     }
-    let usual = usual_seconds(dir)?;
+    let Some(usual) = usual_seconds(dir) else {
+        println!("land: no usual time for these checks; one in_progress past {STUCK_UNKNOWN} s is looked at");
+        return Some(STUCK_UNKNOWN);
+    };
     let l = usual * 3 + 120;
     println!("land: checks usually take {usual} s; one in_progress past {l} s with its log ended is re-run once");
     Some(l)
@@ -499,9 +513,17 @@ fn stuck_limit(dir: &Path, w: &Waits) -> Option<u64> {
 
 /// Waits for a PR's checks to pass or one to fail. A watch past the limit looks at the checks still in_progress:
 /// one whose job's log has ended gets exactly one re-run of its run - `rerun` kept across the whole landing - and a
-/// second such stall is a refusal.
+/// second such stall is a refusal; LOOKS_PAST_THE_LIMIT looks with nothing to re-run are a refusal too.
 fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut bool) -> Watched {
     let watch = ["pr", "checks", pr, "--watch", "--interval", "10"];
+    let mut looks = 0;
+    let since = std::time::Instant::now();
+    // a limit read from the median may be far below a healthy long check: then a refusal also waits STUCK_FLOOR
+    let floor = if w.stuck_after.is_some() {
+        0
+    } else {
+        STUCK_FLOOR
+    };
     loop {
         let rc = status_within("gh", &watch, dir, limit);
         if limit.is_none() || rc != 124 {
@@ -513,6 +535,16 @@ fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut 
         }
         let stuck = ended_but_in_progress(dir, pr);
         let Some((run, job)) = stuck.first() else {
+            looks += 1;
+            if looks >= LOOKS_PAST_THE_LIMIT && since.elapsed().as_secs() >= floor {
+                let running = gh_says(dir, &["pr", "checks", pr, "--json", "name,state", "-q", ".[] | select(.state != \"SUCCESS\" and .state != \"SKIPPED\" and .state != \"NEUTRAL\") | .name + \" (\" + .state + \")\""]);
+                return Watched::Refused(Stop::refuse(format!(
+                    "land: a check of {pr} is still not done after {looks} looks past {} s ({} s in all), and none can be re-run as stuck: {} - not merged",
+                    limit.unwrap_or(0),
+                    since.elapsed().as_secs(),
+                    running.lines().collect::<Vec<_>>().join(", ")
+                )));
+            }
             continue;
         };
         if *rerun {
@@ -525,6 +557,8 @@ fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut 
             return Watched::Refused(stop);
         }
         *rerun = true;
+        // the re-run starts the count again
+        looks = 0;
     }
 }
 

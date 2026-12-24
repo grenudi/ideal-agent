@@ -420,6 +420,15 @@ contract! {
         summary:     "1 (the default): a release PR the landing brings is landed too; anything else leaves it and says so (land --release lands it)",
         ..Input::EMPTY
     };
+    /// Whether the schema check is waived.
+    LAND_SCHEMA_OK: String, Command = Input {
+        key:         "land_schema_ok",
+        ty:          Type::String,
+        subcommands: &[Command::Land],
+        env:         Some(Env { name: "LAND_SCHEMA_OK", ..Env::EMPTY }),
+        summary:     "1: land a branch whose data files name no schema or are off it, deliberately - name the producer's item in the commit",
+        ..Input::EMPTY
+    };
     /// Whether the revert guards are waived.
     LAND_REVERT_OK: String, Command = Input {
         key:         "land_revert_ok",
@@ -453,7 +462,7 @@ contract! {
         ty:          Type::String,
         subcommands: &[Command::Land],
         env:         Some(Env { name: "LAND_STUCK_AFTER", ..Env::EMPTY }),
-        summary:     "Seconds after which a check still in_progress with its job's log ended is re-run once (default: 3 x the median of the last 20 successful runs + 120)",
+        summary:     "Seconds after which a check still in_progress with its job's log ended is re-run once (default: 3 x the median of the last 20 successful runs + 120, else 1800); 8 such looks with nothing to re-run refuse (and, when not set here, at least an hour)",
         ..Input::EMPTY
     };
     /// How long a cancelled run is waited for.

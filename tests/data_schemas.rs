@@ -174,8 +174,10 @@ fn the_moment_reaches_every_data_file_extension() {
     assert!(!rows[0].is_for(&event("/r/src/a.rs")));
 }
 
+/// land itself checks the schemas at the repository's top - from a subfolder too (a check from a subfolder used to
+/// read no file and pass) - and a check that cannot run stops it (practice 24).
 #[test]
-fn the_guard_refuses_a_land_adding_a_file_that_names_no_schema() {
+fn land_refuses_a_branch_adding_a_file_that_names_no_schema() {
     let dir = repo("guard", &[("schema/conf.schema.json", SCHEMA)]);
     let git = |args: &[&str]| {
         assert!(Command::new("git")
@@ -188,23 +190,40 @@ fn the_guard_refuses_a_land_adding_a_file_that_names_no_schema() {
     };
     git(&["commit", "-q", "-m", "base"]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let land = |command: &str| {
-        ideal_agent::guard::hook(
-            &json!({"tool_name": "Bash", "cwd": dir, "tool_input": {"command": command}})
-                .to_string(),
-        )
+    let land = |at: &std::path::Path, ok: bool| {
+        ideal_agent::land::guards::schemas(at, ok)
+            .err()
+            .map(|s| s.said)
     };
-    std::fs::write(dir.join("conf.toml"), "name = \"x\"\n").unwrap();
-    let why = land("land").expect("a land adding conf.toml with no schema line was let through");
-    assert!(why.contains("conf.toml"), "{why}");
-    assert!(land("LAND_SCHEMA_OK=1 land").is_none());
-    assert!(land("git status").is_none());
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(dir.join("sub/conf.toml"), "name = \"x\"\n").unwrap();
+    for at in [dir.clone(), dir.join("sub")] {
+        let why =
+            land(&at, false).expect("a land adding conf.toml with no schema line was let through");
+        assert!(why.contains("conf.toml"), "{}: {why}", at.display());
+    }
+    assert!(
+        land(&dir, true).is_none(),
+        "LAND_SCHEMA_OK=1 did not let it through"
+    );
     std::fs::write(
-        dir.join("conf.toml"),
-        "#:schema ./schema/conf.schema.json\nname = \"x\"\n",
+        dir.join("sub/conf.toml"),
+        "#:schema ../schema/conf.schema.json\nname = \"x\"\n",
     )
     .unwrap();
-    assert_eq!(land("land"), None, "a file naming its schema was refused");
+    assert_eq!(
+        land(&dir, false),
+        None,
+        "a file naming its schema was refused"
+    );
+    // no clone: the check cannot run, and land stops
+    let none = std::env::temp_dir().join(format!("ia-schema-no-clone-{}", std::process::id()));
+    std::fs::create_dir_all(&none).unwrap();
+    assert!(
+        land(&none, false).is_some_and(|w| w.contains("could not run")),
+        "a check that cannot run let land through"
+    );
+    let _ = std::fs::remove_dir_all(none);
 }
 
 #[test]

@@ -235,3 +235,22 @@ pub fn a_completed_run_stalling_again_refuses() {
         l.all()
     );
 }
+
+/// Case ten: in_progress for ever, its job's log never readable as ended (google-walleye-lab #2036, 2026-12-23:
+/// land waited 12 hours). A bounded number of looks past the limit, then a refusal naming it; never a wait without end.
+pub fn a_check_stuck_with_nothing_to_re_run_refuses_in_time() {
+    let world = World::new("stuck");
+    let r = scenario(&world, "ten");
+    let l = land(&world, &r, "ten", &[("FAKE_STUCK_FOR_EVER", "1")]);
+    assert_ne!(l.rc, 0, "landed");
+    assert!(reruns(&r).is_empty(), "re-run without an ended log");
+    assert!(
+        l.said(&[
+            "is still not done after",
+            "none can be re-run as stuck",
+            "not merged"
+        ]),
+        "no bounded refusal: {}",
+        l.all()
+    );
+}

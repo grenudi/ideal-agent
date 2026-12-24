@@ -4,7 +4,7 @@
 //! (TOML `#:schema URL`, JSON a `$schema` key, YAML `# yaml-language-server: $schema=URL`, EDN `;; #:schema URL`),
 //! reads that schema and checks the file against it. A URL into this repository (raw GitHub at any ref) is read
 //! from the working tree, offline, against this commit's types; one into another repository from its clone under
-//! ~/Projects at that ref, then the network (never from the guard, which says it did not check). Files a tool
+//! ~/Projects at that ref, then the network (never from land's own check, which says it did not check). Files a tool
 //! owns (Cargo.toml, a dot-folder's) and a tad base's data rows (tables.toml is their schema) are not asked.
 //! With a ref, only the files changed since it are asked, and a file that names no schema is refused only when
 //! the change adds it: debts only shrink.
@@ -66,8 +66,8 @@ impl Format {
 pub enum Reach {
     /// The working tree, a clone under ~/Projects, then the network.
     Network,
-    /// The working tree and the clones only: a schema only the network has is said not checked (the guard's,
-    /// which answers within its hook's time).
+    /// The working tree and the clones only: a schema only the network has is said not checked (land's own check
+    /// before its push).
     Offline,
 }
 

@@ -18,6 +18,7 @@ pub mod local;
 pub mod proc;
 pub mod regen;
 pub mod release;
+pub mod running;
 pub mod toolchain;
 
 use std::path::{Path, PathBuf};
@@ -81,6 +82,8 @@ pub struct Options {
     pub release_said: String,
     pub revert_ok: bool,
     pub revert_window: u32,
+    /// LAND_SCHEMA_OK: a branch whose data files name no schema, or are off it, lands - deliberately.
+    pub schema_ok: bool,
     /// LAND_LICENCE_MARK_OK: a change adding licence marks lands (others' code keeping its terms).
     pub licence_mark_ok: bool,
     pub regen: bool,
@@ -127,6 +130,8 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         });
     }
     let b = proc::git_says(dir, &["rev-parse", "--abbrev-ref", "HEAD"]);
+    // said before anything slow, and one landing per branch while it runs - its release included
+    let _running = running::claim(dir, &b)?;
     if !o.release_only {
         let main = proc::default_branch(dir);
         if b == main {
@@ -143,6 +148,7 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         guards::puts_back(dir, o.revert_ok)?;
         guards::stale_tree(dir, o.revert_ok, o.revert_window)?;
         guards::licence_marks(dir, o.licence_mark_ok)?;
+        guards::schemas(dir, o.schema_ok)?;
         match route {
             Route::Github => check_in_place(dir)?,
             Route::Local if !local::declares_check(dir) => {

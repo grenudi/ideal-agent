@@ -1025,13 +1025,6 @@ pub const P_33_A_GUARD_WHERE_IT_IS_NOT_YET_SEEN: Idea = Idea {
     stamp: "352ea4e66945d203",
 };
 
-/// Record the author's turn as it is said, with the moment it was said, in the tad base of the project whose question it answers, tied (--about) to the decision, research or item it led to; a turn that spans projects goes where its question is owned, and the others point to it. His thoughts are kept in his own words, touching the turn they came from.
-pub const P_34_A_TURN_AS_IT_IS_SAID: Idea = Idea {
-    id: "34-a-turn-as-it-is-said",
-    table: "practices",
-    stamp: "8628f2992b11b9cd",
-};
-
 /// When a decision follows a principle, an architecture or a practice, say so where the guideline is kept: a practice with ikb practice-shown-in --id ... --shown_in owner/repo/decisions:id in grenudi/ideal-agent, a principle or an architecture where its canon keeps it. What is said to govern is then seen where it does.
 pub const P_37_SAY_WHERE_IT_IS_SHOWN: Idea = Idea {
     id: "37-say-where-it-is-shown",
@@ -1135,6 +1128,13 @@ pub const P_31_ASK_WHAT_FITS: Idea = Idea {
     id: "31-ask-what-fits",
     table: "practices",
     stamp: "ec5f648dfb7092ae",
+};
+
+/// Record the author's turn as it is said, with the moment it was said, in the tad base of the project whose question it answers, tied (--about) to the decision, research or item it led to; a turn that spans projects goes where its question is owned, and the others point to it. His thoughts are kept in his own words, touching the turn they came from. While he only experiments, his words need not be kept: what was learned is recorded, and his words where a decision rests on them.
+pub const P_34_A_TURN_AS_IT_IS_SAID: Idea = Idea {
+    id: "34-a-turn-as-it-is-said",
+    table: "practices",
+    stamp: "8abcdd023172907d",
 };
 
 /// Research ide-skipped-why (2026-12-08): the IDE rule read at the first prompt was gone by the search; the note at the search worked the first day. Its condition - a text search on Rust with no IDE call yet, a .rs changed by shell - and its marks are in src/ide_hint.rs.

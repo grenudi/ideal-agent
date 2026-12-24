@@ -479,22 +479,6 @@ For
 : null
 
 
-<a id="34-a-turn-as-it-is-said"></a>
-### 34-a-turn-as-it-is-said
-
-Practice
-: Record the author's turn as it is said, with the moment it was said, in the tad base of the project whose question it answers, tied (--about) to the decision, research or item it led to; a turn that spans projects goes where its question is owned, and the others point to it. His thoughts are kept in his own words, touching the turn they came from.
-
-Why
-: The author, 2026-12-02: 'the original point was so that agents or people could have a context of what why and how was done, and i though we mostly implemented that with ikb and tad where each descission, research, data, has a place to live, an endpoints to add it, and to retreive it. so i suppose the second option is more appropriate'; this wording approved by him the same day ('Approve all', through the Top Coordinator). Before: reworded on 2026-11-17 without ocoeco's tools (decision 2026-11-17-practices-without-oco-tools), still naming marshall-oco/conversation, now frozen as history (decision 2026-12-02-the-authors-words-live-with-the-work).
-
-For
-: agents and people
-
-Shown in
-: grenudi/ideal-agent/decisions:2026-12-02-the-authors-words-live-with-the-work
-
-
 <a id="37-say-where-it-is-shown"></a>
 ### 37-say-where-it-is-shown
 
@@ -721,3 +705,19 @@ For
 
 Shown in
 : 2026-12-07-abbr-role-domain-purpose,2026-12-09-names-said-at-the-act,2026-12-09-names-held-before-start
+
+
+<a id="34-a-turn-as-it-is-said"></a>
+### 34-a-turn-as-it-is-said
+
+Practice
+: Record the author's turn as it is said, with the moment it was said, in the tad base of the project whose question it answers, tied (--about) to the decision, research or item it led to; a turn that spans projects goes where its question is owned, and the others point to it. His thoughts are kept in his own words, touching the turn they came from. While he only experiments, his words need not be kept: what was learned is recorded, and his words where a decision rests on them.
+
+Why
+: The author, 2026-12-02: 'the original point was so that agents or people could have a context of what why and how was done, and i though we mostly implemented that with ikb and tad where each descission, research, data, has a place to live, an endpoints to add it, and to retreive it. so i suppose the second option is more appropriate'; this wording approved by him the same day ('Approve all', through the Top Coordinator). Narrowed 2026-12-24 by his word in his Racket talk, relayed by the Top: while he only experiments, his words needn't be recorded; what was learned is, and his words where a decision rests on them. Before: reworded on 2026-11-17 without ocoeco's tools (decision 2026-11-17-practices-without-oco-tools), still naming marshall-oco/conversation, now frozen as history (decision 2026-12-02-the-authors-words-live-with-the-work).
+
+For
+: agents and people
+
+Shown in
+: grenudi/ideal-agent/decisions:2026-12-02-the-authors-words-live-with-the-work

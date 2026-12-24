@@ -1,0 +1,42 @@
+//! A landing says it runs before anything slow, and a second land on the same branch is refused while the first
+//! runs (backlog land-says-it-runs; lab-tools' owner, 2026-12-23): the first holds an exclusive lock the kernel lets
+//! go when it ends, however it ends. A gh that refuses everything: the landing stops at its first GitHub step.
+use crate::world::{commit_file, git, World};
+
+pub fn a_second_land_on_a_branch_is_refused_while_one_runs() {
+    let world = World::new("refuse");
+    let s = world.at("s");
+    std::fs::create_dir_all(&s).expect("s");
+    git(&s, &["init", "-q", "--bare", "-b", "main", "o.git"]);
+    git(&s, &["clone", "-q", "o.git", "w"]);
+    let w = s.join("w");
+    commit_file(&w, "a", "a\n", "feat: base");
+    git(&w, &["push", "-q", "origin", "HEAD:main"]);
+    git(&w, &["fetch", "-q", "origin"]);
+    git(&w, &["checkout", "-q", "-b", "mine"]);
+    commit_file(&w, "x", "x\n", "feat: a change");
+    let lock = w.join(".git/land-running/mine.lock");
+
+    // another land holds the branch - here, this test's process holds its lock
+    let held = ideal_agent::land::cache::hold(&lock, false, false).expect("the lock");
+    std::fs::write(&lock, "pid 4242, since 2026-12-24T10:00:00+01:00\n").expect("who");
+    let l = world.land(&w).go();
+    assert!(
+        l.said(&["another land is running on mine (pid 4242", "nothing done"]),
+        "a second land was not refused: {}",
+        l.all()
+    );
+
+    // the other has ended (its lock let go): this one goes on, says its first line, and lets go at its end
+    drop(held);
+    let l = world.land(&w).go();
+    assert!(
+        l.said(&["land: landing mine", "each step is said as it goes"]),
+        "the landing's first line was not said: {}",
+        l.all()
+    );
+    assert!(
+        ideal_agent::land::cache::hold(&lock, false, false).is_some(),
+        "the lock outlived its landing"
+    );
+}
