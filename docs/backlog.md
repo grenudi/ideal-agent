@@ -2549,3 +2549,25 @@ Needs
 
 Rank
 : 5
+
+
+<a id="land-checks-side-by-side"></a>
+### land pushes the checked candidate first, so GitHub's checks run while the local land-check runs; main moves when both are green
+
+Status
+: open
+
+Note
+: lab-tools' owner and the Top, 2026-12-24: today the local route checks (lab-tools: 19 min) and only then pushes, and GitHub's checks follow (11 min); side by side a landing costs the longer of the two, in every repository, nothing dropped. Needs: the commit that will land - its tree the squash on main (or the kept commits), Checked-tree and Checked-with known before the check - pushed to the PR's branch first; the local check on that same tree meanwhile; the landing lock held across both; a local failure posts land/check=failure on that commit (a red status, so a green CI cannot be merged by hand where the status is required) and refuses; main moves to it only when the local check passed and GitHub's checks are judged passed (the merge guard of 0.3.130).
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 6
