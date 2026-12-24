@@ -63,6 +63,58 @@ fn trailer(r: &Repo, key: &str) -> String {
     v.lines().next().unwrap_or("").to_string()
 }
 
+/// Main moves between land's rebase and its merge (backlog land-rebases-on-a-race): another hand records a row and
+/// regenerates the page, so the branch's squash conflicts with main in rows and page. In a repository that declares
+/// `make land-regen`, land rebases once more itself - settling both - and lands, rather than sending the session to
+/// rebase by hand.
+pub fn main_moving_under_the_merge_is_rebased_on_once() {
+    let world = local_world();
+    let r = Repo::new(&world, "race");
+    let makefile = "land-check:\n\ttrue\nland-regen:\n\tmkdir -p docs\n\tsed \"s/^/- /\" data/rows.json > docs/rows.md\n";
+    write(&r.w.join("Makefile"), makefile);
+    write(&r.w.join("data/rows.json"), "{\"id\":\"r1\"}\n");
+    run(&r.w, "make", &["-s", "land-regen"]);
+    git(&r.w, &["add", "."]);
+    git(&r.w, &["commit", "-qm", "chore: init"]);
+    git(&r.w, &["push", "-q", "origin", "main"]);
+    let o = r.other();
+    git(&r.w, &["checkout", "-q", "-b", "race"]);
+    let rows = r.w.join("data/rows.json");
+    let mut t = std::fs::read_to_string(&rows).expect("rows");
+    t.push_str("{\"id\":\"mine\"}\n");
+    write(&rows, &t);
+    run(&r.w, "make", &["-s", "land-regen"]);
+    git(&r.w, &["commit", "-qam", "docs: record mine"]);
+    world.fake("git");
+    let l = world
+        .land(&r.w)
+        .env("FAKE_DIR", &r.fake)
+        .env("FAKE_BARE", &r.bare)
+        .env("FAKE_BRANCH", "race")
+        .env("FAKE_O", &o)
+        .env("FAKE_MOVE_MAIN_AT_FETCH", "2")
+        .env("LAND_RELEASE", "0")
+        .args(&["--route", "local", "."])
+        .go();
+    world.unfake("git");
+    assert!(
+        r.fake.join("main-moved").exists(),
+        "main did not move under the landing: {}",
+        l.all()
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        l.said(&["main moved while landing", "rebasing on it once more"]),
+        "the second rebase is not said: {}",
+        l.all()
+    );
+    let landed = git(&r.bare, &["show", "refs/heads/main:data/rows.json"]);
+    assert!(
+        landed.contains("\"mine\"") && landed.contains("\"theirs\""),
+        "a row was lost: {landed}"
+    );
+}
+
 /// A repository whose default branch is master (61 of the author's, decision
 /// 2026-12-09-land-reads-the-default-branch): its pull request is opened on master, master moves to the checked
 /// squash, and no main is made on origin. The clone's origin/HEAD names a main that is gone, so land asks the remote.

@@ -492,6 +492,15 @@ contract! {
         summary:     "Rust's dist server the local route fetches a pinned toolchain from when the installed rustc is not the pin (default https://static.rust-lang.org; a file:// URL for a mirror)",
         ..Input::EMPTY
     };
+    /// Whether land only says its version.
+    LAND_VERSION: String, Command = Input {
+        key:         "show_version",
+        ty:          Type::Bool,
+        subcommands: &[Command::Land],
+        arg:         Some(Arg::long("version")),
+        summary:     "Say the version land runs (`land VERSION`) - so a pin check can ask it - and change nothing, land nothing",
+        ..Input::EMPTY
+    };
     /// Whether land only shows its cache.
     LAND_CACHE: String, Command = Input {
         key:         "show_cache",

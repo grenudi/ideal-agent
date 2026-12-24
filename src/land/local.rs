@@ -270,13 +270,16 @@ pub fn declares_check(dir: &Path) -> bool {
 }
 
 /// Lands pull request `pr` of branch `b` by the local route: the commit main was moved to, and what of land's
-/// cache its check used (kept when the cache is pruned after, cache.rs).
+/// cache its check used (kept when the cache is pruned after, cache.rs). `regen`: when main moved between land's
+/// rebase and this merge, a repository that declares `make land-regen` is rebased once more here, its records and
+/// pages settled, rather than the session sent to rebase by hand (backlog land-rebases-on-a-race).
 pub fn land(
     dir: &Path,
     b: &str,
     pr: &str,
     landed_by: &str,
     dist: &str,
+    regen: bool,
 ) -> Result<(String, Vec<PathBuf>), Stop> {
     let _lock = Lock::take(dir)?;
     let trunk = default_branch(dir);
@@ -285,9 +288,34 @@ pub fn land(
             "land: git fetch origin {trunk} failed - nothing landed"
         )));
     }
-    let main = git_says(dir, &["rev-parse", &format!("origin/{trunk}")]);
-    let head = git_says(dir, &["rev-parse", "HEAD"]);
-    let tree = merged_tree(dir, &main, &head)?;
+    let mut main = git_says(dir, &["rev-parse", &format!("origin/{trunk}")]);
+    let mut head = git_says(dir, &["rev-parse", "HEAD"]);
+    // a rebase here can settle it only when the squash conflicts, the tree is clean and main is not in the branch
+    // already - else the refusal stands as it is
+    let rebasable = |stop: &Stop| {
+        stop.said.contains("conflicts with")
+            && git_says(dir, &["status", "--porcelain"]).is_empty()
+            && !git(dir, &["merge-base", "--is-ancestor", &main, "HEAD"]).ok
+    };
+    let tree = match merged_tree(dir, &main, &head) {
+        Ok(t) => t,
+        Err(stop) if regen && super::regen::renders_pages(dir) && rebasable(&stop) => {
+            println!("land: main moved while landing - rebasing on it once more");
+            let pushed = |s: Stop| {
+                Stop::refuse(format!(
+                    "{} (the branch is pushed and its pull request open; nothing landed)",
+                    s.said.replace(" - nothing pushed", "")
+                ))
+            };
+            super::regen::rebase(dir, true).map_err(pushed)?;
+            github::push_branch(dir, b)?;
+            // what the branch is now on: a fetch since may have moved origin's main again
+            main = git_says(dir, &["rev-parse", &format!("origin/{trunk}")]);
+            head = git_says(dir, &["rev-parse", "HEAD"]);
+            merged_tree(dir, &main, &head)?
+        }
+        Err(stop) => return Err(stop),
+    };
     if tree == git_says(dir, &["rev-parse", &format!("{main}^{{tree}}")]) {
         return Err(Stop::refuse(format!(
             "land: the branch changes nothing on origin/{trunk} - nothing to land"

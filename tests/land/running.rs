@@ -58,3 +58,17 @@ pub fn a_second_land_on_a_branch_is_refused_while_one_runs() {
     );
     drop(held);
 }
+
+/// land says the version it runs, and lands nothing: what a pin check asks (backlog land-says-its-version).
+pub fn land_says_its_version() {
+    let world = World::new("refuse");
+    let s = world.at("v");
+    std::fs::create_dir_all(&s).expect("v");
+    let l = world.land(&s).args(&["--version"]).go();
+    assert_eq!(l.rc, 0, "land --version exited {}: {}", l.rc, l.all());
+    assert!(
+        l.said_line(&format!("land {}", env!("CARGO_PKG_VERSION"))),
+        "the version was not said: {}",
+        l.all()
+    );
+}

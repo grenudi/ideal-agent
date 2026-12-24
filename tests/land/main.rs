@@ -79,6 +79,10 @@ const CASES: &[Case] = &[
         guard::a_licence_mark_refused,
     ),
     (
+        "running::land_says_its_version",
+        running::land_says_its_version,
+    ),
+    (
         "running::a_second_land_on_a_branch_is_refused_while_one_runs",
         running::a_second_land_on_a_branch_is_refused_while_one_runs,
     ),
@@ -240,6 +244,10 @@ const CASES: &[Case] = &[
     (
         "local::main_moves_to_the_checked_squash",
         local::main_moves_to_the_checked_squash,
+    ),
+    (
+        "local::main_moving_under_the_merge_is_rebased_on_once",
+        local::main_moving_under_the_merge_is_rebased_on_once,
     ),
     (
         "local::a_master_repository_lands_on_master",

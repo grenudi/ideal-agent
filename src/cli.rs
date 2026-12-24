@@ -1067,6 +1067,7 @@ pub fn land() -> Result<()> {
             .unwrap_or_else(|| ideal_agent::land::toolchain::DIST.into()),
         cache,
         show_cache: get(&Contract::LAND_CACHE).is_some_and(|v| v == "true"),
+        show_version: get(&Contract::LAND_VERSION).is_some_and(|v| v == "true"),
         cargo_home,
         registry_token,
     };

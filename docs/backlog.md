@@ -1845,10 +1845,10 @@ Opened
 ### land answers --version, so a pin check can ask it what it runs
 
 Status
-: open
+: done
 
 Note
-: Sign from b-lm-o--builder--lab-machine--owner, 2026-12-09: `land --version` fails ("--version is not a declared flag"), so lab.toml's pin check for [tools.land] cannot ask land which version it runs; only the built binary's `ideal-agent --version` answers. Next: declare --version for the land subcommand in src/contract.rs (argenv), printing the crate version the shim built, with a test; until then a check asks `${XDG_DATA_HOME:-~/.local/share}/ideal-agent/V/bin/ideal-agent --version`.
+: 0.3.134: land --version says 'land VERSION' and lands nothing, declared in the contract; test running::land_says_its_version.
 
 About
 : land
@@ -2297,10 +2297,10 @@ Proof
 ### land rebases once itself when main moves between its rebase and its merge, before refusing
 
 Status
-: open
+: done
 
 Note
-: From decision 2026-12-23-generated-files-are-never-merged-by-hand: today land's merge-tree refusal tells the session to land again (0.3.128); the retry inside land is not built. Next: test with a main that moves after regen::rebase, then retry rebase and merge-tree once.
+: 0.3.134: on the local route, when main moved between land's rebase and its merge in a repository that declares make land-regen, land rebases once more itself (records and pages settled), pushes the branch with its lease and merges - never sends the session to rebase by hand. Test local::main_moving_under_the_merge_is_rebased_on_once (a fake git moves main at the second fetch).
 
 About
 : land

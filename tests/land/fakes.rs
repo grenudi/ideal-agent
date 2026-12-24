@@ -627,6 +627,34 @@ fn git_moving_the_remote(args: &[String]) -> i32 {
             && real_git(Some(&o), &["push", "-q", "origin", "lease"]);
         assert!(moved, "the other hand could not push");
     }
+    // under FAKE_MOVE_MAIN_AT_FETCH=N: at the Nth fetch, once, another hand (the clone FAKE_O) records a row on main,
+    // regenerates its page and pushes - main moves between land's rebase and its merge
+    if set("FAKE_MOVE_MAIN_AT_FETCH") && args.iter().any(|a| a == "fetch") {
+        record("fetches", "fetch");
+        let n = std::fs::read_to_string(state("fetches"))
+            .map(|t| t.lines().count())
+            .unwrap_or(0);
+        let at: usize = var("FAKE_MOVE_MAIN_AT_FETCH").parse().unwrap_or(0);
+        if n >= at && !has("main-moved") {
+            touch("main-moved");
+            let o = var("FAKE_O");
+            let rows = Path::new(&o).join("data/rows.json");
+            let moved = real_git(Some(&o), &["pull", "-q", "origin", "main"])
+                && std::fs::OpenOptions::new()
+                    .append(true)
+                    .open(&rows)
+                    .and_then(|mut f| std::io::Write::write_all(&mut f, b"{\"id\":\"theirs\"}\n"))
+                    .is_ok()
+                && Command::new("make")
+                    .args(["-s", "land-regen"])
+                    .current_dir(&o)
+                    .status()
+                    .is_ok_and(|s| s.success())
+                && real_git(Some(&o), &["commit", "-q", "-am", "docs: record theirs"])
+                && real_git(Some(&o), &["push", "-q", "origin", "HEAD:main"]);
+            assert!(moved, "the other hand could not move main");
+        }
+    }
     let e = Command::new(var("FAKE_REAL_GIT")).args(args).exec();
     eprintln!("git: {e}");
     127

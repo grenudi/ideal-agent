@@ -238,7 +238,14 @@ fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), 
                 place.join(format!("release-pr-{}", std::process::id())),
                 &format!("origin/{}", pr.branch),
             )?;
-            local::land(&wt.at, &pr.branch, &pr.number, &o.landed_by, &o.rust_dist)?;
+            local::land(
+                &wt.at,
+                &pr.branch,
+                &pr.number,
+                &o.landed_by,
+                &o.rust_dist,
+                false,
+            )?;
         }
     }
     github::back_at_main(dir)?;

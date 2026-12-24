@@ -94,6 +94,8 @@ pub struct Options {
     pub cache: cache::Rules,
     /// --cache: show land's cache, change nothing, land nothing.
     pub show_cache: bool,
+    /// --version: say the version land runs, and land nothing.
+    pub show_version: bool,
     /// Cargo's home, where `cargo login` keeps the crates.io token (credentials.toml).
     pub cargo_home: PathBuf,
     /// Whether a crates.io token is here - CARGO_REGISTRY_TOKEN set, or cargo's credentials.toml there; its value is
@@ -118,6 +120,11 @@ fn route_of(dir: &Path, asked: Option<Route>) -> Result<Route, Stop> {
 
 /// One landing, read top to bottom.
 pub fn land(o: &Options) -> Result<(), Stop> {
+    if o.show_version {
+        // what a pin check asks (backlog land-says-its-version)
+        println!("land {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     if o.show_cache {
         print!("{}", cache::show(&cache::root(), &o.cache));
         return Ok(());
@@ -169,7 +176,8 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                 (None, None)
             }
             Route::Local => {
-                let (landed, used) = local::land(dir, &b, &pr, &o.landed_by, &o.rust_dist)?;
+                let (landed, used) =
+                    local::land(dir, &b, &pr, &o.landed_by, &o.rust_dist, o.regen)?;
                 (Some(landed), Some(used))
             }
         };
