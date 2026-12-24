@@ -198,7 +198,10 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                 (None, None)
             }
             Route::Local => {
+                // let go before the release, which takes it again after its own hold (local::Lock)
+                let lock = local::Lock::take(dir)?;
                 let (landed, used) = local::land(
+                    &lock,
                     dir,
                     &b,
                     &pr,
@@ -319,6 +322,12 @@ fn land_release(dir: &Path, o: &Options) -> Result<(), Stop> {
     }
     if n.is_empty() {
         println!("land: no release PR (nothing to release)");
+        return Ok(());
+    }
+    // main moves only under the landing lock, never under another land's check
+    let _lock = local::Lock::take(dir)?;
+    if github::state(dir, &n) == "MERGED" {
+        println!("land: release PR {n} is merged already - by another, meanwhile");
         return Ok(());
     }
     proc::pause(20); // release-plz may still be updating it

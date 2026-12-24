@@ -15,7 +15,10 @@ use std::path::{Path, PathBuf};
 pub const STATUS: &str = "land/check";
 
 /// The repository's landing lock: one lander per repository at a time, the others wait in line (flock on a file in
-/// its common git dir, so every worktree of the clone shares it). Let go when dropped, or when land ends.
+/// its common git dir, so every worktree of the clone shares it). Let go when dropped, or when land ends. The local
+/// route's landing holds it, and so does a release from finding its PR to its merge, so main never moves under
+/// another land's check. A release takes it after its own hold (running::claim_release) and no holder of this lock
+/// takes that one: two lands never wait for each other.
 pub struct Lock {
     _held: File,
 }
@@ -442,6 +445,7 @@ pub fn declares_check(dir: &Path) -> bool {
 /// pages settled, rather than the session sent to rebase by hand (backlog land-rebases-on-a-race).
 #[allow(clippy::too_many_arguments)]
 pub fn land(
+    _held: &Lock,
     dir: &Path,
     b: &str,
     pr: &str,
@@ -451,7 +455,6 @@ pub fn land(
     keep_commits: bool,
     waits: &github::Waits,
 ) -> Result<(String, Vec<PathBuf>), Stop> {
-    let _lock = Lock::take(dir)?;
     let trunk = default_branch(dir);
     if !git(dir, &["fetch", "-q", "origin", &trunk]).ok {
         return Err(Stop::refuse(format!(

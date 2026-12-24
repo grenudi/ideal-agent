@@ -144,14 +144,43 @@ impl Run {
         self
     }
 
-    pub fn go(mut self) -> Landed {
+    pub fn go(self) -> Landed {
+        self.go_until("", || {})
+    }
+
+    /// The same, `then` called while it runs, when a line of its output first holds `at` - for a line it says before
+    /// it waits. Never said: `then` is not called. An empty `at` calls it at the first line, if there is one.
+    pub fn go_until(mut self, at: &str, then: impl FnOnce()) -> Landed {
+        use std::io::{BufRead, BufReader, Read};
         self.cmd
-            .env("PATH", format!("{}:{}", self.bin.display(), self.tail));
-        let o = self.cmd.output().expect("sh starts");
+            .env("PATH", format!("{}:{}", self.bin.display(), self.tail))
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped());
+        let mut child = self.cmd.spawn().expect("sh starts");
+        let mut stderr = child.stderr.take().expect("its stderr");
+        let errors = std::thread::spawn(move || {
+            let mut b = Vec::new();
+            let _ = stderr.read_to_end(&mut b);
+            String::from_utf8_lossy(&b).into_owned()
+        });
+        let mut lines = BufReader::new(child.stdout.take().expect("its stdout"));
+        let mut then = Some(then);
+        let (mut out, mut line) = (String::new(), Vec::new());
+        while lines.read_until(b'\n', &mut line).expect("its output") > 0 {
+            let said = String::from_utf8_lossy(&line);
+            out.push_str(&said);
+            if said.contains(at) {
+                if let Some(then) = then.take() {
+                    then();
+                }
+            }
+            line.clear();
+        }
         Landed {
-            rc: o.status.code().unwrap_or(-1),
-            out: String::from_utf8_lossy(&o.stdout).into(),
-            err: String::from_utf8_lossy(&o.stderr).into(),
+            rc: child.wait().expect("land ends").code().unwrap_or(-1),
+            out,
+            err: errors.join().expect("its stderr is read"),
         }
     }
 }

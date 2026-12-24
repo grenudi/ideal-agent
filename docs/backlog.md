@@ -2636,10 +2636,10 @@ Rank
 ### A release's landing holds the repository's landing lock, so it never moves main under a landing's check
 
 Status
-: open
+: done
 
 Note
-: lab-tools' owner, 2026-12-24 (lab-tools PR #929, --keep-commits, local route): the local check and GitHub's passed, then main refused the checked commit as non-fast-forward - during the 25 minutes of checking, the host's timer landed the release PR of the previous landing (#930, v0.65.10). Nothing wrong landed; the next land rebased and checked again. Each landing's own release can so undo the next landing's check whenever two follow within one release interval. Ways: the release's landing takes the same landing lock (it waits while a land holds it, and land takes an open release in first at its start); or land, on a non-fast-forward whose only new commits are release commits (versions, lock, changelog), rebases and re-runs only what those can break. Next: read where the local route's lock is held (local.rs prepare) and where the timer's release lands (land --release, release.rs, the .release lock), and whether they are one lock.
+: lab-tools' owner, 2026-12-24 (lab-tools PR #929, --keep-commits, local route): the local check and GitHub's passed, then main refused the checked commit as non-fast-forward - during the 25 minutes of checking, the host's timer landed the release PR of the previous landing (#930, v0.65.10). Nothing wrong landed; the next land rebased and checked again. Each landing's own release can so undo the next landing's check whenever two follow within one release interval. Ways: the release's landing takes the same landing lock (it waits while a land holds it, and land takes an open release in first at its start); or land, on a non-fast-forward whose only new commits are release commits (versions, lock, changelog), rebases and re-runs only what those can break. Next: read where the local route's lock is held (local.rs prepare) and where the timer's release lands (land --release, release.rs, the .release lock), and whether they are one lock. 0.3.149: they were two - the local route's landing held land.lock, GitHub's merge of a release PR (both release paths) held only .release. A release now holds land.lock from finding its PR to its merge (release here: before release-plz release-pr, so the PR is made from a main that holds what the waited-for land brought; a bot's PR: once found, its state read again and a merged one left). Order: .release then land.lock; a landing lets land.lock go before its own release. The lock is per clone: a release from another clone or GitHub's button still moves main. Tests release::a_release_waits_for_the_landing_lock, a_bots_release_pr_waits_for_the_landing_lock, a_release_pr_merged_meanwhile_is_left. 0.3.149: both release paths hold the landing lock (land.lock in the common git dir) from finding the release PR to its merge and back at main, and say so while they wait; a release made here takes it before release-plz release-pr; a bot's PR merged meanwhile is said and left. Lock order everywhere: .release, then land.lock; local::land takes the lock from its caller. The lock is per clone: a release from another clone or GitHub's merge button still moves main.
 
 About
 : land
@@ -2649,6 +2649,9 @@ Opened
 
 Needs
 : build
+
+Proof
+: release::a_release_waits_for_the_landing_lock, a_bots_release_pr_waits_for_the_landing_lock, a_release_pr_merged_meanwhile_is_left
 
 Rank
 : 6

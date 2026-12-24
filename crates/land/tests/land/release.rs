@@ -116,7 +116,7 @@ fn released_here(world: &World, r: &Repo, l: &Landed) {
         "the release clone or the release PR's worktree was left in the cache"
     );
     assert!(
-        !git(&r.w, &["worktree", "list"]).contains("release-pr-"),
+        !git(&r.w, &["worktree", "list"]).contains("/release-pr"),
         "the release PR's worktree is still registered"
     );
 }
@@ -299,6 +299,126 @@ pub fn a_failed_publish_names_land_release() {
     assert!(no_release_clone(&world), "the release clone was left");
 }
 
+/// What land says when another land holds the repository's landing lock.
+const WAITS: &str = "waiting for this repository's landing lock";
+
+/// Another landing holds the repository's landing lock (its check runs): `land --release` waits, said, and main does
+/// not move until it is let go (lab-tools PR #929: a release moved main under a 25-minute check). The release PR is
+/// made only then, so from a main that holds what that land brought. By GitHub's route, whose merge took no lock; by
+/// the local one the release PR's landing is under the lock already held (the_release_pr_lands_by_the_local_route
+/// would hang on a second one).
+pub fn a_release_waits_for_the_landing_lock() {
+    let world = release_world();
+    cargo_home(&world, true);
+    let r = scenario(&world, "one");
+    git(&r.w, &["checkout", "-q", "main"]);
+    let main = r.main_at();
+    let held = crate::world::hold(&r.w.join(".git/land.lock"));
+    let l = world
+        .land(&r.w)
+        .env("FAKE_DIR", &r.fake)
+        .env("FAKE_BARE", &r.bare)
+        .env("FAKE_BRANCH", "one")
+        .env("CARGO_HOME", world.home.join(".cargo"))
+        .env("CARGO_REGISTRY_TOKEN", "")
+        .args(&["--route", "github", "--release", "."])
+        .go_until(WAITS, || {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            assert_eq!(r.main_at(), main, "main moved while the lock was held");
+            assert!(
+                r.fake_lines("release-plz").is_empty(),
+                "release-plz ran while the lock was held: {:?}",
+                r.fake_lines("release-plz")
+            );
+            drop(held);
+        });
+    assert!(l.said(&[WAITS]), "it did not wait, said: {}", l.all());
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    released_here(&world, &r, &l);
+}
+
+/// A repository whose workflow releases it, its bot's release PR open (the fake's PR 1, on RELEASE_BRANCH).
+fn bots_release_pr(world: &World) -> Repo {
+    let r = Repo::new(world, "bot");
+    commit_file(
+        &r.w,
+        ".github/workflows/release.yml",
+        "on: push\njobs:\n  release:\n    steps:\n      - uses: release-plz/action@v0\n",
+        "ci: release",
+    );
+    git(&r.w, &["push", "-q", "origin", "main"]);
+    git(&r.w, &["checkout", "-q", "-b", RELEASE_BRANCH]);
+    commit_file(&r.w, "VERSION", "0.2.0\n", "chore: release v0.2.0");
+    git(&r.w, &["push", "-q", "origin", RELEASE_BRANCH]);
+    git(&r.w, &["checkout", "-q", "main"]);
+    crate::world::write(&r.fake.join("pr"), "");
+    r
+}
+
+/// `land --release` of the bot's release PR, the landing lock held until it says it waits; `meanwhile` is what the
+/// other land does before it lets go.
+fn land_bots_release_behind_a_lock(world: &World, r: &Repo, meanwhile: impl FnOnce()) -> Landed {
+    let held = crate::world::hold(&r.w.join(".git/land.lock"));
+    world
+        .land(&r.w)
+        .env("FAKE_DIR", &r.fake)
+        .env("FAKE_BARE", &r.bare)
+        .env("FAKE_BRANCH", RELEASE_BRANCH)
+        .args(&["--release", "."])
+        .go_until(WAITS, || {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            assert!(
+                r.fake_lines("merge").is_empty(),
+                "merged while the lock was held: {:?}",
+                r.fake_lines("merge")
+            );
+            meanwhile();
+            drop(held);
+        })
+}
+
+/// A bot's release PR, on GitHub's route, waits for the landing lock too, then is merged.
+pub fn a_bots_release_pr_waits_for_the_landing_lock() {
+    let world = release_world();
+    let r = bots_release_pr(&world);
+    let l = land_bots_release_behind_a_lock(&world, &r, || {});
+    assert!(l.said(&[WAITS]), "it did not wait, said: {}", l.all());
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        r.fake_lines("merge")
+            .iter()
+            .any(|m| m.starts_with("pr merge 1 ")),
+        "the release PR was not merged once the lock was let go: {}",
+        l.all()
+    );
+    assert!(
+        l.said(&["released - chore: release v0.2.0"]),
+        "the release is not said: {}",
+        l.all()
+    );
+}
+
+/// Another land merged the release PR while this one waited: said, and not merged a second time.
+pub fn a_release_pr_merged_meanwhile_is_left() {
+    let world = release_world();
+    let r = bots_release_pr(&world);
+    let l = land_bots_release_behind_a_lock(&world, &r, || {
+        let branch = format!("refs/heads/{RELEASE_BRANCH}");
+        git(&r.bare, &["update-ref", "refs/heads/main", &branch]);
+    });
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        l.said(&["release PR 1 is merged already"]),
+        "not said: {}",
+        l.all()
+    );
+    assert!(
+        r.fake_lines("merge").is_empty(),
+        "merged a second time: {:?}",
+        r.fake_lines("merge")
+    );
+}
+
 /// No release clone or release-PR worktree is left in land's cache.
 fn no_release_clone(world: &World) -> bool {
     let Ok(places) = world.cache.join("land").read_dir() else {
@@ -308,7 +428,7 @@ fn no_release_clone(world: &World) -> bool {
         p.path().read_dir().map_or(true, |inside| {
             inside.flatten().all(|e| {
                 let n = e.file_name().to_string_lossy().to_string();
-                n != "release" && !n.starts_with("release-pr-")
+                n != "release" && n != "release-pr"
             })
         })
     })

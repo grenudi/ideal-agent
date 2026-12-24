@@ -8,6 +8,9 @@
 //! 3. `release-plz release` on the main it landed: the tags, the GitHub release, and `cargo publish` with the
 //!    crates.io token the author placed (`cargo login` writes it to cargo's credentials.toml, mode 600).
 //!
+//! Steps 1 and 2 run under the repository's landing lock (local::Lock): a release waits for a land that is checking,
+//! and main never moves under its check.
+//!
 //! Before the release PR lands, the crates.io token must be there, so that main never holds a version that cannot
 //! be published; land asks only whether it is there, and never reads it. Its large outputs (release-plz's copies
 //! of the project, cargo's target) stay on disk under land's cache, never in the temporary folder.
@@ -48,9 +51,13 @@ pub fn release(dir: &Path, o: &Options, route: Route) -> Result<(), Stop> {
         return Err(Stop::refuse("land: no GitHub token (GH_TOKEN, else ~/.config/ideal-agent/token) - release-plz needs it to open the release PR and the GitHub release; nothing released"));
     }
     let place = local::place(dir)?;
+    // held from here until the release PR has landed; the PR is made only once it is, so from a main that holds what
+    // the land waited for brought
+    let lock = local::Lock::take(dir)?;
     let pr = match release_pr(dir, &place)? {
         Some(pr) => pr,
         None if o.release_only => {
+            drop(lock); // publishing moves no branch
             println!("land: no release PR - releasing what main holds, if it is not yet released");
             return publish(dir, &place, o);
         }
@@ -70,7 +77,8 @@ pub fn release(dir: &Path, o: &Options, route: Route) -> Result<(), Stop> {
             o.cargo_home.join("credentials.toml").display()
         )));
     }
-    land_pr(dir, &pr, o, route)?;
+    land_pr(&lock, dir, &pr, o, route)?;
+    drop(lock);
     publish(dir, &place, o).map_err(|stop| Stop {
         said: format!(
             "{}\nland: release PR {} is landed, so main holds a version not yet published - `land --release` publishes it",
@@ -207,7 +215,13 @@ fn hold(place: &Path) -> Result<std::fs::File, Stop> {
 }
 
 /// Step 2: the release PR landed by the repository's route, like any change.
-fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), Stop> {
+fn land_pr(
+    lock: &local::Lock,
+    dir: &Path,
+    pr: &ReleasePr,
+    o: &Options,
+    route: Route,
+) -> Result<(), Stop> {
     match route {
         Route::Github => {
             proc::pause(8); // let the checks register, as for any change
@@ -232,13 +246,14 @@ fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), 
                 )));
             }
             let place = local::place(dir)?;
+            // one folder: only the holder of the landing lock is here
             let wt = Fresh::add(
                 dir,
-                // its own folder per run: Fresh::add clears its folder, and local::land's lock is taken after it
-                place.join(format!("release-pr-{}", std::process::id())),
+                place.join("release-pr"),
                 &format!("origin/{}", pr.branch),
             )?;
             local::land(
+                lock,
                 &wt.at,
                 &pr.branch,
                 &pr.number,

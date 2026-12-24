@@ -67,6 +67,18 @@ const CASES: &[Case] = &[
         release::a_failed_publish_names_land_release,
     ),
     (
+        "release::a_release_waits_for_the_landing_lock",
+        release::a_release_waits_for_the_landing_lock,
+    ),
+    (
+        "release::a_bots_release_pr_waits_for_the_landing_lock",
+        release::a_bots_release_pr_waits_for_the_landing_lock,
+    ),
+    (
+        "release::a_release_pr_merged_meanwhile_is_left",
+        release::a_release_pr_merged_meanwhile_is_left,
+    ),
+    (
         "trace::never_prints_the_token",
         trace::never_prints_the_token,
     ),
