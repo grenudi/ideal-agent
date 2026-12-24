@@ -1,5 +1,5 @@
 //! The `land` binary's own surface: it says its version and its help, landing nothing. What a landing does is
-//! tested where its cases are (the program's tests/land/, through `ideal-agent land`).
+//! tested where its cases are (tests/land/, through scripts/land).
 use std::process::Command;
 
 /// `land ARGS` with an empty environment: whether it passed, and what it printed.
@@ -19,6 +19,22 @@ fn it_says_the_version_the_repository_tags() {
     let (ok, said) = land(&["--version"]);
     assert!(ok, "{said}");
     assert_eq!(said, format!("land {}\n", env!("CARGO_PKG_VERSION")));
+}
+
+#[test]
+fn the_shims_variable_is_no_misspelt_input() {
+    // argenv refuses a variable near one declared; LAND_BIN, which the shim reads, is in land's environment
+    let out = Command::new(env!("CARGO_BIN_EXE_land"))
+        .arg("--version")
+        .env_clear()
+        .env("LAND_BIN", "/somewhere/land")
+        .output()
+        .expect("land runs");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]

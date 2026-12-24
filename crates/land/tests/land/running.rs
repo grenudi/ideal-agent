@@ -18,7 +18,7 @@ pub fn a_second_land_on_a_branch_is_refused_while_one_runs() {
     let lock = w.join(".git/land-running/mine.lock");
 
     // another land holds the branch - here, this test's process holds its lock
-    let held = ideal_agent::land::cache::hold(&lock, false, false).expect("the lock");
+    let held = land::cache::hold(&lock, false, false).expect("the lock");
     std::fs::write(&lock, "pid 4242, since 2026-12-24T10:00:00+01:00\n").expect("who");
     let l = world.land(&w).go();
     assert!(
@@ -36,7 +36,7 @@ pub fn a_second_land_on_a_branch_is_refused_while_one_runs() {
         l.all()
     );
     assert!(
-        ideal_agent::land::cache::hold(&lock, false, false).is_some(),
+        land::cache::hold(&lock, false, false).is_some(),
         "the lock outlived its landing"
     );
 
@@ -49,7 +49,7 @@ pub fn a_second_land_on_a_branch_is_refused_while_one_runs() {
     )
     .expect("workflow");
     let release = w.join(".git/land-running/.release.lock");
-    let held = ideal_agent::land::cache::hold(&release, false, false).expect("the release lock");
+    let held = land::cache::hold(&release, false, false).expect("the release lock");
     let l = world.land(&w).args(&["--release", "."]).go();
     assert!(
         l.said(&["another land is running a release here", "nothing done"]),

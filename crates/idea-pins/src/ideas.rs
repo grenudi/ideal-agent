@@ -727,6 +727,7 @@ pub const D_2026_12_10_NO_BACKGROUND_JOB_WITHOUT_AN_END: Idea = Idea {
 };
 
 /// land becomes a crate of its own in ideal-agent's repository (library and the binary land), had without the rest of ideal-agent; ideal-agent depends on it
+/// Amended in part by 2026-12-24-scripts-land-installs-the-land-package-by-name.
 pub const D_2026_12_23_LAND_IS_A_TOOL_ALONE: Idea = Idea {
     id: "2026-12-23-land-is-a-tool-alone",
     table: "decisions",
@@ -790,6 +791,13 @@ pub const D_2026_12_24_PURPOSE_BEFORE_RULES: Idea = Idea {
     id: "2026-12-24-purpose-before-rules",
     table: "decisions",
     stamp: "5672fe427ad2b907",
+};
+
+/// scripts/land installs the land package by name from the tag: cargo install --git URL --tag vX land
+pub const D_2026_12_24_SCRIPTS_LAND_INSTALLS_THE_LAND_PACKAGE_BY_NAME: Idea = Idea {
+    id: "2026-12-24-scripts-land-installs-the-land-package-by-name",
+    table: "decisions",
+    stamp: "f009889503e793cc",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

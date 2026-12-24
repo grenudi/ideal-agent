@@ -1,7 +1,7 @@
 //! land's tests (decision 2026-12-09-land-and-its-check-are-one-rust-program; item land-replaces-the-shell): what the
 //! shell land of grenudi/lab-machine guaranteed - its tests/land-*.sh, each case and expectation carried over - and
 //! the local route's. Each case lands in scratch repositories through scripts/land, the shim the lab machine installs
-//! as `land`, on the program cargo built.
+//! as `land`, on the `land` binary cargo built.
 //!
 //! The fakes land meets on PATH (gh, sleep, rustc, a git that moves the remote, a host tool) are this same program:
 //! `harness = false`, so `main` first asks the name it was called by, and a link named `gh` answers as GitHub would
@@ -17,6 +17,7 @@ mod regen;
 mod release;
 mod rerun;
 mod running;
+mod shim;
 mod stuck;
 mod title;
 mod trace;
@@ -29,6 +30,10 @@ type Case = (&'static str, fn());
 
 /// Every case, by the name `cargo test --test land NAME` picks it with.
 const CASES: &[Case] = &[
+    (
+        "shim::the_shim_installs_the_land_package_alone",
+        shim::the_shim_installs_the_land_package_alone,
+    ),
     (
         "release::the_release_is_made_here_by_githubs_route",
         release::the_release_is_made_here_by_githubs_route,

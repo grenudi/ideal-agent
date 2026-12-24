@@ -5,7 +5,7 @@ default-members = [".", "crates/idea-pins", "crates/land", "crates/shell-reader"
 
 # the program's and land's one version: one repository, one tag (decision 2026-12-23-land-is-a-tool-alone)
 [workspace.package]
-version = "0.3.146"
+version = "0.3.147"
 
 [package]
 name = "ideal-agent"
@@ -20,12 +20,6 @@ include = ["src/**", "data/practices.json", "Cargo.toml", "Cargo.lock", "LICENSE
 name = "ideal-agent"
 path = "src/main.rs"
 
-# land's tests are one program that is also the fakes it puts on PATH (tests/land/main.rs)
-[[test]]
-name = "land"
-path = "tests/land/main.rs"
-harness = false
-
 [dependencies]
 anyhow = "1"
 argenv = "0.4"
@@ -39,7 +33,3 @@ proc-macro2 = "1"
 serde_norway = "0.9.42"
 sha2 = "0.11"
 shell-reader = { path = "crates/shell-reader", version = "0.1.0" }
-
-# land's tests stand in for flock(2)
-[dev-dependencies]
-libc = "0.2"

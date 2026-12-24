@@ -2959,3 +2959,34 @@ Scope
 
 Tracked by
 : purpose-first
+
+
+<a id="2026-12-24-scripts-land-installs-the-land-package-by-name"></a>
+### 2026-12-24-scripts-land-installs-the-land-package-by-name
+
+Date
+: 2026-12-24
+
+Brief
+: scripts/land installs the land package by name from the tag: cargo install --git URL --tag vX land
+
+Decision
+: Amends 2026-12-23-land-is-a-tool-alone in one part, the install wording: scripts/land installs land by naming its package - cargo install --git https://github.com/grenudi/ideal-agent --tag vX land - into ~/.local/share/land/X, not cargo install --bin land. The package, because --bin alone is refused while the workspace has several packages with binaries. LAND_BIN, which names the program the shim runs instead, replaces IDEAL_AGENT_BIN. The rest of the decision stands.
+
+Why
+: Measured 2026-12-24 on the commit that added the land binary (v0.3.146's content): cargo install --git with --bin land and no package stopped with 'multiple packages with binaries found: ideal-agent, land'; naming the package land installed land 0.3.146 and nothing else.
+
+Rejected
+: --bin land alone (cargo refuses it in a git source with two packages that have binaries). --bin land beside the package name (the package has one binary: the flag adds nothing).
+
+About
+: land
+
+Amends
+: 2026-12-23-land-is-a-tool-alone
+
+Scope
+: scripts/land and whoever installs land from ideal-agent's repository: lab.toml [tools.land], lpoco-host, lpoco-lab, every session
+
+Tracked by
+: land-is-a-tool-alone

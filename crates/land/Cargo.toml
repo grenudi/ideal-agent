@@ -11,6 +11,12 @@ repository = "https://github.com/grenudi/ideal-agent"
 name = "land"
 path = "src/main.rs"
 
+# land's cases are one program that is also the fakes it puts on PATH (tests/land/main.rs)
+[[test]]
+name = "land"
+path = "tests/land/main.rs"
+harness = false
+
 [dependencies]
 anyhow = "1"
 argenv-resolve = "0.4"

@@ -16,8 +16,21 @@ pub fn called_as_a_fake() -> Option<i32> {
         "labtool" => Some(labtool()),
         "git" => Some(git_moving_the_remote(&args)),
         "release-plz" => Some(release_plz(&args)),
+        "cargo" => Some(cargo_install(&args)),
         _ => None,
     }
+}
+
+/// `cargo install` as the shim asks it: what it was asked, and the program FAKE_LAND put where --root says.
+fn cargo_install(args: &[String]) -> i32 {
+    record("cargo", &args.join(" "));
+    let Some(root) = args.iter().skip_while(|a| *a != "--root").nth(1) else {
+        return refuse("cargo fake: no --root");
+    };
+    let bin = Path::new(root).join("bin");
+    std::fs::create_dir_all(&bin).expect("the root's bin");
+    std::os::unix::fs::symlink(var("FAKE_LAND"), bin.join("land")).expect("land installed");
+    0
 }
 
 fn var(k: &str) -> String {

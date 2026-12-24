@@ -9,7 +9,7 @@ a folder; the program depends on each by its path.
   `lib.rs` is one landing read top to bottom, `cli.rs` what it is asked, its inputs declared in `contract.rs`; its guards in `guards.rs` and `regen.rs`, GitHub's route in `github.rs`, the local route - lock, the
   squash checked in a fresh worktree, trailers, status, main moved - in `local.rs`, the commands it runs and the
   default branch in `proc.rs`; `schemas.rs` and `producers.rs` are the check that a data file names its schema.
-  Its cases are still the program's (`tests/land/`).
+  Installed alone by package (`cargo install ... land`, `scripts/land`); its cases are in `land/tests/`.
 - `shell-reader/` - a shell line read as the commands it runs, with their words and redirections, on
   brush-parser's grammar; `fish` reads fish's own text by its statements. `read` says why it cannot read a line
   (`Unread`: the grammar does not take it, it nests too deep or takes too long, the reader failed); a caller that

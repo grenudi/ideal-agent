@@ -92,19 +92,26 @@ pub fn claude(version: &str) -> Result<Vec<(&'static str, String)>> {
     ])
 }
 
+crate::realises!(
+    ideas::D_2026_12_24_SCRIPTS_LAND_INSTALLS_THE_LAND_PACKAGE_BY_NAME,
+    "f009889503e793cc"
+);
+
 /// `land` as the lab machine installs it - one file copied at a rev (lab-machine's lab.toml, `[tools.land]`): it
-/// runs this version's program, built once from its tag. Never traced: the token is the program's to read.
+/// runs this version's `land`, its package installed alone from the tag. Never traced: the token is the program's
+/// to read.
 fn land_shim(version: &str) -> String {
     format!(
         r#"#!/bin/sh
-# land - land the current branch: ideal-agent's `land` (crates/land), this version's program, built once from its
-# tag. Rendered by `ideal-agent adapter claude --write`; never edited. `land --help` says what it does and reads.
+# land - land the current branch: the `land` program of grenudi/ideal-agent (crates/land), this version's,
+# installed alone from its tag. Rendered by `ideal-agent adapter claude --write`; never edited. `land --help`
+# says what it does and reads.
 # Never run traced (sh -x): a trace of the shell land printed the GitHub token once.
 case $- in *x*) echo "land: refusing to run with tracing on (sh -x, set -x): the trace would print the GitHub token - run it untraced" >&2; exit 2 ;; esac
 v={version}
-bin=${{IDEAL_AGENT_BIN:-${{XDG_DATA_HOME:-$HOME/.local/share}}/ideal-agent/$v/bin/ideal-agent}}
-[ -x "$bin" ] || PATH="$HOME/.cargo/bin:$PATH" cargo install --quiet --locked --git {repo} --tag "v$v" --root "${{bin%/bin/ideal-agent}}" ideal-agent >&2 || {{ echo "land: ideal-agent $v could not be built (cargo install from its tag v$v)" >&2; exit 1; }}
-exec "$bin" land "$@"
+bin=${{LAND_BIN:-${{XDG_DATA_HOME:-$HOME/.local/share}}/land/$v/bin/land}}
+[ -x "$bin" ] || PATH="$HOME/.cargo/bin:$PATH" cargo install --quiet --locked --git {repo} --tag "v$v" --root "${{bin%/bin/land}}" land >&2 || {{ echo "land: land $v could not be built (cargo install from ideal-agent's tag v$v)" >&2; exit 1; }}
+exec "$bin" "$@"
 "#,
         repo = env!("CARGO_PKG_REPOSITORY")
     )

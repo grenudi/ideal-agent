@@ -89,7 +89,7 @@ impl World {
 
     /// The same, the shell given `flags` (-x: traced).
     pub fn land_traced(&self, dir: &Path, flags: &[&str]) -> Run {
-        let shim = Path::new(env!("CARGO_MANIFEST_DIR")).join("scripts/land");
+        let shim = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/land");
         let mut cmd = Command::new("sh");
         cmd.args(flags).arg(shim).current_dir(dir);
         for (k, _) in std::env::vars() {
@@ -99,7 +99,7 @@ impl World {
         }
         cmd.env_remove("LAND")
             .env_remove("GH_TOKEN")
-            .env("IDEAL_AGENT_BIN", env!("CARGO_BIN_EXE_ideal-agent"))
+            .env("LAND_BIN", env!("CARGO_BIN_EXE_land"))
             .env("HOME", &self.home)
             .env("XDG_CACHE_HOME", &self.cache)
             .env("AGENT_NAME", "tester.abc123")
