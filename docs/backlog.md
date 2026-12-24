@@ -1985,16 +1985,19 @@ Proof
 ### land is a crate of its own in ideal-agent's workspace, its binary installable without the rest
 
 Status
-: in-progress
+: done
 
 Note
-: Decision 2026-12-23-land-is-a-tool-alone. Plan (a programmer's, 2026-12-24, five steps each landed alone): 1 crates/idea-pins - Idea, same, realises! and the generated ideas.rs, which both crates cite (no cycle, no copy); 2 the land library - src/land*, schemas and producers move into crates/land, ideal-agent re-exports them, crates/land in default-members (or make land-check checks nothing of land); 3 the land binary - its own contract, ideal-agent land forwards its arguments; 4 the shim installs the land package from the tag, tests/land moves with it; 5 tag and prove (cargo install from the tag into a scratch root, land --version, the next landing by it). The lab's pin copies scripts/land at a tag, so it needs no change. 0.3.144: step 1 landed - ideas --check reads crates/*/src (not their tests' fixtures). 0.3.145: step 2 landed - crates/land holds land, schemas and producers; ideal-agent re-exports them; one [workspace.package] version; the 290 test names and 82 land cases the same before and after; make land-check runs land's own tests. 0.3.146: step 3 landed - the land binary (crates/land: contract, cli run(args), main); ideal-agent land forwards its arguments; land and ideal-agent land answer the same 18 calls alike; cargo install --git ... land (by package) installs it, --bin land does not (several packages with binaries). 0.3.147: step 4 landed - scripts/land installs only the land package from the tag (cargo install --git URL --tag vX land, decision 2026-12-24-scripts-land-installs-the-land-package-by-name) into ~/.local/share/land/VERSION and runs it; LAND_BIN for tests; tests/land moved into crates/land (83 cases). Shown: the shim rendered for v0.3.146 in a scratch HOME built land alone in 64 s and answered land 0.3.146.
+: Decision 2026-12-23-land-is-a-tool-alone. Plan (a programmer's, 2026-12-24, five steps each landed alone): 1 crates/idea-pins - Idea, same, realises! and the generated ideas.rs, which both crates cite (no cycle, no copy); 2 the land library - src/land*, schemas and producers move into crates/land, ideal-agent re-exports them, crates/land in default-members (or make land-check checks nothing of land); 3 the land binary - its own contract, ideal-agent land forwards its arguments; 4 the shim installs the land package from the tag, tests/land moves with it; 5 tag and prove (cargo install from the tag into a scratch root, land --version, the next landing by it). The lab's pin copies scripts/land at a tag, so it needs no change. 0.3.144: step 1 landed - ideas --check reads crates/*/src (not their tests' fixtures). 0.3.145: step 2 landed - crates/land holds land, schemas and producers; ideal-agent re-exports them; one [workspace.package] version; the 290 test names and 82 land cases the same before and after; make land-check runs land's own tests. 0.3.146: step 3 landed - the land binary (crates/land: contract, cli run(args), main); ideal-agent land forwards its arguments; land and ideal-agent land answer the same 18 calls alike; cargo install --git ... land (by package) installs it, --bin land does not (several packages with binaries). 0.3.147: step 4 landed - scripts/land installs only the land package from the tag (cargo install --git URL --tag vX land, decision 2026-12-24-scripts-land-installs-the-land-package-by-name) into ~/.local/share/land/VERSION and runs it; LAND_BIN for tests; tests/land moved into crates/land (83 cases). Shown: the shim rendered for v0.3.146 in a scratch HOME built land alone in 64 s and answered land 0.3.146. Step 5: from the tag v0.3.147, scripts/land in an empty environment with a scratch HOME built only the land binary into ~/.local/share/land/0.3.147 and answered land 0.3.147.
 
 About
 : land
 
 Opened
 : 2026-12-23
+
+Proof
+: crates/land tests (83 land cases); scripts/land from the tag v0.3.147 in a scratch HOME: land 0.3.147, the land binary alone
 
 
 <a id="shell-logic-hidden-forms"></a>
