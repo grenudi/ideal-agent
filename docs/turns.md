@@ -895,3 +895,76 @@ Text
 
 About
 : 2026-12-23-a-usage-limit-is-no-stop
+
+
+<a id="2026-12-24-025707"></a>
+### 2026-12-24-025707
+
+At
+: 2026-12-24T02:57:07+01:00
+
+By
+: author
+
+Text
+: look for yourself, you are coordinator, you have understanding and have understanding to keep that understanding relevant, understanding purposes, not just instructions, seeing best, being able to find best
+
+About
+: purpose-first
+
+
+<a id="2026-12-24-025708"></a>
+### 2026-12-24-025708
+
+At
+: 2026-12-24T02:57:08+01:00
+
+By
+: author
+
+Text
+: i already gave a word, why do you make this a gatekeeper when the gate isnt about it me its about quality and agents and you understanding a purpose can sustain, strive for it without me gatekeeping it ?
+
+About
+: purpose-first
+
+After
+: 2026-12-24-025707
+
+
+<a id="2026-12-24-025709"></a>
+### 2026-12-24-025709
+
+At
+: 2026-12-24T02:57:09+01:00
+
+By
+: author
+
+Text
+: you should coordinate them so they understand the basic understanding that you have, that a course on purpose, understanding purpose, intent, and ways, best, ideal and so on, thats what matters, and when we did best we could, no need to ask me as a gate keeper.
+
+About
+: purpose-first
+
+After
+: 2026-12-24-025708
+
+
+<a id="2026-12-24-025710"></a>
+### 2026-12-24-025710
+
+At
+: 2026-12-24T02:57:10+01:00
+
+By
+: author
+
+Text
+: can you align agents so that you talk between eachother first, especially to you as you are coordinator, and so that they have their understanding, purpose higeen so it survives compaction
+
+About
+: purpose-first
+
+After
+: 2026-12-24-025709
