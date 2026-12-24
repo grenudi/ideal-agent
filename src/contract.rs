@@ -99,7 +99,7 @@ impl Command {
     /// One line for the help and the man page.
     pub const fn summary(self) -> &'static str {
         match self {
-            Command::Guard => "PreToolUse hook: read the event on standard input; refuse (exit 2, the reason on standard error) a Bash command that pushes to main, writes through tad sql, runs Python (the distro-packaged b4 and patatt let through) or sends mail with b4, and a command or a Read, Grep or Glob in a shared clone behind its origin/main; a git worktree add outside the worktree home; a file written under ~/Projects outside a git working tree; a `land` whose branch adds a data file naming no schema or changes one off its schema (schemas --changed-from origin/main)",
+            Command::Guard => "PreToolUse hook: read the event on standard input; refuse (exit 2, the reason on standard error) a Bash command that pushes to main, writes through tad sql, runs Python (the distro-packaged b4 and patatt let through) or sends mail with b4, and a command or a Read, Grep or Glob in a shared clone behind its origin/main; a git worktree add outside the worktree home; a file written under ~/Projects outside a git working tree",
             Command::Start => "SessionStart hook (the event on standard input): a resumed or compacted session's role and practices again, or a role given by --agent; at a new start only where they come from",
             Command::Role => "UserPromptSubmit hook (the event on standard input): at a session's first prompt, the role its brief names (Role: NAME) - its card and only its practices - or every practice when none is named",
             Command::Practices => "The practices, numbered, each with why and for whom - live from ideal-agent's main, else the installed copy",
@@ -113,10 +113,10 @@ impl Command {
             Command::Moment => "PostToolUse hook (the event on standard input): each way bound to this act's moment in the plugin's data/moments.json said as added context - its words and its practice, once per session or at every such act; a row built in (ide-hint) by its own condition (backlog item ways-at-their-moment); never refuses",
             Command::Ideas => "The ideas of the base pinned in its code (decision 2026-12-08-the-idea-pinned-in-the-code): --write writes crates/idea-pins/src/ideas.rs, a stamp per decision, practice and moment; --check names each realises! pin whose idea moved (both stamps and how to read the change), each citation of a superseded, retired or unknown idea, and a stale ideas.rs, exit 1; --diff ID shows the idea as pinned beside the idea now; --stamp prints each idea's stamp; --realised each idea's pins",
             Command::Adapter => "Claude Code's adapter rendered from the program: hooks/hooks.json from its typed hook list, .claude-plugin/plugin.json and marketplace.json with its version; --write writes them, --check exits 1 naming each that differs",
-            Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; the guard runs it before `land`. Each refused file names its producer, the item there and its owner, to escalate to (this base's producers rows; decision 2026-12-08-a-refused-schema-escalates-to-its-producer)",
+            Command::Schemas => "Each data file of our own formats (TOML, JSON, YAML, EDN) names the schema generated from its types and keeps to it (the canon's practice schema-from-the-types; decision 2026-12-08-a-data-file-names-its-generated-schema): one line per file that does not; a URL into this repository is read from the working tree, one into another from its clone under ~/Projects at that ref, then the network; a tool's own file and a tad base's data rows are not asked. With --changed-from REF only the files changed since REF, and one naming no schema refused only when the change adds it. --check exits 1 on a refusal; `land` checks what a branch commits the same way, offline, before its push. Each refused file names its producer, the item there and its owner, to escalate to (this base's producers rows; decision 2026-12-08-a-refused-schema-escalates-to-its-producer)",
             Command::ChecksDeclared => "Whether the repository declares its checks once (backlog item checks-declared-once): its Makefile has land-check - what land's local route runs on the merged tree - and every step of a workflow run on pull requests that runs a command runs only `make land-check` (a `uses:` step, checkout or a toolchain, is let be); one line per place that keeps a second list. --check exits 1 on one",
             Command::Completions => "Print shell completions: bash, zsh, fish or nushell",
-            Command::Land => "Land the current branch (the shell land of lab-machine, moved into Rust): refuse what cannot land (work by hand not recorded, no glimpse, lines main changed put back, a stale tree, a licence mark or REUSE file added, a workflow actionlint refuses, a title not conventional), push it, open or reuse its pull request, then by the route: github - wait for every check (one re-run of a check stuck past its usual time, a release bot's held runs approved) and squash-merge there; local - under the repository's landing lock, squash it onto origin/main (or keep its commits, --keep-commits), write Checked-tree and Checked-with on the commit and push it to the pull request's branch first, so GitHub's checks run on it while make land-check runs on that tree in a fresh worktree with the toolchain its rust-toolchain.toml pins (fetched from Rust's dist server, sha256-checked, into land's cache when the installed rustc is not the pin); post the status land/check (failure when the local check fails), wait for GitHub's checks on that commit, and move GitHub's main to it when both passed (decision 2026-12-09-land-merges-locally-github-a-mirror). Then main read back here, a tag moved where asked, and the release: a repository released here (a release-plz config, no release-plz workflow) gets its release PR made by release-plz release-pr with this token, landed by its route, then release-plz release on main (tags, GitHub release, cargo publish with the crates.io token `cargo login` placed); else a bot's release PR landed",
+            Command::Land => ideal_agent::land::cli::ABOUT,
             Command::Man => "Print the man page",
         }
     }
@@ -296,7 +296,7 @@ contract! {
     HOME: String, Command = Input {
         key:         "home",
         ty:          Type::Path,
-        subcommands: &[Command::IdeUse, Command::Land],
+        subcommands: &[Command::IdeUse],
         env:         Some(Env { name: "HOME", ..Env::EMPTY }),
         summary:     "The user's home: the transcripts are under its .claude/projects unless --projects says",
         ..Input::EMPTY
@@ -308,233 +308,6 @@ contract! {
         subcommands: &[Command::IdeHint, Command::Stop, Command::Moment],
         env:         Some(Env { name: "XDG_RUNTIME_DIR", ..Env::EMPTY }),
         summary:     "The user's runtime folder: ideal-agent/ide-hint/SESSION[--AGENT]/ marks what a session (or its subagent) has called and been told; without it the search note comes whole every time",
-        ..Input::EMPTY
-    };
-    /// The clone land works in.
-    LAND_DIR: String, Command = Input {
-        key:         "land_dir",
-        ty:          Type::Path,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg { value_name: "REPO_DIR", ..Arg::positional(0) }),
-        summary:     "The clone (or worktree) whose current branch is landed (default: here)",
-        ..Input::EMPTY
-    };
-    /// Whether land lands only a waiting release PR.
-    LAND_RELEASE_ONLY: String, Command = Input {
-        key:         "release_only",
-        ty:          Type::Bool,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg::long("release")),
-        summary:     "Land only the release, whatever LAND_RELEASE says: in a repository released here, make its release PR, land it and release main (or release main when no PR is due); else land a waiting release PR (release-plz or release-please), its runs held for approval approved first",
-        ..Input::EMPTY
-    };
-    /// The tag land moves onto what landed.
-    LAND_TAG: String, Command = Input {
-        key:         "tag",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg { value_name: "NAME", ..Arg::long("tag") }),
-        summary:     "Tag what landed NAME (force-moved, pushed) once the pull request shows merged",
-        ..Input::EMPTY
-    };
-    /// A second tag land moves with --tag.
-    LAND_MOVE: String, Command = Input {
-        key:         "move",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg { value_name: "NAME", ..Arg::long("move") }),
-        summary:     "With --tag, move the tag NAME too (a moving tag such as v1)",
-        ..Input::EMPTY
-    };
-    /// Work done by hand, recorded in the same change.
-    LAND_MANUAL: String, Command = Input {
-        key:         "manual",
-        // one action: argenv 0.4 declares a repeatable flag only as a list of allowed tokens, and an action is free text
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg { value_name: "ACTION", ..Arg::long("manual") }),
-        summary:     "Work done by hand, recorded with `ocoeco manual ACTION` in the same change; without it nothing is recorded",
-        ..Input::EMPTY
-    };
-    /// Kept for old callers.
-    LAND_NO_MANUAL: String, Command = Input {
-        key:         "no_manual",
-        ty:          Type::Bool,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg::long("no-manual")),
-        summary:     "Accepted and does nothing (kept for old callers)",
-        ..Input::EMPTY
-    };
-    /// Which way the change reaches main.
-    LAND_ROUTE: String, Command = Input {
-        key:         "route",
-        ty:          Type::Enum,
-        allowed:     &["github", "local"],
-        subcommands: &[Command::Land],
-        arg:         Some(Arg { value_name: "ROUTE", ..Arg::long("route") }),
-        summary:     "github: GitHub's checks and squash merge; local: checked here on the merged tree, GitHub's main moved to it. Default: the clone's `git config land.route`, else github",
-        ..Input::EMPTY
-    };
-    /// The GitHub token land and gh use.
-    GH_TOKEN: String, Command = Input {
-        key:         "gh_token",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "GH_TOKEN", ..Env::EMPTY }),
-        summary:     "The GitHub token gh uses; else read from ~/.config/ideal-agent/token (mode 600). Never printed",
-        ..Input::EMPTY
-    };
-    /// Where cargo keeps the crates.io token `cargo login` writes.
-    CARGO_HOME: String, Command = Input {
-        key:         "cargo_home",
-        ty:          Type::Path,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "CARGO_HOME", ..Env::EMPTY }),
-        summary:     "Cargo's home (default ~/.cargo): a repository released here is released only when its credentials.toml - the crates.io token `cargo login` writes, mode 600 - is there, or CARGO_REGISTRY_TOKEN is set. land asks only whether it is there, never reads it",
-        ..Input::EMPTY
-    };
-    /// The crates.io token cargo publish may take from the environment.
-    CARGO_REGISTRY_TOKEN: String, Command = Input {
-        key:         "cargo_registry_token",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "CARGO_REGISTRY_TOKEN", ..Env::EMPTY }),
-        summary:     "A crates.io token in the environment, for cargo publish under release-plz release; land asks only whether it is set, never reads or prints it",
-        ..Input::EMPTY
-    };
-    /// Who signs the landing.
-    AGENT_NAME: String, Command = Input {
-        key:         "agent_name",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "AGENT_NAME", ..Env::EMPTY }),
-        summary:     "The session that lands, written as the squash commit's Landed-by trailer (agent-env sets it); unknown when unset",
-        ..Input::EMPTY
-    };
-    /// Whether a release PR is landed after the change.
-    LAND_RELEASE: String, Command = Input {
-        key:         "land_release",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_RELEASE", ..Env::EMPTY }),
-        summary:     "1 (the default): a release PR the landing brings is landed too; anything else leaves it and says so (land --release lands it)",
-        ..Input::EMPTY
-    };
-    /// Whether the schema check is waived.
-    LAND_SCHEMA_OK: String, Command = Input {
-        key:         "land_schema_ok",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_SCHEMA_OK", ..Env::EMPTY }),
-        summary:     "1: land a branch whose data files name no schema or are off it, deliberately - name the producer's item in the commit",
-        ..Input::EMPTY
-    };
-    /// Whether the revert guards are waived.
-    LAND_REVERT_OK: String, Command = Input {
-        key:         "land_revert_ok",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_REVERT_OK", ..Env::EMPTY }),
-        summary:     "1: land a change that puts back lines main changed, or takes out what main landed lately, when that is meant",
-        ..Input::EMPTY
-    };
-    /// Whether the licence-mark guard is waived.
-    LAND_LICENCE_MARK_OK: String, Command = Input {
-        key:         "land_licence_mark_ok",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_LICENCE_MARK_OK", ..Env::EMPTY }),
-        summary:     "1: land a change that adds a licence mark (an SPDX line) or a REUSE file, for others' code keeping its own terms",
-        ..Input::EMPTY
-    };
-    /// How far back the stale-tree guard looks.
-    LAND_REVERT_WINDOW: String, Command = Input {
-        key:         "land_revert_window",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_REVERT_WINDOW", ..Env::EMPTY }),
-        summary:     "How many of main's last commits the stale-tree guard reads (20)",
-        ..Input::EMPTY
-    };
-    /// When a watched check is looked at for a stall.
-    LAND_STUCK_AFTER: String, Command = Input {
-        key:         "land_stuck_after",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_STUCK_AFTER", ..Env::EMPTY }),
-        summary:     "Seconds after which a check still in_progress with its job's log ended is re-run once (default: 3 x the median of the last 20 successful runs + 120, else 1800); 8 such looks with nothing to re-run refuse (and, when not set here, at least an hour)",
-        ..Input::EMPTY
-    };
-    /// How long a cancelled run is waited for.
-    LAND_CANCEL_WAIT: String, Command = Input {
-        key:         "land_cancel_wait",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_CANCEL_WAIT", ..Env::EMPTY }),
-        summary:     "Seconds a stuck run, cancelled, is waited for to complete before its re-run (120)",
-        ..Input::EMPTY
-    };
-    /// Whether land rebases a repository that declares land-regen.
-    LAND_REGEN: String, Command = Input {
-        key:         "land_regen",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_REGEN", ..Env::EMPTY }),
-        summary:     "0: never rebase; else a repository that declares `make land-regen` has its branch rebased on origin/main, its records and pages settled",
-        ..Input::EMPTY
-    };
-    /// Where a pinned Rust toolchain is fetched from.
-    LAND_RUST_DIST: String, Command = Input {
-        key:         "land_rust_dist",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_RUST_DIST", ..Env::EMPTY }),
-        summary:     "Rust's dist server the local route fetches a pinned toolchain from when the installed rustc is not the pin (default https://static.rust-lang.org; a file:// URL for a mirror)",
-        ..Input::EMPTY
-    };
-    /// Whether land keeps the branch's commits as they are.
-    LAND_KEEP_COMMITS: String, Command = Input {
-        key:         "keep_commits",
-        ty:          Type::Bool,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg::long("keep-commits")),
-        summary:     "Land the branch's commits each as it is - title, body, trailers - not one squash: main fast-forwards to them (the branch rebased on main first when it is behind), the checks run once on the final tree, every title is held to the conventional rule, and Checked-tree, Checked-with and Landed-by go on the last commit. The local route only, for now",
-        ..Input::EMPTY
-    };
-    /// Whether land only says its version.
-    LAND_VERSION: String, Command = Input {
-        key:         "show_version",
-        ty:          Type::Bool,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg::long("version")),
-        summary:     "Say the version land runs (`land VERSION`) - so a pin check can ask it - and change nothing, land nothing",
-        ..Input::EMPTY
-    };
-    /// Whether land only shows its cache.
-    LAND_CACHE: String, Command = Input {
-        key:         "show_cache",
-        ty:          Type::Bool,
-        subcommands: &[Command::Land],
-        arg:         Some(Arg::long("cache")),
-        summary:     "Show land's cache ($XDG_CACHE_HOME/land, else ~/.cache/land: a folder per clone the local route checks in, the toolchains fetched for pins) - each entry, its size and last use, the whole against its limit - and change nothing, land nothing",
-        ..Input::EMPTY
-    };
-    /// The size land's cache is pruned to.
-    LAND_CACHE_LIMIT: String, Command = Input {
-        key:         "land_cache_limit",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_CACHE_LIMIT", ..Env::EMPTY }),
-        summary:     "The size land's cache is held to (8G; bytes, or K, M, G, T): each landing by the local route then removes what was used least lately, never what it used or another landing holds, and says so",
-        ..Input::EMPTY
-    };
-    /// The days after which an unused cache entry goes.
-    LAND_CACHE_DAYS: String, Command = Input {
-        key:         "land_cache_days",
-        ty:          Type::String,
-        subcommands: &[Command::Land],
-        env:         Some(Env { name: "LAND_CACHE_DAYS", ..Env::EMPTY }),
-        summary:     "Days after which a cache entry no landing used is removed, by each landing by the local route (14)",
         ..Input::EMPTY
     };
     /// The man page's date.

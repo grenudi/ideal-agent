@@ -5,8 +5,8 @@ a folder; the program depends on each by its path.
 
 - `idea-pins/` - each idea's stamp, generated from the base (`ideal-agent ideas --write`), and `realises!`,
   which pins an idea in code; any crate of the workspace pins one without depending on the program.
-- `land/` - the current branch to main, read back (`ideal-agent land`): `lib.rs` is one landing read top to
-  bottom; its guards in `guards.rs` and `regen.rs`, GitHub's route in `github.rs`, the local route - lock, the
+- `land/` - the current branch to main, read back: the `land` binary, which `ideal-agent land` calls too.
+  `lib.rs` is one landing read top to bottom, `cli.rs` what it is asked, its inputs declared in `contract.rs`; its guards in `guards.rs` and `regen.rs`, GitHub's route in `github.rs`, the local route - lock, the
   squash checked in a fresh worktree, trailers, status, main moved - in `local.rs`, the commands it runs and the
   default branch in `proc.rs`; `schemas.rs` and `producers.rs` are the check that a data file names its schema.
   Its cases are still the program's (`tests/land/`).

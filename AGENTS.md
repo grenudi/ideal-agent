@@ -17,9 +17,9 @@ method - moves here, and the project keeps a pointer.
   `hooks/hooks.json`, `agents/NAME.md`. Executables live in `scripts/` (never a top-level `bin/`, but for the generic files idealkb lays there); shell
   or Rust only, never Python. hooks.json, plugin.json and marketplace.json are rendered by the program,
   never edited: bump `version` in Cargo.toml, change a hook in `src/adapter.rs`, then
-  `cargo run -q -- adapter claude --write` (a test checks them fresh); the plugin's program is rebuilt per version.
+  `cargo run -q -p ideal-agent -- adapter claude --write` (a test checks them fresh); the plugin's program is rebuilt per version.
 - **The ideas pinned in the code** (decision 2026-12-08-the-idea-pinned-in-the-code): after recording a decision,
-  practice or moment, `cargo run -q -- ideas --write` renews `crates/idea-pins/src/ideas.rs`; code cites an idea by
+  practice or moment, `cargo run -q -p ideal-agent -- ideas --write` renews `crates/idea-pins/src/ideas.rs`; code cites an idea by
   `realises!(ideas::X, "STAMP")` beside its item, and a moved idea fails the build - read it with
   `ideal-agent ideas --diff ID`, then re-stamp. `ideal-agent ideas --check` reads every citation, Markdown's too.
 - **The program** (`src/`): ideal-agent's guard, start and practices commands, declared with argenv

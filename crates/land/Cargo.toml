@@ -7,8 +7,13 @@ description = "The current branch to main, read back: what cannot land refused b
 license = "0BSD"
 repository = "https://github.com/grenudi/ideal-agent"
 
+[[bin]]
+name = "land"
+path = "src/main.rs"
+
 [dependencies]
 anyhow = "1"
+argenv-resolve = "0.4"
 clojure-reader = "0.7.2"
 idea-pins = { path = "../idea-pins", version = "0.1.0" }
 jsonschema = { version = "0.64", default-features = false }

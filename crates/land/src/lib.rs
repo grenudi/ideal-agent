@@ -15,6 +15,8 @@
 //! A crate of its own, had without the rest of ideal-agent (decision 2026-12-23-land-is-a-tool-alone): the
 //! program's `land` command calls it, and its guard and hooks ask it the default branch.
 pub mod cache;
+pub mod cli;
+mod contract;
 pub mod github;
 pub mod guards;
 pub mod local;

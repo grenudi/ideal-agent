@@ -38,7 +38,7 @@ land-check: $(TOOLS)/tad ## what land runs on the merged tree before main moves,
 	cargo fmt --check
 	cargo clippy --all-targets --locked -- -D warnings
 	cargo test --locked
-	cargo run --locked --quiet -- layout-check
+	cargo run --locked --quiet -p ideal-agent -- layout-check
 	for f in skills/*/SKILL.md agents/*.md; do head -n 5 "$$f" | grep -q '^name: ' && head -n 5 "$$f" | grep -q '^description: ' || { echo "$$f has no name or description"; exit 1; }; done
 	sh -n scripts/ideal-agent && sh -n scripts/install-tad.sh && sh -n scripts/land && shellcheck scripts/ideal-agent scripts/install-tad.sh scripts/land
-	cargo run --locked --quiet -- checks-declared --check
+	cargo run --locked --quiet -p ideal-agent -- checks-declared --check
