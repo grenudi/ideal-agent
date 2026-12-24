@@ -892,6 +892,60 @@ mod tests {
         );
         assert!(!said.contains("someone"), "{said}");
         assert_eq!(out.status.code(), Some(1), "another role landed");
+        // a known job's landings, the run after its dot whatever its shape, are a job's - not another role's
+        let jobs = std::env::temp_dir().join(format!("ia-who-jobs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&jobs);
+        std::fs::create_dir_all(&jobs).unwrap();
+        let jgit = |args: &[&str]| {
+            assert!(Command::new("git")
+                .arg("-C")
+                .arg(&jobs)
+                .args(args)
+                .env("GIT_AUTHOR_NAME", "owner")
+                .env("GIT_AUTHOR_EMAIL", "o@x")
+                .env("GIT_COMMITTER_NAME", "owner")
+                .env("GIT_COMMITTER_EMAIL", "o@x")
+                .status()
+                .unwrap()
+                .success());
+        };
+        jgit(&["init", "-q"]);
+        std::fs::write(
+            jobs.join("AGENTS.md"),
+            "**Owner**: `ideal-agent-builder` - the role.\n",
+        )
+        .unwrap();
+        jgit(&["add", "."]);
+        jgit(&[
+            "commit",
+            "-q",
+            "-m",
+            "one\n\nLanded-by: ikb-pin-job.20261224T0900",
+        ]);
+        jgit(&[
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "two\n\nLanded-by: rhizoid-bump.20261224T1000",
+        ]);
+        jgit(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        let out = Command::new(root.join("scripts/who-lands"))
+            .arg(&jobs)
+            .arg("1 day ago")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            said.contains("1\tikb-pin-job\tjob") && said.contains("1\trhizoid-bump\tjob"),
+            "{said}"
+        );
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "a job's landing is no other role's: {said}"
+        );
+        let _ = std::fs::remove_dir_all(jobs);
         let _ = std::fs::remove_dir_all(repo);
     }
 

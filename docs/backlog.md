@@ -2042,13 +2042,10 @@ Needs
 ### The idealkb pin job signs its landings with a name, and who-lands knows it and the lanes' launcher names
 
 Status
-: open
+: done
 
 Note
-: Drift round 2026-12-23: every idealkb pin-job landing reads Landed-by: unknown (10 that day); land signs with AGENT_NAME and falls back to unknown. 0.3.135: land says at its start when it lands unnamed, so the job's log shows it. Asked b-ikb-o (2026-12-24) to run the job with AGENT_NAME=<its name>.RUN; once named, who-lands learns the name. Test running::an_unnamed_landing_says_so.
-
-Waits
-: ideal-knowledge-base's owner (b-ikb-o): the name its pin job lands with
+: Drift round 2026-12-23: every idealkb pin-job landing read Landed-by: unknown. 0.3.135: land says when it lands unnamed. The jobs sign now: idealkb v0.46.3's update-pins.sh lands as ikb-pin-job.RUN (b-ikb-o), and lab-machine's timers rhizoid-bump, idealkb-update-pins, tad-update-pins, lpoco-host-follow and lpoco-host-releases as UNIT.RUN (b-lm-o's host drop-ins). who-lands strips any run after the last dot and counts those names as 'job', never as another role. Test roles::tests::who_lands_reads_landed_by_then_co_authors.
 
 About
 : organising-agents

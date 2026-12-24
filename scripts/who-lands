@@ -5,9 +5,11 @@
 # owner (`**Owner**: \`NAME\``). A role other than the owner landing is a sign for the owner.
 #
 #   who-lands REPO [SINCE]   REPO: a clone; SINCE: a date git reads (default: 7 days ago)
-# Prints one line per role - landings, role, "owner" or "other" - then the owner. Ends 1 when another role
-# landed, 2 on a wrong call.
+# Prints one line per role - landings, role, "owner", "job" or "other" - then the owner. Ends 1 when another role
+# landed, 2 on a wrong call. A job's landings (the lab's timers and the knowledge base's pin job, each signing
+# AGENT_NAME=NAME.RUN - lab-machine's host drop-ins, idealkb's update-pins.sh) are a job's, not another role's.
 set -eu
+jobs="ikb-pin-job idealkb-update-pins tad-update-pins rhizoid-bump lpoco-host-follow lpoco-host-releases"
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: who-lands REPO [SINCE]" >&2; exit 2; }
 repo=$1; since=${2:-7 days ago}
 git -C "$repo" rev-parse --git-dir > /dev/null 2>&1 || { echo "who-lands: not a clone: $repo" >&2; exit 2; }
@@ -16,8 +18,8 @@ owner=$(git -C "$repo" show origin/main:AGENTS.md 2>/dev/null | sed -n 's/^\*\*O
 # read off the Co-authored-by trailers the squash merge kept
 git -C "$repo" log --since="$since" --format='%x1e%(trailers:key=Landed-by,valueonly)%x1f%(trailers:key=Co-authored-by,valueonly)' origin/main |
     awk -v RS='\036' -F'\037' 'NF { split($1, l, "\n"); if (l[1] != "") print l[1]; else { n = split($2, c, "\n"); for (i = 1; i <= n; i++) if (c[i] != "") print c[i] } }' |
-    grep -v -i -E 'noreply@anthropic\.com|^$|^unknown$' | sed 's/ <.*//; s/\.[0-9a-f]\{6\}$//' | sort | uniq -c | sort -rn |
-    awk -v owner="$owner" '{ role = $2; tag = (role == owner) ? "owner" : "other"; if (tag == "other") other = 1;
-        printf "%d\t%s\t%s\n", $1, role, tag } END { exit other ? 1 : 0 }' || other=1
+    grep -v -i -E 'noreply@anthropic\.com|^$|^unknown$' | sed 's/ <.*//; s/\.[^.]*$//' | sort | uniq -c | sort -rn |
+    awk -v owner="$owner" -v jobs=" $jobs " '{ role = $2; tag = (role == owner) ? "owner" : (index(jobs, " " role " ") ? "job" : "other");
+        if (tag == "other") other = 1; printf "%d\t%s\t%s\n", $1, role, tag } END { exit other ? 1 : 0 }' || other=1
 echo "owner: ${owner:-not named in AGENTS.md}"
 exit ${other:-0}
