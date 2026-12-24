@@ -2611,10 +2611,7 @@ Status
 : open
 
 Note
-: Asked 2026-12-24 by o-lpoco-o (orchestration), on the Top's word: a red run on any repository's main reaches its owner session without anyone remembering to look, and without a model woken to find nothing. The queue is lpoco host's (lab-tools item host-queues-red-runs-for-their-owner): proposed ~/.local/state/lpoco/red-runs.jsonl, one JSON line per red (repository, workflow, run_url, commit, failing_job, owner_title, seen_at), gone when that workflow is green on main again. The hook (SessionStart and Stop) reads it, keeps the entries whose owner_title is this session's own (its AGENTS.md Owner title), says them in one line, and remembers per session what it said (by run id) so each is said once; nothing when there are none, nothing when the file is absent. Form to agree with lab-tools' owner and lab-machine's. Not known yet: how the hook knows this session's own title (the app's title is not in the hook's event; the role's kept Name, or the AGENTS.md Owner of the repository the session works in).
-
-Blocked by
-: land-is-a-tool-alone
+: Asked 2026-12-24 by o-lpoco-o (orchestration), on the Top's word (red-reaches-its-owner): a red run on any repository's main reaches its owner session without anyone remembering to look, and without a model woken to find nothing. The form, agreed by lab-machine's owner (lab-machine #394 records place and form) with lab-tools' (the writer, item host-queues-red-runs-for-their-owner): ~/.local/state/lpoco/red-runs.jsonl on the lab host, one JSON object per line - $schema first (lab-tools' host/schema/red-run.schema.json), then repository, branch, workflow, run, url, job, head, conclusion, owner (the session title from that repository's AGENTS.md Owner, or null), seen; an entry leaves when that workflow is green again. The hook (SessionStart and Stop) says the reds whose owner is this session's Name (the kept Name, roles::kept_name_and_brief), one line each, once per red - keyed by repository, workflow, run, remembered per session; nothing when there are none or the file is absent; a line that does not read against its schema is said as such, never skipped silently.
 
 About
 : hooks
