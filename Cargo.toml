@@ -1,6 +1,11 @@
+[workspace]
+members = [".", "crates/shell-reader"]
+# a bare `cargo test` or `cargo clippy` checks both, not the root package alone
+default-members = [".", "crates/shell-reader"]
+
 [package]
 name = "ideal-agent"
-version = "0.3.141"
+version = "0.3.142"
 edition = "2021"
 description = "The ideal agent's hooks: the ways held when they are tried - no push to main, no Python - and the practices at the start of every session"
 license = "0BSD"
@@ -30,4 +35,5 @@ syn = { version = "2", features = ["full", "visit"] }
 proc-macro2 = "1"
 serde_norway = "0.9.42"
 sha2 = "0.11"
+shell-reader = { path = "crates/shell-reader", version = "0.1.0" }
 toml = "1.2.3"

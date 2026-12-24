@@ -1966,16 +1966,19 @@ Needs
 ### The shell reader (simple_commands, unwrapped) is a small crate of its own, used by ideal-agent and lpoco-lab
 
 Status
-: open
+: done
 
 Note
-: Asked 2026-12-23 by b-of-it--builder--osfact--interworkable-tools (osfact redesign; linux-phone-oco/docs decision 2026-12-23-a-tool-needs-no-bundle, turn 2026-12-22-235739): lpoco-lab (lab-tools devlab/src/guard.rs) depends on the whole of ideal-agent (git rev 5967ea8) for two functions, shell::simple_commands and shell::unwrapped. src/shell.rs uses nothing else of the crate (321 lines, no crate:: imports; is_assignment public since 0.3.122). Next: a small crate of its own in ideal-agent's repository (a workspace member), its tests with it; ideal-agent and lpoco-lab both depend on it at a tag; then tell lab-tools' owner the tag to move devlab to.
+: Asked 2026-12-23 by b-of-it (osfact; lpoco-lab depends on the whole of ideal-agent for simple_commands and unwrapped); the Top, 2026-12-24: brush-parser first - three faults came from the hand-made reader, and tee was a way of writing it did not see; then: the guard catches an honest slip, the measure is the real lines; a refusal of an unread line says what to do; a broken guard must not lock sessions out. 0.3.142: crates/shell-reader (a workspace member, 0BSD) reads a line through brush-parser 0.5.0's AST - words and redirections, inside substitutions, backticks and unquoted here-documents, subshells and pipeline members in their own scope for cd; fish -c read statement by statement. read() is Result<Line, Unread>; the guard refuses an unread line (does not parse, nests past 5000, past the one 8 s deadline of the call) and says to put the commands in a script file or split the line. tee's file arguments are writes. A panic in the guard hands the event to the newest other installed version (way_back.rs); with none, it refuses naming claude plugin update. Old vs new on 81,861 real agent commands: the sampled differences were old faults (backslashes in double quotes dropped, keywords taken as programs so 'then python3' passed, words split at $(...), escaped backticks run). Open: devlab taking the crate must call read and refuse on Unread; an abort (not a panic) is not caught by the way back - the nesting cap prevents the one known; rarer option forms: guard-fish-rare-forms; eval, $'\x70ython3' and A+=1 as before.
 
 About
 : hooks
 
 Opened
 : 2026-12-22
+
+Proof
+: crates/shell-reader tests; guard::tests (tee, unread lines, pipeline cd, one deadline); tests/guard_way_back.rs; old vs new guard over 81,861 real agent commands: 38 newly refused (22 unreadable, 12 writes incl. 9 tee, 4 git add/commit in a shared clone), 3 no longer (2 old misreadings); live: a forced panic in 0.3.142 judged by 0.3.141 (ls 0, python3 2), and with none beside it the refusal names claude plugin update
 
 
 <a id="land-is-a-tool-alone"></a>
@@ -2571,3 +2574,22 @@ Needs
 
 Rank
 : 6
+
+
+<a id="guard-fish-rare-forms"></a>
+### The guard reads fish's and the shells' rarer option forms: -c'..', --command=, -C/--init-command, -ic, -xc, -eo pipefail -c, --login -c
+
+Status
+: open
+
+Note
+: Second review of shell-reader (2026-12-24): fish --command='python3 x', fish -c'python3 x', -C and option clusters pass the guard, which reads only -c, -lc, -ec and --command followed by the next word (fish braces against a word, {python3 x}, were fixed in 0.3.142). The Top, 2026-12-24: the guard catches an agent's honest slip, not someone getting round it; the measure is the 81,861 real lines, where these forms do not appear - a row, not a fix now.
+
+About
+: hooks
+
+Opened
+: 2026-12-24
+
+Needs
+: build

@@ -1,9 +1,10 @@
 //! No background job without an end (decision 2026-12-10-no-background-job-without-an-end): a Bash call with
 //! `run_in_background: true` passes only when every simple command in it ends by itself - under `timeout`, a
-//! `sleep`, or a command that ends at once. A job that hangs then still ends, and its end wakes the session that
-//! started it. Foreground commands are the harness's to bound.
+//! `sleep`, or a command that ends at once - and it holds no loop, condition or function, which its commands do
+//! not tell to end. A job that hangs then still ends, and its end wakes the session that started it. Foreground
+//! commands are the harness's to bound.
 
-use crate::shell::{is_assignment, simple_commands};
+use crate::shell::{is_assignment, read};
 
 crate::realises!(
     crate::ideas::D_2026_12_10_NO_BACKGROUND_JOB_WITHOUT_AN_END,
@@ -23,10 +24,20 @@ const WRAPPERS: [&str; 5] = ["nohup", "exec", "env", "nice", "time"];
 
 /// Why a background command is refused, or nothing when every part of it ends.
 pub fn refused(command: &str) -> Option<String> {
-    let open = simple_commands(command)
-        .into_iter()
-        .find(|words| !ends(words))?;
-    let open = open.join(" ");
+    let open = match read(command) {
+        // what cannot be read cannot be told to end
+        Err(_) => command.to_string(),
+        Ok(line) => match line.compounds.first() {
+            // a loop or a condition is not told from its commands to end: the whole of it goes under a timeout
+            Some(keyword) => (*keyword).to_string(),
+            None => line
+                .commands
+                .into_iter()
+                .map(|simple| simple.words)
+                .find(|words| !ends(words))?
+                .join(" "),
+        },
+    };
     Some(format!(
         "A background job without an end is refused: `{open}` would run until it ends by itself, and if it hangs \
          nothing wakes you (decision 2026-12-10-no-background-job-without-an-end). Bound it: `timeout -k 30s 30m \
@@ -173,6 +184,22 @@ mod tests {
             "./test --forever",
             "/tmp/x/timeout 0 make",
             "timeout 10m make; tail -f log",
+        ] {
+            let why = refused(bad).unwrap_or_else(|| panic!("passed: {bad}"));
+            assert!(why.contains("timeout"), "{why}");
+        }
+    }
+
+    /// A loop of quick commands never ends by itself for all that each of its commands does.
+    #[test]
+    fn a_compound_command_has_no_end_of_its_own() {
+        for bad in [
+            "while true; do echo waiting; done",
+            "until [ -f x ]; do sleep 5; done",
+            "for ((;;)); do sleep 1; done",
+            "if true; then sleep 1; fi",
+            "f() { f; }; f",
+            "echo $(while :; do :; done)",
         ] {
             let why = refused(bad).unwrap_or_else(|| panic!("passed: {bad}"));
             assert!(why.contains("timeout"), "{why}");

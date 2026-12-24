@@ -5,7 +5,7 @@ use argenv_resolve::generate::{self, Program, Shell};
 use argenv_resolve::*;
 use ideal_agent::{
     adapter, guard, hook_output, ide_hint, ide_use, idea, layout, moments, practices, precompact,
-    prune, roles, schemas, session_work, shell_logic, start_env, stop, watch,
+    prune, roles, schemas, session_work, shell_logic, start_env, stop, watch, way_back,
 };
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -120,9 +120,22 @@ impl Given {
 pub fn guard() -> Result<()> {
     let mut input = String::new();
     std::io::stdin().read_to_string(&mut input)?;
-    if let Some(why) = guard::hook(&input) {
-        eprintln!("ideal-agent guard: {why}");
-        std::process::exit(2);
+    let call = input.clone();
+    let judging = move || {
+        // the way back is proven by making it be needed: a crash that a debug build alone can be asked for
+        #[cfg(debug_assertions)]
+        if std::env::var_os("IDEAL_AGENT_GUARD_PANIC").is_some_and(|v| v == "1") {
+            panic!("IDEAL_AGENT_GUARD_PANIC");
+        }
+        guard::hook(&call)
+    };
+    match guard::judged(guard::HOOK_PATIENCE, judging) {
+        Ok(None) => {}
+        Ok(Some(why)) => {
+            eprintln!("ideal-agent guard: {why}");
+            std::process::exit(2);
+        }
+        Err(guard::Crashed) => std::process::exit(way_back::judge(&input)),
     }
     // a question to the author: a note on the way of a question, never a refusal
     let event: serde_json::Value = serde_json::from_str(&input).unwrap_or_default();

@@ -1,0 +1,11 @@
+[package]
+name = "shell-reader"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "A shell line read as the commands it runs - each with its words as the shell would leave them and its redirections - on brush-parser's grammar, for guards that decide by what a line really does"
+license = "0BSD"
+repository = "https://github.com/grenudi/ideal-agent"
+
+[dependencies]
+brush-parser = "0.5.0"

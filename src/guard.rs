@@ -2,7 +2,9 @@
 //! Bash command to `ideal-agent guard`; a refused one exits 2 and says why on standard error (Claude Code
 //! gives that to the agent and does not run the command).
 //!
-//! What is refused, in each simple command of a line (`sh -c` and `$(...)` included):
+//! What is refused, in each simple command of a line (`sh -c` and `$(...)` included), and a line that cannot be
+//! read as the shell reads it:
+//!   - a file written where only clones live, under ~/Projects - by a redirection or by `tee`
 //!   - `git push` that reaches main (or master): every change gets its own branch and lands through checks
 //!   - `python`, `pip` and their kin: no Python of our own - shell to orchestrate, Rust for logic; installing a
 //!     third-party tool a step requires, by name, in its own environment under ~/.local, is let through;
@@ -21,9 +23,11 @@
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
 use crate::land::proc::default_branch_here;
-use crate::shell::{parse, unwrapped};
+use crate::shell::{fish, read, unwrapped, Simple, Unread};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::mpsc::{self, RecvTimeoutError};
+use std::time::Duration;
 
 crate::realises!(
     crate::ideas::D_2026_11_19_ROLES_ACT_ON_ORIGIN_MAIN,
@@ -266,6 +270,21 @@ fn redirect_targets(redirections: &[(String, String)], here: &Path) -> Vec<PathB
         .collect()
 }
 
+/// The files `tee` writes: each operand that is not an option (after `--` every one is), `-` and `/dev/null`
+/// excepted.
+fn tee_targets(args: &[String], here: &Path) -> Vec<PathBuf> {
+    let mut options = true;
+    let mut targets = Vec::new();
+    for a in args {
+        if options && a == "--" {
+            options = false;
+        } else if a != "-" && a != "/dev/null" && !(options && a.starts_with('-')) {
+            targets.push(expand_path(a, here));
+        }
+    }
+    targets
+}
+
 /// Whether a path under ~/Projects is outside every git working tree there - a loose file where only clones
 /// belong (decision 2026-11-23-structure-checks-refuse-wrong-homes). A place outside git that says what it is -
 /// a README.md at its top, as a build area kept under ~/Projects has - is a home of its own; and a README.md
@@ -343,6 +362,33 @@ fn current_branch(dir: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|b| !b.is_empty())
 }
 
+/// How long the guard may take over one call, however many lines it reads for it: its hook is given 10 s
+/// (`adapter::HOOKS`), and a hook that runs out of its time lets the call by.
+pub const HOOK_PATIENCE: Duration = Duration::from_secs(8);
+
+/// A fault in the guard itself: it panicked, or could not start, so it has no verdict (`way_back` finds one).
+#[derive(Debug, PartialEq, Eq)]
+pub struct Crashed;
+
+/// What `judge` says, waited for so long; a refusal if it does not end, as a hook that runs out of its time is one
+/// Claude Code lets by. A judging given up on runs on until the program ends.
+pub fn judged(
+    patience: Duration,
+    judge: impl FnOnce() -> Option<String> + Send + 'static,
+) -> Result<Option<String>, Crashed> {
+    let (answer, answered) = mpsc::channel();
+    // as much stack as the program's first thread has
+    std::thread::Builder::new()
+        .stack_size(8 << 20)
+        .spawn(move || answer.send(judge()))
+        .map_err(|_| Crashed)?;
+    match answered.recv_timeout(patience) {
+        Ok(verdict) => Ok(verdict),
+        Err(RecvTimeoutError::Timeout) => Ok(Some(unreadable(Unread::Slow))),
+        Err(RecvTimeoutError::Disconnected) => Err(Crashed),
+    }
+}
+
 /// Why this command is refused, if it is.
 pub fn refused(
     command: &str,
@@ -352,52 +398,126 @@ pub fn refused(
     behind: &dyn Fn(&Path) -> Option<(PathBuf, u32)>,
     loose: &dyn Fn(&Path) -> bool,
 ) -> Option<String> {
-    // where each simple command runs: a `cd` moves the ones after it
-    let mut here = cwd.to_path_buf();
-    for simple in parse(command) {
-        // a write by redirection, even of a command with no words (`>f`)
-        for t in redirect_targets(&simple.redirections, &here) {
-            if loose(&t) {
-                return Some(loose_write(&t));
+    let asks = Asks {
+        branch_of,
+        shared,
+        behind,
+        loose,
+    };
+    asks.line(command, cwd)
+}
+
+/// What the guard asks of the machine.
+struct Asks<'a> {
+    branch_of: &'a dyn Fn(&Path) -> Option<String>,
+    shared: &'a dyn Fn(&Path) -> bool,
+    behind: &'a dyn Fn(&Path) -> Option<(PathBuf, u32)>,
+    loose: &'a dyn Fn(&Path) -> bool,
+}
+
+/// Where a shell is: a subshell starts where the shell that holds it stands, and keeps its moves to itself.
+fn stands(dirs: &mut [Option<PathBuf>], scopes: &[usize], scope: usize) -> PathBuf {
+    let mut at = scope;
+    let mut new = Vec::new();
+    while at > 0 && dirs[at].is_none() {
+        new.push(at);
+        at = scopes[at - 1];
+    }
+    let dir = dirs[at].clone().unwrap_or_default();
+    for scope in new {
+        dirs[scope] = Some(dir.clone());
+    }
+    dir
+}
+
+impl Asks<'_> {
+    /// A line of the shell's own grammar. One the reader cannot read is refused: what it would run is not known,
+    /// and the shell runs what stands before a syntax error.
+    fn line(&self, command: &str, cwd: &Path) -> Option<String> {
+        match read(command) {
+            Ok(line) => self.commands(line.commands, &line.scopes, command, cwd),
+            // no fault of the line's: a panic of ours, which must not stand as a refusal of everything it hits
+            Err(Unread::Failed) => panic!("the shell reader failed on this line"),
+            Err(why) => Some(unreadable(why)),
+        }
+    }
+
+    /// The simple commands of the text `command`, run from `cwd`.
+    fn commands(
+        &self,
+        commands: Vec<Simple>,
+        scopes: &[usize],
+        command: &str,
+        cwd: &Path,
+    ) -> Option<String> {
+        let Asks {
+            branch_of,
+            shared,
+            behind,
+            loose,
+        } = *self;
+        // where each shell of the line is: a `cd` moves the commands after it in its own shell
+        let mut dirs = vec![None; scopes.len() + 1];
+        dirs[0] = Some(cwd.to_path_buf());
+        for simple in commands {
+            let here = stands(&mut dirs, scopes, simple.scope);
+            // a write by redirection, even of a command with no words (`>f`)
+            for t in redirect_targets(&simple.redirections, &here) {
+                if loose(&t) {
+                    return Some(loose_write(&t));
+                }
             }
-        }
-        let words = unwrapped(&simple.words);
-        let Some(first) = words.first() else { continue };
-        let program = first.rsplit('/').next().unwrap_or(first);
-        let args = &words[1..];
-        if program == "cd" {
-            here = expand_path(args.first().map_or("~", String::as_str), &here);
-            continue;
-        }
-        let cwd = here.as_path();
-        if matches!(program, "sh" | "bash" | "zsh" | "dash" | "fish") {
-            if let Some(i) = args
-                .iter()
-                .position(|a| a == "-c" || a == "-lc" || a == "-ec")
-            {
-                if let Some(inner) = args.get(i + 1) {
-                    if let Some(why) = refused(inner, cwd, branch_of, shared, behind, loose) {
-                        return Some(why);
+            let words = unwrapped(&simple.words);
+            let Some(first) = words.first() else { continue };
+            let program = first.rsplit('/').next().unwrap_or(first);
+            let args = &words[1..];
+            if program == "cd" {
+                let to = expand_path(args.first().map_or("~", String::as_str), &here);
+                dirs[simple.scope] = Some(to);
+                continue;
+            }
+            let cwd = here.as_path();
+            if program == "tee" {
+                for t in tee_targets(args, cwd) {
+                    if loose(&t) {
+                        return Some(loose_write(&t));
                     }
                 }
             }
-            continue;
-        }
-        if !reads_no_state(program) && !command.contains("SHARED_CLONE_OK=1") {
-            let home = std::env::var_os("HOME").map(PathBuf::from);
-            let named = args.iter().filter_map(|a| match a.strip_prefix("~/") {
-                Some(rest) => home.as_ref().map(|h| h.join(rest)),
-                None => a.starts_with('/').then(|| PathBuf::from(a)),
-            });
-            if let Some((top, n)) = std::iter::once(here.clone())
-                .chain(named)
-                .find_map(|p| behind(&p))
-            {
-                return Some(stale_read(&format!("`{program}` there"), &top, n));
+            if matches!(program, "sh" | "bash" | "zsh" | "dash" | "fish") {
+                if let Some(i) = args
+                    .iter()
+                    .position(|a| matches!(a.as_str(), "-c" | "-lc" | "-ec" | "--command"))
+                {
+                    if let Some(inner) = args.get(i + 1) {
+                        // fish's text is not the grammar's: read by its own statements
+                        let why = if program == "fish" {
+                            self.commands(fish(inner), &[], inner, cwd)
+                        } else {
+                            self.line(inner, cwd)
+                        };
+                        if why.is_some() {
+                            return why;
+                        }
+                    }
+                }
+                continue;
             }
-        }
-        if is_python(program) && !installs_a_tool(first, program, args) {
-            return Some(format!(
+            if !reads_no_state(program) && !command.contains("SHARED_CLONE_OK=1") {
+                let home = std::env::var_os("HOME").map(PathBuf::from);
+                let named = args.iter().filter_map(|a| match a.strip_prefix("~/") {
+                    Some(rest) => home.as_ref().map(|h| h.join(rest)),
+                    None => a.starts_with('/').then(|| PathBuf::from(a)),
+                });
+                if let Some((top, n)) = std::iter::once(here.clone())
+                    .chain(named)
+                    .find_map(|p| behind(&p))
+                {
+                    return Some(stale_read(&format!("`{program}` there"), &top, n));
+                }
+            }
+            if is_python(program) && !installs_a_tool(first, program, args) {
+                return Some(format!(
                 "`{program}` is refused: no Python of our own, and our work never depends on it - shell to \
                  orchestrate, Rust for logic (rust-script for a single file). For JSON reach for jq, for text awk or \
                  sed, for a table tad or duckdb. An established tool written in Python is not installed or \
@@ -407,42 +527,51 @@ pub fn refused(
                  approved runs by name: b4 and patatt from the distribution, dtschema and yamllint by `pipx install` \
                  or a venv under ~/.local/share/venvs (practice 21)."
             ));
-        }
-        if program == "b4" && b4_sends(args) {
-            return Some(
+            }
+            if program == "b4" && b4_sends(args) {
+                return Some(
                 "`b4` that sends mail is refused: `b4 send`, `b4 ty -S` and `b4 pr -s` send in the author's name, and \
                  sending is his (the author, 2026-11-30: \"allow b4 and patatt for agents, never b4 send\"). Prepare \
                  the series - `b4 prep`, `b4 prep --check`, `b4 trailers`, `b4 am`/`shazam` - and say it waits for him."
                     .to_string(),
             );
-        }
-        if program == "tad"
-            && args.first().is_some_and(|a| a == "sql")
-            && args[1..].iter().any(|a| writes(a))
-            && !command.contains("TAD_SQL_WRITE_OK=1")
-        {
-            return Some(
+            }
+            if program == "tad"
+                && args.first().is_some_and(|a| a == "sql")
+                && args[1..].iter().any(|a| writes(a))
+                && !command.contains("TAD_SQL_WRITE_OK=1")
+            {
+                return Some(
                 "`tad sql` that writes is refused: a change to a row goes through its named record, or, where none \
                  covers it, `ikb set TABLE --key K --field NAME=VALUE` or `ikb remove TABLE --key K` - checked, \
                  listing the tables and fields (a one-time migration says TAD_SQL_WRITE_OK=1 and is recorded)."
                     .to_string(),
             );
-        }
-        if program == "git" {
-            if let Some(why) = worktree_outside_home(args, cwd) {
-                return Some(why);
             }
-            if let Some(why) = git_push_to_main(args, cwd, branch_of) {
-                return Some(why);
-            }
-            if !command.contains("SHARED_CLONE_OK=1") {
-                if let Some(why) = git_writes_in_shared(args, cwd, shared) {
+            if program == "git" {
+                if let Some(why) = worktree_outside_home(args, cwd) {
                     return Some(why);
+                }
+                if let Some(why) = git_push_to_main(args, cwd, branch_of) {
+                    return Some(why);
+                }
+                if !command.contains("SHARED_CLONE_OK=1") {
+                    if let Some(why) = git_writes_in_shared(args, cwd, shared) {
+                        return Some(why);
+                    }
                 }
             }
         }
+        None
     }
-    None
+}
+
+/// The refusal of a line that is not read: which it was, and the way round.
+fn unreadable(why: Unread) -> String {
+    format!(
+        "this command is refused: the guard cannot read it, so it cannot tell what it would run - {why}. Put the \
+         commands in a script file and run that, or split the line into simpler commands."
+    )
 }
 
 /// SQL that changes rows or tables, in any of the statements it holds.
@@ -1041,6 +1170,297 @@ mod tests {
             "cd /home/u/Projects/ORG && awk '$3 > 10 { print $1 }' f",
         ] {
             assert!(says_loose(c, "/tmp").is_none(), "allowed: {c}");
+        }
+    }
+
+    /// `tee` writes each file it is given (the Top, 2026-12-24: "tee is a way of writing it still doesn't see").
+    #[test]
+    fn what_tee_writes_is_a_write() {
+        for c in [
+            "echo x | tee /home/u/Projects/ORG/loose.txt",
+            "echo x | tee -a /home/u/Projects/ORG/loose.txt",
+            "echo x | tee --append /tmp/a /home/u/Projects/ORG/loose.txt",
+            "echo x | sudo tee -- /home/u/Projects/ORG/loose.txt >/dev/null",
+            "cd /home/u/Projects/ORG && echo x | tee loose.txt",
+        ] {
+            assert!(
+                says_loose(c, "/tmp").is_some_and(|w| w.contains("only clones live")),
+                "refused: {c}"
+            );
+        }
+        for c in [
+            "make 2>&1 | tee build.log",
+            "cd /home/u/Projects/ORG && echo x | tee /dev/null",
+            "cd /home/u/Projects/ORG && echo x | tee -a -",
+            "echo x | tee /home/u/Projects/ORG/clone/notes.md",
+        ] {
+            assert!(says_loose(c, "/tmp").is_none(), "allowed: {c}");
+        }
+    }
+
+    fn assert_python(command: &str) {
+        assert!(
+            says(command, "feat").is_some_and(|w| w.contains("no Python")),
+            "refused: {command}"
+        );
+    }
+
+    /// Where the shell takes `'` as plain text - `${x:-...}` in double quotes or a here-document - what stands
+    /// between them runs; and a process substitution runs wherever the word is unquoted (review, 2026-12-24).
+    #[test]
+    fn quotes_inside_braces_in_quotes_are_text() {
+        for c in [
+            r#"echo "${x:-'$(python3 -V)'}""#,
+            r#"echo "${x:-"'$(python3 -V)'"}""#,
+            "cat <<EOF\n${x:-'$(python3 -V)'}\nEOF",
+            "echo $(( '$(python3 -V)' ))",
+            "echo ${x:-<(python3 -V)}",
+            "x=a; echo ${x#<(python3 -V)}",
+            "export x=<(python3 -V)",
+            "echo foo<(python3 -V)",
+        ] {
+            assert_python(c);
+        }
+        // the grammar takes no substitution in a bare assignment: refused unread, never let by
+        assert!(says("x=<(python3 -V)", "feat").is_some());
+        assert!(says(r#"echo "${x:='$(git push origin main)'}""#, "feat")
+            .is_some_and(|w| w.contains("to main")));
+        // (`"${x:-it's}"` stays refused unread: `bash -n` itself does not take it)
+        for c in [
+            "cat <<EOF\n${x:-it's}\nEOF",
+            "echo ${x:-'$(python3 -V)'}",
+            r#"x=a; echo "${x#'$(python3 -V)'}""#,
+            r#"echo "${x:-<(python3 -V)}""#,
+        ] {
+            assert_eq!(says(c, "feat"), None, "allowed: {c}");
+        }
+    }
+
+    /// A line cannot crash the guard into letting it run: a deep one is read on a stack that holds it, a deeper
+    /// one is refused (Claude Code blocks on exit 2 alone, so a crash is a pass).
+    #[test]
+    fn a_line_that_nests_deep_is_judged_or_refused() {
+        let braces = format!("python3 x; {}ls;{}", "{ ".repeat(2000), " };".repeat(2000));
+        assert_python(&braces);
+        let bangs = format!("python3 x; [[ {}-n x ]]", "! ".repeat(5000));
+        assert!(says(&bangs, "feat").is_some_and(|w| w.contains("nests too deep")));
+    }
+
+    /// A line the guard cannot read is refused saying which of three it was, and what to do instead.
+    #[test]
+    fn a_refusal_of_an_unread_line_names_why_and_the_way_round() {
+        let deep = "( ".repeat(5001);
+        let long = || {
+            std::thread::sleep(Duration::from_secs(60));
+            None
+        };
+        for (why, which) in [
+            (says("echo 'a", "feat"), "it does not parse"),
+            (says(&deep, "feat"), "it nests too deep"),
+            (Some(unreadable(Unread::Slow)), "past the deadline"),
+            (
+                judged(Duration::from_millis(50), long).expect("no crash"),
+                "past the deadline",
+            ),
+        ] {
+            let why = why.expect(which);
+            assert!(why.contains(which), "{which}: {why}");
+            assert!(
+                why.contains("script file") && why.contains("simpler commands"),
+                "{why}"
+            );
+        }
+    }
+
+    /// A hook that runs out of its time lets the call by, so the guard refuses before: one deadline for the whole
+    /// of a call, however many lines it reads, under what the hook is given. A panic is no verdict at all.
+    #[test]
+    fn a_judging_has_one_deadline_and_a_panic_is_a_crash() {
+        let wait = Duration::from_millis(50);
+        assert_eq!(judged(wait, || panic!("x")), Err(Crashed));
+        assert_eq!(judged(wait, || None), Ok(None));
+        let hook = crate::adapter::HOOKS
+            .iter()
+            .find(|h| h.subcommand == "guard")
+            .expect("the guard's hook");
+        assert!(HOOK_PATIENCE < Duration::from_secs(hook.timeout.into()));
+    }
+
+    /// A `cd` in a pipeline's member stays in it; only the last may move the shell that holds it (zsh runs that one
+    /// there).
+    #[test]
+    fn a_cd_in_a_pipeline_stays_in_its_member() {
+        for c in [
+            "cd /tmp | cat; echo x > loose.txt",
+            "{ cd /tmp; } | cat; echo x > loose.txt",
+            "echo | cd /tmp | cat; echo x > loose.txt",
+        ] {
+            assert!(
+                says_loose(c, "/home/u/Projects/ORG").is_some(),
+                "refused: {c}"
+            );
+        }
+        for c in [
+            "echo | cd /tmp; echo x > loose.txt",
+            "cd /tmp && echo x > loose.txt | cat",
+        ] {
+            assert!(
+                says_loose(c, "/home/u/Projects/ORG").is_none(),
+                "allowed: {c}"
+            );
+        }
+    }
+
+    /// fish runs `{ ... }` as a block, the braces against a word or apart from it.
+    #[test]
+    fn a_fish_block_hides_no_command() {
+        for c in [
+            "fish -c 'true; {python3 x}'",
+            "fish -c '{python3 x}'",
+            "fish -c 'not {python3 x}'",
+            "fish -c '{{python3 x}}'",
+            "fish -c '{echo {a,b}; python3 x}'",
+        ] {
+            assert_python(c);
+        }
+        for c in [
+            "fish -c '{ git push origin main}'",
+            "fish -c '{git push origin main}'",
+        ] {
+            assert!(
+                says(c, "feat").is_some_and(|w| w.contains("to main")),
+                "refused: {c}"
+            );
+        }
+        assert!(says_loose(
+            "fish -c '{echo x} > /home/u/Projects/ORG/loose.txt'",
+            "/tmp"
+        )
+        .is_some());
+        for c in [
+            "fish -c 'echo {python3,x}'",
+            "fish -c '{echo {a,python3}}'",
+            "fish -c 'echo a{b}python3 \"{\" python3 \"}\"'",
+        ] {
+            assert_eq!(says(c, "feat"), None, "allowed: {c}");
+        }
+    }
+
+    /// fish is the login shell: its own text is read by its statements, not by bash's grammar.
+    #[test]
+    fn fish_text_is_read_as_fish() {
+        for c in [
+            "fish -c 'echo (date)'",
+            "fish -c 'for f in *.rs; echo $f; end'",
+            "fish -c 'if test -f x; echo python3; else; echo z; end'",
+            "fish -c 'set x (ls); and echo $x # python3'",
+        ] {
+            assert_eq!(says(c, "feat"), None, "allowed: {c}");
+        }
+        for c in [
+            "fish -c 'python3 x.py'",
+            "fish -c 'echo (python3 -V)'",
+            "fish -c 'echo \"$(python3 -V)\"'",
+            "fish -c 'for f in a; python3 $f; end'",
+            "fish -c 'true; and python3 x'",
+            "fish -c 'if not python3 x; end'",
+            "fish -c 'begin; ls | python3; end'",
+        ] {
+            assert_python(c);
+        }
+        assert!(says("fish -c 'git push origin main'", "feat").is_some());
+        for c in [
+            "fish -c 'echo x > /home/u/Projects/ORG/loose.txt'",
+            "fish -c 'begin; echo; end > /home/u/Projects/ORG/loose.txt'",
+            "fish -c 'cd /home/u/Projects/ORG; echo x | tee loose.txt'",
+        ] {
+            assert!(
+                says_loose(c, "/tmp").is_some_and(|w| w.contains("only clones live")),
+                "refused: {c}"
+            );
+        }
+    }
+
+    /// `>&FILE` writes the file, with descriptor 1 or none - and, in zsh, with any.
+    #[test]
+    fn output_duplicated_onto_a_file_is_a_write() {
+        for c in [
+            "echo hi 1>&/home/u/Projects/ORG/loose.txt",
+            "cd /home/u/Projects/ORG && echo hi 1>&loose.txt",
+            "cd /home/u/Projects/ORG && echo hi 2>&loose.txt",
+        ] {
+            assert!(says_loose(c, "/tmp").is_some(), "refused: {c}");
+        }
+        let projects = PathBuf::from(std::env::var("HOME").expect("HOME")).join("Projects");
+        let under = |p: &Path| p.starts_with(&projects);
+        assert!(refused(
+            "echo hi >& $HOME/Projects/loose.txt",
+            Path::new("/tmp"),
+            &|_| None,
+            &|_| false,
+            &|_| None,
+            &under,
+        )
+        .is_some());
+        for c in ["make 2>&1", "echo x >&2", "exec 3>&-", "echo x >&$fd"] {
+            assert!(
+                says_loose(c, "/home/u/Projects/ORG").is_none(),
+                "allowed: {c}"
+            );
+        }
+    }
+
+    /// A `cd` in a subshell or a substitution is its own: the shell that holds it stays where it was.
+    #[test]
+    fn a_cd_in_a_subshell_stays_in_it() {
+        for c in [
+            "cat > loose.txt <<EOF\n$(cd /tmp)\nEOF",
+            "echo $(cd /tmp) > loose.txt",
+            "echo `cd /tmp` > loose.txt",
+            "echo <(cd /tmp) > loose.txt",
+            "(cd /tmp); echo x > loose.txt",
+            "cd /tmp & echo x > loose.txt",
+        ] {
+            assert!(
+                says_loose(c, "/home/u/Projects/ORG").is_some(),
+                "refused: {c}"
+            );
+        }
+        for c in [
+            "(cd /tmp && echo x > loose.txt)",
+            "echo $(cd /tmp; echo x > loose.txt)",
+            "cd /tmp && echo x > loose.txt",
+            "(cd /tmp; (echo x > loose.txt))",
+            "{ cd /tmp; }; echo x > loose.txt",
+        ] {
+            assert!(
+                says_loose(c, "/home/u/Projects/ORG").is_none(),
+                "allowed: {c}"
+            );
+        }
+    }
+
+    /// What the grammar reads and a reader by characters did not: each of these writes or runs.
+    #[test]
+    fn what_a_compound_command_holds_is_judged() {
+        for c in [
+            "echo x >& /home/u/Projects/ORG/loose.txt",
+            "for f in a; do echo x > /home/u/Projects/ORG/loose.txt; done",
+            "{ echo x; } > /home/u/Projects/ORG/loose.txt",
+        ] {
+            assert!(
+                says_loose(c, "/tmp").is_some_and(|w| w.contains("only clones live")),
+                "refused: {c}"
+            );
+        }
+        for c in [
+            "if true; then python3 x.py; fi",
+            "while read f; do pip install $f; done < list",
+        ] {
+            assert!(
+                says(c, "feat").is_some_and(|w| w.contains("no Python")),
+                "refused: {c}"
+            );
         }
     }
 
