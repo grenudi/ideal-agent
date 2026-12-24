@@ -255,6 +255,12 @@ fn redirect_targets(words: &[String], here: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut it = words.iter().peekable();
     while let Some(w) = it.next() {
+        // a redirection is a word that opens with it - `>F`, `>>F`, `2>F`, `&>F`; a word with `>` inside (a quoted
+        // jq or awk filter, whose quotes the parse took off) is an argument
+        let opens = w.trim_start_matches(|c: char| c.is_ascii_digit() || c == '&');
+        if !opens.starts_with('>') {
+            continue;
+        }
         let Some(at) = w.rfind('>') else { continue };
         let after = &w[at + 1..];
         if after.starts_with('&') || w[..at].ends_with('<') {
@@ -1035,6 +1041,9 @@ mod tests {
             "make 2>&1 | tee build.log",
             "cmd > /dev/null 2>&1",
             "git clone https://example.org/x /home/u/Projects/ORG/x",
+            // a quoted filter is an argument, never a redirection (the Top, 2026-12-24)
+            "cd /home/u/Projects/ORG && gh pr list --json updatedAt -q '.[] | select(.updatedAt > \"2026-12-24T07:10\") | \"x\"'",
+            "cd /home/u/Projects/ORG && awk '$3 > 10 { print $1 }' f",
         ] {
             assert!(says_loose(c, "/tmp").is_none(), "allowed: {c}");
         }

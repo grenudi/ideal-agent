@@ -2483,3 +2483,25 @@ Opened
 
 Needs
 : build
+
+
+<a id="guard-quoted-redirect"></a>
+### The guard reads a word with > inside it (a quoted filter) as an argument, never a redirection
+
+Status
+: done
+
+Note
+: The Top, 2026-12-24: with the shell in ~/Projects, the guard read the > of a quoted jq filter (select(.updatedAt > "...") | "x") as a redirection and refused the command as writing there. The parse takes quotes off, so a redirection is now only a word that opens with it (>F, >>F, 2>F, &>F). 0.3.138.
+
+About
+: hooks
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Proof
+: guard::tests::a_loose_file_under_projects_is_refused_where_the_parse_sees_it (a quoted jq and awk filter allowed); live: the Top's jq filter in ~/Projects exits 0, a loose write there is refused
