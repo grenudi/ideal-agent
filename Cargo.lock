@@ -454,13 +454,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "idea-pins"
+version = "0.1.0"
+
+[[package]]
 name = "ideal-agent"
-version = "0.3.143"
+version = "0.3.144"
 dependencies = [
  "anyhow",
  "argenv",
  "argenv-resolve",
  "clojure-reader",
+ "idea-pins",
  "jsonschema",
  "libc",
  "proc-macro2",

@@ -6,8 +6,7 @@ pub mod checks_declared;
 pub mod guard;
 pub mod hook_output;
 pub mod idea;
-#[rustfmt::skip]
-pub mod ideas;
+pub use idea_pins::{ideas, realises};
 pub mod ide_hint;
 pub mod ide_use;
 pub mod land;

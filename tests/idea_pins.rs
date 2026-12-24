@@ -1,7 +1,7 @@
 //! The idea pinned in the program, and Claude's adapter generated from it (research adapter-from-the-idea,
 //! decision 2026-12-08-the-idea-pinned-in-the-code). An idea row is pinned in code by its id and a stamp of the
 //! fields that carry it; `ideal-agent ideas --check` names every pin that moved, every citation of an idea that
-//! is superseded or unknown, and a stale `src/ideas.rs`; `ideal-agent adapter claude --check` says Claude's
+//! is superseded or unknown, and a stale `ideas.rs`; `ideal-agent adapter claude --check` says Claude's
 //! generated files are fresh. Written before the commands (2026-12-08), they pass since backlog items idea-pins
 //! and claude-adapter-generated landed.
 use std::path::{Path, PathBuf};
@@ -42,7 +42,7 @@ fn this_repositorys_ideas_are_pinned_and_fresh() {
     let (ok, out) = run(&["ideas", "--check", "--root", env!("CARGO_MANIFEST_DIR")]);
     assert!(
         ok,
-        "every pin and citation holds and src/ideas.rs is fresh:\n{out}"
+        "every pin and citation holds and ideas.rs is fresh:\n{out}"
     );
 }
 
@@ -79,6 +79,29 @@ fn a_citation_of_a_superseded_idea_names_its_successor() {
     assert!(
         out.contains("2026-12-02-new-way"),
         "names what replaced it:\n{out}"
+    );
+}
+
+#[test]
+fn a_crates_code_is_read_and_its_tests_are_not() {
+    // the crates beside src/ cite ideas too; unread, a superseded one there goes unseen
+    let dir = root("crate", &format!("{OLD}\n{NEW}\n"), "");
+    for folder in ["crates/x/src", "crates/x/tests"] {
+        std::fs::create_dir_all(dir.join(folder)).unwrap();
+        std::fs::write(
+            dir.join(folder).join("thing.rs"),
+            "// the way of decision 2026-12-01-old-way\n",
+        )
+        .unwrap();
+    }
+    let (_, out) = check(&dir);
+    assert!(
+        out.contains("crates/x/src/thing.rs:1: cites decision 2026-12-01-old-way"),
+        "the crate's citation is named:\n{out}"
+    );
+    assert!(
+        !out.contains("crates/x/tests/"),
+        "a crate's fixtures are not read, as tests/ is not:\n{out}"
     );
 }
 

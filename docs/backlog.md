@@ -1985,13 +1985,10 @@ Proof
 ### land is a crate of its own in ideal-agent's workspace, its binary installable without the rest
 
 Status
-: open
+: in-progress
 
 Note
-: land becomes a crate of its own in ideal-agent's repository (library and the binary land), had without the rest of ideal-agent; ideal-agent depends on it
-
-Blocked by
-: shell-reader-own-crate
+: Decision 2026-12-23-land-is-a-tool-alone. Plan (a programmer's, 2026-12-24, five steps each landed alone): 1 crates/idea-pins - Idea, same, realises! and the generated ideas.rs, which both crates cite (no cycle, no copy); 2 the land library - src/land*, schemas and producers move into crates/land, ideal-agent re-exports them, crates/land in default-members (or make land-check checks nothing of land); 3 the land binary - its own contract, ideal-agent land forwards its arguments; 4 the shim installs the land package from the tag, tests/land moves with it; 5 tag and prove (cargo install from the tag into a scratch root, land --version, the next landing by it). The lab's pin copies scripts/land at a tag, so it needs no change. 0.3.144: step 1 landed - ideas --check reads crates/*/src (not their tests' fixtures).
 
 About
 : land

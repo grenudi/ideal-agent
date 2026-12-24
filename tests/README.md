@@ -11,7 +11,7 @@ decision 2026-12-08-ways-bound-to-moments); `cargo test --test claude_adapter --
 `ide_hint_cli.rs`: the ide-hint PostToolUse hook run on captured events - its note, its marks, and that it never
 fails the call (decision 2026-12-08-the-ide-at-the-moment).
 `idea_pins.rs`: an idea pinned in the code by its stamp - a moved pin, a superseded citation and a stale
-`src/ideas.rs` named by `ideal-agent ideas --check`, and Claude's adapter generated fresh - ignored until items
+`ideas.rs` (in `crates/idea-pins/`) named by `ideal-agent ideas --check`, and Claude's adapter generated fresh - ignored until items
 idea-pins and claude-adapter-generated land (decision 2026-12-08-the-idea-pinned-in-the-code).
 `data_schemas.rs`: a data file names the schema generated from its types - refused without it or off it,
 allowed with it, a URL into its own repository read from the working tree, and the moment said for every

@@ -1,0 +1,10 @@
+[package]
+name = "idea-pins"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "The ideas of ideal-agent's base pinned in code: each idea's stamp, generated from the base, and realises!, which fails the build once a pinned idea moved"
+license = "0BSD"
+repository = "https://github.com/grenudi/ideal-agent"
+
+[dependencies]

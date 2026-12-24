@@ -1,11 +1,11 @@
 [workspace]
-members = [".", "crates/shell-reader"]
-# a bare `cargo test` or `cargo clippy` checks both, not the root package alone
-default-members = [".", "crates/shell-reader"]
+members = [".", "crates/idea-pins", "crates/shell-reader"]
+# a bare `cargo test` or `cargo clippy` checks them all, not the root package alone
+default-members = [".", "crates/idea-pins", "crates/shell-reader"]
 
 [package]
 name = "ideal-agent"
-version = "0.3.143"
+version = "0.3.144"
 edition = "2021"
 description = "The ideal agent's hooks: the ways held when they are tried - no push to main, no Python - and the practices at the start of every session"
 license = "0BSD"
@@ -27,6 +27,7 @@ anyhow = "1"
 argenv = "0.4"
 argenv-resolve = "0.4"
 clojure-reader = "0.7.2"
+idea-pins = { path = "crates/idea-pins", version = "0.1.0" }
 jsonschema = { version = "0.64", default-features = false }
 libc = "0.2"
 serde = { version = "1", features = ["derive"] }
