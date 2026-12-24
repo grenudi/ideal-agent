@@ -79,6 +79,10 @@ const CASES: &[Case] = &[
         guard::a_licence_mark_refused,
     ),
     (
+        "running::an_unnamed_landing_says_so",
+        running::an_unnamed_landing_says_so,
+    ),
+    (
         "running::land_says_its_version",
         running::land_says_its_version,
     ),

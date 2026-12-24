@@ -72,3 +72,29 @@ pub fn land_says_its_version() {
         l.all()
     );
 }
+
+/// A landing nobody named says so at its start (backlog pin-job-signs): the job or session that ran it sees the gap.
+pub fn an_unnamed_landing_says_so() {
+    let world = World::new("refuse");
+    let s = world.at("u");
+    std::fs::create_dir_all(&s).expect("u");
+    git(&s, &["init", "-q", "--bare", "-b", "main", "o.git"]);
+    git(&s, &["clone", "-q", "o.git", "w"]);
+    let w = s.join("w");
+    commit_file(&w, "a", "a\n", "feat: base");
+    git(&w, &["push", "-q", "origin", "HEAD:main"]);
+    git(&w, &["checkout", "-q", "-b", "mine"]);
+    commit_file(&w, "x", "x\n", "feat: a change");
+    let l = world.land(&w).env("AGENT_NAME", "").go();
+    assert!(
+        l.said(&["no AGENT_NAME", "Landed-by: unknown"]),
+        "an unnamed landing did not say so: {}",
+        l.all()
+    );
+    let named = world.land(&w).go();
+    assert!(
+        !named.said(&["no AGENT_NAME"]),
+        "a named landing said it was unnamed: {}",
+        named.all()
+    );
+}

@@ -2045,7 +2045,10 @@ Status
 : open
 
 Note
-: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): every pin-job landing reads Landed-by: unknown, 10 in the day (docs #1438, lab-tools #845, device-template #69, surya #508 #514 #523, walleye #2035 #2040 #2052, ideal-agent #238); who-lands drops 'unknown', so they are not counted at all. Next: find where the pin job runs land (orchestration's rhizoid job) and the name it should carry; who-lands then counts it beside the owner.
+: Drift round 2026-12-23: every idealkb pin-job landing reads Landed-by: unknown (10 that day); land signs with AGENT_NAME and falls back to unknown. 0.3.135: land says at its start when it lands unnamed, so the job's log shows it. Asked b-ikb-o (2026-12-24) to run the job with AGENT_NAME=<its name>.RUN; once named, who-lands learns the name. Test running::an_unnamed_landing_says_so.
+
+Waits
+: ideal-knowledge-base's owner (b-ikb-o): the name its pin job lands with
 
 About
 : organising-agents
@@ -2105,7 +2108,7 @@ Status
 : open
 
 Note
-: Drift round 2026-12-04 (docs #1279, session log 2026-12-04-drift-round): runs land unnamed. agent.d2219f (this builder's own run, started with no Role line) landed 10 of ideal-agent's 12 (#163-#172), 9 after #163 answered the first count; agent.2fe271 landed the four tables-for-things PRs (docs #1242, device-template #52, surya-lab #483, google-walleye-lab #1842). The rule is decision 2026-11-18-a-run-signs-as-role-and-run; agent-env signs a run with no role as agent.RUN (#157), so the gap is the brief, not the signing. Ways to weigh: the start says once, at a start with no Role line, that the run will sign as agent and asks the starter's brief for one; land names the signer and refuses (or asks) when it is agent.*; orchestrate-agents' brief header already requires Role/Name - who starts runs without it. Next: look around (who started each unnamed run, from what brief), then decide start or land. Drift round 2026-12-23: still so - docs 22 signed, none as the owner's title; surya's Owner line names surya-coordinator; ideal-agent #236 and #237 signed agent.d2219f (this owner session, started with no Role line) against Owner ideal-agent-builder. The pin job's unsigned landings are pin-job-signs.
+: Drift round 2026-12-04 (docs #1279, session log 2026-12-04-drift-round): runs land unnamed. agent.d2219f (this builder's own run, started with no Role line) landed 10 of ideal-agent's 12 (#163-#172), 9 after #163 answered the first count; agent.2fe271 landed the four tables-for-things PRs (docs #1242, device-template #52, surya-lab #483, google-walleye-lab #1842). The rule is decision 2026-11-18-a-run-signs-as-role-and-run; agent-env signs a run with no role as agent.RUN (#157), so the gap is the brief, not the signing. Ways to weigh: the start says once, at a start with no Role line, that the run will sign as agent and asks the starter's brief for one; land names the signer and refuses (or asks) when it is agent.*; orchestrate-agents' brief header already requires Role/Name - who starts runs without it. Next: look around (who started each unnamed run, from what brief), then decide start or land. Drift round 2026-12-23: still so - docs 22 signed, none as the owner's title; surya's Owner line names surya-coordinator; ideal-agent #236 and #237 signed agent.d2219f (this owner session, started with no Role line) against Owner ideal-agent-builder. The pin job's unsigned landings are pin-job-signs. 0.3.135: land names the gap itself - an unnamed landing says so at its start (no AGENT_NAME, signed unknown).
 
 About
 : organising-agents

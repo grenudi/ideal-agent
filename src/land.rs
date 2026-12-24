@@ -139,6 +139,11 @@ pub fn land(o: &Options) -> Result<(), Stop> {
     let b = proc::git_says(dir, &["rev-parse", "--abbrev-ref", "HEAD"]);
     // said before anything slow, and one landing per branch while it runs - its release included
     let _running = running::claim(dir, &b)?;
+    // a landing nobody named is signed `unknown` and counted by no one (backlog pin-job-signs, runs-land-unnamed):
+    // said at its start, so the run that started it - a job, a session with no role - shows the gap in its log
+    if o.landed_by == "unknown" || o.landed_by.is_empty() {
+        println!("land: no AGENT_NAME - this landing is signed Landed-by: unknown; a job or session that runs land names itself (AGENT_NAME=ROLE.RUN, as scripts/agent-env does)");
+    }
     if !o.release_only {
         let main = proc::default_branch(dir);
         if b == main {
