@@ -2627,3 +2627,44 @@ Needs
 
 Rank
 : 7
+
+
+<a id="release-waits-for-landing"></a>
+### A release's landing holds the repository's landing lock, so it never moves main under a landing's check
+
+Status
+: open
+
+Note
+: lab-tools' owner, 2026-12-24 (lab-tools PR #929, --keep-commits, local route): the local check and GitHub's passed, then main refused the checked commit as non-fast-forward - during the 25 minutes of checking, the host's timer landed the release PR of the previous landing (#930, v0.65.10). Nothing wrong landed; the next land rebased and checked again. Each landing's own release can so undo the next landing's check whenever two follow within one release interval. Ways: the release's landing takes the same landing lock (it waits while a land holds it, and land takes an open release in first at its start); or land, on a non-fast-forward whose only new commits are release commits (versions, lock, changelog), rebases and re-runs only what those can break. Next: read where the local route's lock is held (local.rs prepare) and where the timer's release lands (land --release, release.rs, the .release lock), and whether they are one lock.
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 6
+
+
+<a id="land-check-tail-shown"></a>
+### land shows the last lines of a passing make land-check, so Checked-with can be read against what ran
+
+Status
+: open
+
+Note
+: lab-tools' landing-check builder, 2026-12-24: land prints nothing from a passing make land-check, so the check's last line (which crates ran and why) is lost from the landing's output. Next: keep the tail of a passing check (a few lines) in land's output; a failing one already shows it whole.
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
