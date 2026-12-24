@@ -124,6 +124,57 @@ pub fn check(
     known: &[Producer],
 ) -> Result<(usize, Vec<Finding>)> {
     let files = asked(repo, changed_from)?;
+    judged(repo, files, changed_from.is_none(), reach, known)
+}
+
+/// The findings of a landing: only what the branch commits since `base` (their merge base to HEAD) - never a file
+/// only in the tree, as a report a check left (backlog land-schema-untracked).
+pub fn check_branch(
+    repo: &Path,
+    base: &str,
+    reach: Reach,
+    known: &[Producer],
+) -> Result<(usize, Vec<Finding>)> {
+    let from = git(repo, &["merge-base", base, "HEAD"])?;
+    let diff = git(
+        repo,
+        &[
+            "diff",
+            "--name-status",
+            "-z",
+            "--diff-filter=ACMR",
+            from.trim(),
+            "HEAD",
+        ],
+    )?;
+    let listed = changes(&diff)?;
+    // the files are read from the tree: one the tree holds otherwise than the branch commits (fixed but not
+    // committed, deleted, edited) would be judged by text the landing does not push - so it is not judged at all
+    let dirty = git(repo, &["diff", "--name-only", "-z", "HEAD"])?;
+    let dirty: Vec<&str> = dirty.split('\0').filter(|f| !f.is_empty()).collect();
+    if let Some(a) = listed
+        .iter()
+        .find(|a| Format::of(&a.file).is_some() && dirty.contains(&a.file.as_str()))
+    {
+        anyhow::bail!(
+            "{} differs in the working tree from what the branch commits - commit it, or restore it (git restore {}), and land again",
+            a.file,
+            a.file
+        );
+    }
+    let files = data_files(repo, listed);
+    judged(repo, files, false, reach, known)
+}
+
+/// The findings of the files asked; `every_file`: all tracked files were asked, so an old file naming no schema is
+/// refused too.
+fn judged(
+    repo: &Path,
+    files: Vec<Asked>,
+    every_file: bool,
+    reach: Reach,
+    known: &[Producer],
+) -> Result<(usize, Vec<Finding>)> {
     let mut schemas = Schemas {
         repo,
         origin: origin_of(repo),
@@ -140,7 +191,7 @@ pub fn check(
         .filter_map(|a| {
             let problem = schemas.problem(&a.file)?;
             let refused = match problem {
-                Problem::NoSchema(_) => a.added || changed_from.is_none(),
+                Problem::NoSchema(_) => a.added || every_file,
                 Problem::Off(_) => true,
                 Problem::NotChecked(_) => false,
             };
@@ -184,11 +235,16 @@ fn asked(repo: &Path, changed_from: Option<&str>) -> Result<Vec<Asked>> {
             changed
         }
     };
-    Ok(listed
+    Ok(data_files(repo, listed))
+}
+
+/// The data files among those listed that are there and no tool's own.
+fn data_files(repo: &Path, listed: Vec<Asked>) -> Vec<Asked> {
+    listed
         .into_iter()
         .filter(|a| Format::of(&a.file).is_some() && !tool_owned(repo, &a.file))
         .filter(|a| repo.join(&a.file).is_file())
-        .collect())
+        .collect()
 }
 
 fn nul_separated(text: &str) -> impl Iterator<Item = String> + '_ {

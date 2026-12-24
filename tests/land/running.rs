@@ -39,4 +39,22 @@ pub fn a_second_land_on_a_branch_is_refused_while_one_runs() {
         ideal_agent::land::cache::hold(&lock, false, false).is_some(),
         "the lock outlived its landing"
     );
+
+    // a release is held across the repository: another land releasing - from whatever branch - refuses this one's
+    // (held only once a release is made: the repository has a release workflow)
+    std::fs::create_dir_all(w.join(".github/workflows")).expect("workflows");
+    std::fs::write(
+        w.join(".github/workflows/release.yml"),
+        "on: push\njobs:\n  release:\n    steps:\n      - uses: release-plz/action@v0\n",
+    )
+    .expect("workflow");
+    let release = w.join(".git/land-running/.release.lock");
+    let held = ideal_agent::land::cache::hold(&release, false, false).expect("the release lock");
+    let l = world.land(&w).args(&["--release", "."]).go();
+    assert!(
+        l.said(&["another land is running a release here", "nothing done"]),
+        "a second release was not refused: {}",
+        l.all()
+    );
+    drop(held);
 }

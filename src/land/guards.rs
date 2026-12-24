@@ -445,9 +445,10 @@ pub fn schemas(dir: &Path, schema_ok: bool) -> Result<(), Stop> {
         std::path::PathBuf::from(top)
     };
     let base = format!("origin/{}", default_branch(&top));
-    let (asked, findings) = crate::schemas::check(
+    // only what the branch commits: a file only in the tree (a report a check left) is not the landing's
+    let (asked, findings) = crate::schemas::check_branch(
         &top,
-        Some(&base),
+        &base,
         crate::schemas::Reach::Offline,
         &crate::producers::known(),
     )

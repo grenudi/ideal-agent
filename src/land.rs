@@ -238,7 +238,11 @@ fn move_tags(dir: &Path, b: &str, pr: &str, landed: Option<&str>, o: &Options) -
 /// release-plz or release-please workflow opens a release PR for what just landed gets it landed too, once its
 /// checks pass, with this token, so the release workflow runs on the merge.
 fn land_release(dir: &Path, o: &Options) -> Result<(), Stop> {
+    // one release at a time in a repository, whichever landing brings it - held only once a release is made; a
+    // landing that has merged waits for a release running here, `land --release` is refused beside one
+    let wait = !o.release_only;
     if release::here(dir) {
+        let _releasing = running::claim_release(dir, wait)?;
         return release::release(dir, o, route_of(dir, o.route)?);
     }
     let rp = github::has_workflow_with(dir, &["release-plz", "release-please"], false);
@@ -254,6 +258,7 @@ fn land_release(dir: &Path, o: &Options) -> Result<(), Stop> {
     if !rp || !(o.release_only || o.release) {
         return Ok(());
     }
+    let _releasing = running::claim_release(dir, wait)?;
     let last = proc::git_says(dir, &["log", "-1", "--format=%s"]);
     let tries = if !o.release_only
         && (last.starts_with("feat") || last.starts_with("fix") || last.contains("!:"))

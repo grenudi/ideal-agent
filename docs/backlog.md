@@ -2432,10 +2432,10 @@ Proof
 ### land's schema check reads only what the branch adds or changes, not untracked files in the tree
 
 Status
-: open
+: done
 
 Note
-: Re-review of 0.3.132, 2026-12-24: an untracked scratch-report.json (not in the branch) refuses the land, though the check says 'the branch adds or changes'; carried over from the guard. A report a land-check leaves would refuse the retry. Next: judge the files of git diff --name-only BASE...HEAD, test first.
+: 0.3.133: land's check judges only what the branch commits (schemas::check_branch: git diff MERGE-BASE HEAD); a file only in the tree, as a report a check left, is never asked. The schemas command keeps the tree and untracked files for work in progress. Test data_schemas::land_refuses_a_branch_adding_a_file_that_names_no_schema.
 
 About
 : land
@@ -2451,10 +2451,10 @@ Needs
 ### A land's release is held like its landing: a second land --release is refused while one releases
 
 Status
-: open
+: done
 
 Note
-: Re-review of 0.3.132: after the merge the worktree is on main or detached, so a second run takes main.lock or HEAD.lock and a land --release can run beside the first one's release. Next: the release phase holds one lock per repository (release.lock), test first.
+: 0.3.133: a land's release holds one lock per repository (land-running/.release.lock in the common git folder), whichever branch the landing came from; a second release - after a merge, or land --release - is refused while one releases. Test running::a_second_land_on_a_branch_is_refused_while_one_runs.
 
 About
 : land

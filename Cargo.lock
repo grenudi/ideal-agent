@@ -266,7 +266,7 @@ dependencies = [
 
 [[package]]
 name = "ideal-agent"
-version = "0.3.132"
+version = "0.3.133"
 dependencies = [
  "anyhow",
  "argenv",

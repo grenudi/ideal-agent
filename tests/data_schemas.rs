@@ -196,11 +196,24 @@ fn land_refuses_a_branch_adding_a_file_that_names_no_schema() {
             .map(|s| s.said)
     };
     std::fs::create_dir_all(dir.join("sub")).unwrap();
+    // a file only in the tree, never committed - a report a check left - is not the branch's: never asked
+    std::fs::write(dir.join("scratch-report.json"), "{}\n").unwrap();
+    assert_eq!(
+        land(&dir, false),
+        None,
+        "an untracked file refused the land"
+    );
     std::fs::write(dir.join("sub/conf.toml"), "name = \"x\"\n").unwrap();
+    git(&["add", "sub/conf.toml"]);
+    git(&["commit", "-q", "-m", "conf"]);
     for at in [dir.clone(), dir.join("sub")] {
         let why =
             land(&at, false).expect("a land adding conf.toml with no schema line was let through");
         assert!(why.contains("conf.toml"), "{}: {why}", at.display());
+        assert!(
+            !why.contains("scratch-report"),
+            "an untracked file was asked: {why}"
+        );
     }
     assert!(
         land(&dir, true).is_none(),
@@ -211,6 +224,12 @@ fn land_refuses_a_branch_adding_a_file_that_names_no_schema() {
         "#:schema ../schema/conf.schema.json\nname = \"x\"\n",
     )
     .unwrap();
+    // fixed in the tree but not committed: what land pushes is still the bad one - not judged by the tree's text
+    assert!(
+        land(&dir, false).is_some_and(|w| w.contains("differs in the working tree")),
+        "a fix only in the tree passed a bad commit"
+    );
+    git(&["commit", "-q", "-am", "conf names its schema"]);
     assert_eq!(
         land(&dir, false),
         None,

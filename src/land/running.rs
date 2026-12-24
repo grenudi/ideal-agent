@@ -47,25 +47,68 @@ fn claim_file(dir: &Path, branch: &str) -> Option<PathBuf> {
 
 /// Holds the branch for this landing, and says the landing's first line. Refused while another land holds it.
 pub fn claim(dir: &Path, branch: &str) -> Result<Option<Running>, Stop> {
-    let Some(f) = claim_file(dir, branch) else {
+    hold_named(
+        dir,
+        branch,
+        &format!("on {branch}"),
+        &format!("landing {branch}"),
+        false,
+    )
+}
+
+/// Holds the repository's release for this landing: one release at a time, whichever branch the landing came from -
+/// after its merge a worktree is on main or detached, so its branch's hold no longer tells two releases apart
+/// (backlog land-release-one-at-a-time). The key starts with a dot, which no branch's name can. `wait`: a landing
+/// that has merged waits for a release running here, said; else (`land --release`) it is refused beside one.
+pub fn claim_release(dir: &Path, wait: bool) -> Result<Option<Running>, Stop> {
+    hold_named(dir, ".release", "a release here", "releasing", wait)
+}
+
+/// Holds the lock named `key`; `what` names what another land holds, `doing` this one's first line; `wait`: wait
+/// for it, saying so, rather than refuse.
+fn hold_named(
+    dir: &Path,
+    key: &str,
+    what: &str,
+    doing: &str,
+    wait: bool,
+) -> Result<Option<Running>, Stop> {
+    let Some(f) = claim_file(dir, key) else {
         return Ok(None);
     };
     // a lock file that cannot be made is not another land: said, and the landing goes on unclaimed
     let _ = f.parent().map(std::fs::create_dir_all);
     if let Err(e) = File::options().create(true).append(true).open(&f) {
-        println!("land: landing {branch} - its branch could not be claimed ({}: {e}), so a second land is not refused", f.display());
+        println!(
+            "land: {doing} - it could not be held ({}: {e}), so a second land is not refused",
+            f.display()
+        );
         return Ok(None);
     }
-    let Some(mut held) = super::cache::hold(&f, false, false) else {
-        let who = std::fs::read_to_string(&f).unwrap_or_default();
-        let who = who.trim();
+    let who = || {
+        let w = std::fs::read_to_string(&f).unwrap_or_default();
+        let w = w.trim().to_string();
+        if w.is_empty() {
+            String::new()
+        } else {
+            format!(" ({w})")
+        }
+    };
+    let held = match super::cache::hold(&f, false, false) {
+        Some(h) => Some(h),
+        None if wait => {
+            println!(
+                "land: another land is running {what}{} - waiting for it to end",
+                who()
+            );
+            super::cache::hold(&f, false, true)
+        }
+        None => None,
+    };
+    let Some(mut held) = held else {
         return Err(Stop::refuse(format!(
-            "land: another land is running on {branch}{} - wait for it to end; nothing done",
-            if who.is_empty() {
-                String::new()
-            } else {
-                format!(" ({who})")
-            }
+            "land: another land is running {what}{} - wait for it to end; nothing done",
+            who()
         )));
     };
     let now = std::process::Command::new("date")
@@ -76,7 +119,7 @@ pub fn claim(dir: &Path, branch: &str) -> Result<Option<Running>, Stop> {
     let _ = held.set_len(0);
     let _ = writeln!(held, "pid {}, since {now}", std::process::id());
     println!(
-        "land: landing {branch} (pid {}) - each step is said as it goes; a land-check can take minutes",
+        "land: {doing} (pid {}) - each step is said as it goes; a check can take minutes",
         std::process::id()
     );
     Ok(Some(Running(held)))
