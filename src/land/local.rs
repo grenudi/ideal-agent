@@ -188,13 +188,29 @@ impl Drop for Fresh<'_> {
     }
 }
 
-/// Runs the repository's land-check in a fresh worktree of the candidate: the toolchain its rust-toolchain file
-/// pins (rustup reads it there), cargo's target kept per repository so dependencies are not built again, and the
-/// tree left as it found it - a check that rewrites a tracked file (a Cargo.lock: cargo without --locked) fails.
-fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked, Stop> {
+/// A land-check made ready in a fresh worktree of the candidate, not yet run: what it will be checked with is known
+/// already - so the commit that lands can carry it, and be pushed, before the check runs (backlog
+/// land-checks-side-by-side). The toolchain its rust-toolchain file pins (rustup reads it there), cargo's target
+/// kept per repository so dependencies are not built again.
+struct Prepared<'a> {
+    _held: File,
+    fresh: Fresh<'a>,
+    env: Vec<(String, String)>,
+    with: String,
+    used: Vec<PathBuf>,
+    tree: String,
+    trunk: String,
+}
+
+fn prepare<'a>(
+    dir: &'a Path,
+    candidate: &str,
+    tree: &str,
+    dist: &str,
+) -> Result<Prepared<'a>, Stop> {
     let place = place(dir)?;
     // held while the check runs, so the cache's pruning by another landing leaves this folder
-    let _held =
+    let held =
         super::cache::hold(&super::cache::place_lock(&place), false, true).ok_or_else(|| {
             Stop::refuse(format!(
                 "land: the cache folder {} could not be locked - nothing landed",
@@ -214,8 +230,10 @@ fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked,
         Some(_) => place.join(format!("target-{}", rust.key)),
         None => place.join("target"),
     };
-    let target = target.to_string_lossy().to_string();
-    let mut env = vec![("CARGO_TARGET_DIR".to_string(), target)];
+    let mut env = vec![(
+        "CARGO_TARGET_DIR".to_string(),
+        target.to_string_lossy().to_string(),
+    )];
     if let Some(bin) = &rust.bin {
         let path = match std::env::var("PATH").unwrap_or_default() {
             p if p.is_empty() => bin.display().to_string(),
@@ -228,50 +246,66 @@ fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked,
             bin.join("rustdoc").to_string_lossy().into(),
         ));
     }
-    let env: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    println!(
-        "land: checking the squash on origin/{} (tree {}) in a fresh worktree: make land-check",
-        default_branch(dir),
-        &tree[..12.min(tree.len())]
-    );
-    let o: Out = run_env("make", &["-s", "land-check"], wt, &env);
-    if !o.ok {
-        return Err(Stop::refuse(format!(
-            "land: make land-check failed on the merged tree - nothing landed:\n{}",
-            o.both()
-        )));
-    }
-    let left = git_says(wt, &["status", "--porcelain"]);
-    if !left.is_empty() {
-        return Err(Stop::refuse(format!("land: make land-check changed the tree it checked - a check must leave it as it found it (cargo --locked) - nothing landed:\n{left}")));
-    }
     let mut with = "make land-check, a fresh worktree".to_string();
     if !rust.said.is_empty() {
         with.push_str(&format!(", {}", rust.said));
     }
-    println!("land: make land-check passed on the merged tree ({with})");
     let used = std::iter::once(place.clone())
         .chain(rust.home.clone())
         .collect();
-    Ok(Checked { with, used })
+    Ok(Prepared {
+        _held: held,
+        fresh,
+        env,
+        with,
+        used,
+        tree: tree.to_string(),
+        trunk: default_branch(dir),
+    })
+}
+
+impl Prepared<'_> {
+    /// Runs the land-check; the tree must be left as it was found - a check that rewrites a tracked file (a
+    /// Cargo.lock: cargo without --locked) fails.
+    fn run(&self) -> Result<Checked, Stop> {
+        let wt = self.fresh.at.as_path();
+        let env: Vec<(&str, &str)> = self
+            .env
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        println!(
+            "land: checking the squash on origin/{} (tree {}) in a fresh worktree: make land-check",
+            self.trunk,
+            &self.tree[..12.min(self.tree.len())]
+        );
+        let o: Out = run_env("make", &["-s", "land-check"], wt, &env);
+        if !o.ok {
+            return Err(Stop::refuse(format!(
+                "land: make land-check failed on the merged tree - nothing landed:\n{}",
+                o.both()
+            )));
+        }
+        let left = git_says(wt, &["status", "--porcelain"]);
+        if !left.is_empty() {
+            return Err(Stop::refuse(format!("land: make land-check changed the tree it checked - a check must leave it as it found it (cargo --locked) - nothing landed:\n{left}")));
+        }
+        println!(
+            "land: make land-check passed on the merged tree ({})",
+            self.with
+        );
+        Ok(Checked {
+            with: self.with.clone(),
+            used: self.used.clone(),
+        })
+    }
 }
 
 /// The branch's commits kept as they are (backlog land-keeps-commits; lab-tools' owner, 2026-12-24: commits each read
 /// and reviewed, in different crates, ride together under their own titles, which release-plz needs per crate). The
 /// branch is on main's tip - rebased once when it is behind, a conflict refusing - so main fast-forwards to it; a
-/// merge in the range is refused (a rebase would drop its own change). The checks run once on the checked head's
-/// tree; its last commit is made again from that head - never from the index or a HEAD moved since - by
-/// `commit-tree` with the same tree, parent, author and date, its message carrying Checked-tree, Checked-with and
-/// Landed-by (replaced if a landing before put them). Every title was held to the conventional rule, and the range
-/// to the stale-tree and revert guards, before the push. The landed commit and what was checked.
-fn keep(
-    dir: &Path,
-    b: &str,
-    trunk: &str,
-    head: &mut String,
-    landed_by: &str,
-    dist: &str,
-) -> Result<(String, Checked), Stop> {
+/// merge in the range is refused (a rebase would drop its own change). `head` is left at the head to check.
+fn keep_head(dir: &Path, b: &str, trunk: &str, head: &mut String) -> Result<(), Stop> {
     let om = format!("origin/{trunk}");
     if !git_says(dir, &["rev-list", "--merges", &format!("{om}..HEAD")]).is_empty() {
         return Err(Stop::refuse(format!("land: {b} holds a merge commit - --keep-commits lands a line of commits (a rebase would drop a merge's own change); rebase it into one, or land without --keep-commits; nothing landed")));
@@ -288,11 +322,24 @@ fn keep(
         github::push_branch(dir, b)?;
         *head = git_says(dir, &["rev-parse", "HEAD"]);
     }
-    let h = head.clone();
-    let tree = git_says(dir, &["rev-parse", &format!("{h}^{{tree}}")]);
-    let checked = check(dir, &h, &tree, dist)?;
+    Ok(())
+}
+
+/// The head `h` to land with its commits kept: its last commit made again - never from the index or a HEAD moved
+/// since - by `commit-tree` with the same tree, parent, author and date, its message carrying Checked-tree,
+/// Checked-with and Landed-by (replaced if a landing before put them). Every title was held to the conventional
+/// rule, and the range to the stale-tree and revert guards, before the push.
+fn keep_commit(
+    dir: &Path,
+    trunk: &str,
+    h: &str,
+    tree: &str,
+    with: &str,
+    landed_by: &str,
+) -> Result<String, Stop> {
+    let om = format!("origin/{trunk}");
     // the checked head's last message, its trailers by git's own rule (no `---` divider; a landing's before replaced)
-    let last = git_says(dir, &["log", "-1", "--format=%B", &h]);
+    let last = git_says(dir, &["log", "-1", "--format=%B", h]);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_nanos());
@@ -310,7 +357,7 @@ fn keep(
                 "--trailer",
                 &format!("Checked-tree: {tree}"),
                 "--trailer",
-                &format!("Checked-with: {}", checked.with),
+                &format!("Checked-with: {with}"),
                 "--trailer",
                 &format!("Landed-by: {landed_by}"),
                 &msg_file.to_string_lossy(),
@@ -325,7 +372,7 @@ fn keep(
         ));
     }
     // the same commit again - its tree, parent, author and date - with the trailers on its message
-    let who = git_says(dir, &["log", "-1", "--format=%an%x00%ae%x00%aI", &h]);
+    let who = git_says(dir, &["log", "-1", "--format=%an%x00%ae%x00%aI", h]);
     let mut who = who.split('\0');
     let (name, email, date) = (
         who.next().unwrap_or("").to_string(),
@@ -335,7 +382,7 @@ fn keep(
     let parent = git_says(dir, &["rev-parse", &format!("{h}^")]);
     let o = run_env(
         "git",
-        &["commit-tree", &tree, "-p", &parent, "-m", &message],
+        &["commit-tree", tree, "-p", &parent, "-m", &message],
         dir,
         &[
             ("GIT_AUTHOR_NAME", name.as_str()),
@@ -350,18 +397,30 @@ fn keep(
         )));
     }
     let landed = o.stdout;
-    // the local branch follows, unless it moved since the check (a commit made meanwhile stays here, unlanded)
-    if !git(
-        dir,
-        &["update-ref", &format!("refs/heads/{b}"), &landed, &h],
-    )
-    .ok
-    {
-        println!("land: {b} moved here during the check - what was checked lands; the commits made since stay on {b} here, not landed");
-    }
     let n = git_says(dir, &["rev-list", "--count", &format!("{om}..{landed}")]);
     println!("land: {n} commit(s) kept as they are; the last carries Checked-tree, Checked-with and Landed-by");
-    Ok((landed, checked))
+    Ok(landed)
+}
+
+/// Posts the status land/check on a commit: `state` success or failure, with what was checked (140 chars at most).
+fn post_status(dir: &Path, commit: &str, state: &str, description: &str) -> Out {
+    let path = format!("repos/{{owner}}/{{repo}}/statuses/{commit}");
+    let description: String = description.chars().take(140).collect();
+    super::proc::gh(
+        dir,
+        &[
+            "api",
+            "-X",
+            "POST",
+            &path,
+            "-f",
+            &format!("state={state}"),
+            "-f",
+            &format!("context={STATUS}"),
+            "-f",
+            &format!("description={description}"),
+        ],
+    )
 }
 
 /// The landing's message: the conventional title, the PR's body, who landed it, and what was checked.
@@ -390,6 +449,7 @@ pub fn land(
     dist: &str,
     regen: bool,
     keep_commits: bool,
+    waits: &github::Waits,
 ) -> Result<(String, Vec<PathBuf>), Stop> {
     let _lock = Lock::take(dir)?;
     let trunk = default_branch(dir);
@@ -431,11 +491,18 @@ pub fn land(
             "land: the branch changes nothing on origin/{trunk} - nothing to land"
         )));
     }
-    let (landed, checked) = if keep_commits {
-        keep(dir, b, &trunk, &mut head, landed_by, dist)?
+    // the commit that lands is made before the check - its tree the one checked, what it is checked with known - and
+    // pushed first, so GitHub's checks run on it while the local check runs (backlog land-checks-side-by-side)
+    let (landed, prepared) = if keep_commits {
+        keep_head(dir, b, &trunk, &mut head)?;
+        let h = head.clone();
+        let tree = git_says(dir, &["rev-parse", &format!("{h}^{{tree}}")]);
+        let prepared = prepare(dir, &h, &tree, dist)?;
+        let landed = keep_commit(dir, &trunk, &h, &tree, &prepared.with, landed_by)?;
+        (landed, prepared)
     } else {
         let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
-        let checked = check(dir, &candidate, &tree, dist)?;
+        let prepared = prepare(dir, &candidate, &tree, dist)?;
         let title = github::squash_title(dir, pr).unwrap_or_else(|| {
             git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
         });
@@ -444,9 +511,9 @@ pub fn land(
             dir,
             &tree,
             &main,
-            &message(&title, &body, &tree, &checked.with),
+            &message(&title, &body, &tree, &prepared.with),
         )?;
-        (landed, checked)
+        (landed, prepared)
     };
     let lease = format!("--force-with-lease=refs/heads/{b}:{head}");
     let o = git(
@@ -461,30 +528,89 @@ pub fn land(
     );
     if !o.ok {
         return Err(Stop::refuse(format!(
-            "land: the checked commit could not be pushed to {b} ({}) - nothing landed",
+            "land: the commit to check could not be pushed to {b} ({}) - nothing landed",
             oneline(&o.stderr)
         )));
     }
-    let path = format!("repos/{{owner}}/{{repo}}/statuses/{landed}");
-    let description = format!("checked here: {}", checked.with);
-    let description: String = description.chars().take(140).collect();
-    let o = super::proc::gh(
+    println!(
+        "land: {} pushed to {b} - GitHub's checks run on it while the local check runs; main moves when both are green",
+        &landed[..7]
+    );
+    let checked = match prepared.run() {
+        Ok(c) => c,
+        Err(stop) => {
+            // a red status on the commit, so a green CI cannot be merged by hand where the status is required; the
+            // pull request's branch back where it was, so it never holds a failed commit that reads as checked
+            let marked = post_status(dir, &landed, "failure", "failed here: make land-check").ok;
+            let back = git(
+                dir,
+                &[
+                    "push",
+                    "-q",
+                    &format!("--force-with-lease=refs/heads/{b}:{landed}"),
+                    "origin",
+                    &format!("{head}:refs/heads/{b}"),
+                ],
+            )
+            .ok;
+            return Err(Stop::refuse(format!(
+                "{} ({} on {}; the pull request's branch {})",
+                stop.said,
+                if marked {
+                    format!("{STATUS} failure posted")
+                } else {
+                    format!("GitHub refused the {STATUS} failure status")
+                },
+                &landed[..7],
+                if back {
+                    format!("is back at {}", &head[..7.min(head.len())])
+                } else {
+                    "still holds it".to_string()
+                }
+            )));
+        }
+    };
+    drop(prepared);
+    // GitHub shows the pushed commit as the pull request's head before its checks are judged on it
+    for _ in 0..15 {
+        let at = super::proc::gh_says(
+            dir,
+            &[
+                "pr",
+                "view",
+                pr,
+                "--json",
+                "headRefOid",
+                "-q",
+                ".headRefOid",
+            ],
+        );
+        if at == landed {
+            break;
+        }
+        pause(2);
+    }
+    // GitHub's checks on that same commit, judged as the GitHub route judges them - before land/check=success is
+    // posted, which is itself a check: posted first, it alone could pass for GitHub's runs not registered yet
+    github::checks(dir, pr, waits, Some(&landed))?;
+    let o = post_status(
         dir,
-        &[
-            "api",
-            "-X",
-            "POST",
-            &path,
-            "-f",
-            "state=success",
-            "-f",
-            &format!("context={STATUS}"),
-            "-f",
-            &format!("description={description}"),
-        ],
+        &landed,
+        "success",
+        &format!("checked here: {}", checked.with),
     );
     if !o.ok {
         return Err(Stop::refuse(format!("land: GitHub refused the status {STATUS} on {} ({}) - main not moved; the pull request's branch holds the checked commit", &landed[..7], oneline(&o.both()))));
+    }
+    // with the commits kept, the local branch follows only now, the check passed - unless it moved since
+    if keep_commits
+        && !git(
+            dir,
+            &["update-ref", &format!("refs/heads/{b}"), &landed, &head],
+        )
+        .ok
+    {
+        println!("land: {b} moved here during the check - what was checked lands; the commits made since stay on {b} here, not landed");
     }
     let o = git(
         dir,

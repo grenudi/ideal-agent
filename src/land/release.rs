@@ -246,6 +246,7 @@ fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), 
                 &o.rust_dist,
                 false,
                 false,
+                &o.waits,
             )?;
         }
     }

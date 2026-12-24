@@ -74,7 +74,7 @@ fn gh(args: &[String]) -> i32 {
     );
     let all = args.join(" ");
     if verb == "pr view" && all.contains("statusCheckRollup") && set("FAKE_GH") {
-        return rollup();
+        return rollup(&all);
     }
     match var("FAKE_GH").as_str() {
         "push" => gh_push(&verb, &all),
@@ -94,7 +94,7 @@ fn gh(args: &[String]) -> i32 {
 /// each read in turn, the last one kept - SUCCESS, CANCELLED, IN_PROGRESS, QUEUED, FAILURE, MISSING (gone from the
 /// rollup) or SUPERSEDED (a failed run, and a later one on the same head that passed); unset, all passed. The head
 /// is the clone's own HEAD, as land pushed it - or FAKE_HEADS' entry for that read (a push by another).
-fn rollup() -> i32 {
+fn rollup(all: &str) -> i32 {
     let list = |k: &str| -> Vec<String> {
         var(k)
             .split(',')
@@ -114,11 +114,33 @@ fn rollup() -> i32 {
     };
     let pick = |l: &[String]| l.get(n.min(l.len().saturating_sub(1))).cloned();
     let at = pick(&states).unwrap_or_else(|| "SUCCESS".into());
+    // the PR's head as GitHub has it: where the fake knows origin (FAKE_BARE), PR 1's is the change's branch
+    // (FAKE_BRANCH) there and any other PR's the release branch pushed there last; else the clone's own HEAD
     let head = pick(&heads).unwrap_or_else(|| {
-        let o = std::process::Command::new("git")
-            .args(["rev-parse", "HEAD"])
-            .output()
-            .expect("git");
+        let o = if set("FAKE_BARE") && set("FAKE_BRANCH") {
+            let refs = if all.contains("pr view 1 ") {
+                format!("refs/heads/{}", var("FAKE_BRANCH"))
+            } else {
+                "refs/heads/release-*".to_string()
+            };
+            std::process::Command::new("git")
+                .args([
+                    "-C",
+                    &var("FAKE_BARE"),
+                    "for-each-ref",
+                    "--sort=-committerdate",
+                    "--count=1",
+                    "--format=%(objectname)",
+                    &refs,
+                ])
+                .output()
+                .expect("git")
+        } else {
+            std::process::Command::new("git")
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .expect("git")
+        };
         String::from_utf8_lossy(&o.stdout).trim().to_string()
     });
     let check = |status: &str, conclusion: &str, started: &str| {
@@ -433,6 +455,12 @@ fn gh_local(verb: &str, all: &str, _args: &[String]) -> i32 {
         "pr list" => {
             if has("pr") {
                 println!("1");
+            }
+        }
+        // FAKE_LOCAL_CI: GitHub's checks run on the pushed commit (their outcome is FAKE_ROLLUPS', by rollup())
+        "pr checks" if set("FAKE_LOCAL_CI") => {
+            if !all.contains("--watch") {
+                println!("ci\tpass\t1m\thttps://example.test/r/1");
             }
         }
         "pr checks" => return refuse("no checks reported on the branch"),

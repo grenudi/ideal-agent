@@ -194,6 +194,7 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                     &o.rust_dist,
                     o.regen,
                     o.keep_commits,
+                    &o.waits,
                 )?;
                 (Some(landed), Some(used))
             }

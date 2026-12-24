@@ -63,6 +63,39 @@ fn trailer(r: &Repo, key: &str) -> String {
     v.lines().next().unwrap_or("").to_string()
 }
 
+/// The local route pushes the commit it will land before its own check, so GitHub's checks run on it meanwhile, and
+/// main moves only when both are green (backlog land-checks-side-by-side; lab-tools' owner and the Top, 2026-12-24).
+pub fn github_checks_run_beside_the_local_check() {
+    let run = |branch: &str, ci: &str| {
+        let world = local_world();
+        let (r, _o) = scenario(&world, branch, "true");
+        let before = r.main_at();
+        let l = world
+            .land(&r.w)
+            .env("FAKE_DIR", &r.fake)
+            .env("FAKE_BARE", &r.bare)
+            .env("FAKE_BRANCH", branch)
+            .env("FAKE_LOCAL_CI", "1")
+            .env("FAKE_ROLLUPS", ci)
+            .env("LAND_RELEASE", "0")
+            .args(&["--route", "local", "."])
+            .go();
+        (l, before, r.main_at())
+    };
+    let (l, before, after) = run("side-red", "FAILURE");
+    assert_ne!(l.rc, 0, "landed over a failed GitHub check: {}", l.all());
+    assert_eq!(after, before, "main moved over a failed GitHub check");
+    assert!(
+        l.said(&["pushed to side-red - GitHub's checks run on it while the local check runs"]),
+        "the push before the check is not said: {}",
+        l.all()
+    );
+    assert!(l.said(&["a check failed on 1"]), "{}", l.all());
+    let (l, before, after) = run("side-green", "SUCCESS");
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert_ne!(after, before, "main did not move when both were green");
+}
+
 /// `land --keep-commits` (backlog land-keeps-commits; lab-tools' owner, 2026-12-24): a branch of two commits, each with
 /// its own conventional title, lands as those two commits - not one squash - main fast-forwarded to them, the checks
 /// run once, the trailers on the last; the first commit's message is as it was. The GitHub route refuses the flag.
@@ -439,7 +472,19 @@ pub fn a_failing_check_moves_nothing() {
     let l = land(&world, &r, "four", &["--route", "local"], None);
     assert_eq!(l.rc, 1, "land exited {}", l.rc);
     assert_eq!(r.main_at(), before, "main moved");
-    assert!(r.fake_lines("api").is_empty(), "a status was posted");
+    // the commit was pushed for GitHub's checks before the local check ran: it is marked red, never green
+    let api = r.fake_lines("api").join("\n");
+    assert!(
+        api.contains("state=failure") && !api.contains("state=success"),
+        "the failed check's commit is not marked red: {api}"
+    );
+    // and the pull request's branch is back at the branch's own head: no failed commit there reads as checked
+    let here = git(&r.w, &["rev-parse", "HEAD"]);
+    let there = git(&r.bare, &["rev-parse", "refs/heads/four"]);
+    assert_eq!(
+        there, here,
+        "the PR branch still holds the failed candidate"
+    );
     assert!(
         l.said(&["make land-check failed on the merged tree - nothing landed"]),
         "no refusal line: {}",

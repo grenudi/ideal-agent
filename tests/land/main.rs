@@ -250,6 +250,10 @@ const CASES: &[Case] = &[
         local::main_moves_to_the_checked_squash,
     ),
     (
+        "local::github_checks_run_beside_the_local_check",
+        local::github_checks_run_beside_the_local_check,
+    ),
+    (
         "local::kept_commits_land_as_they_are",
         local::kept_commits_land_as_they_are,
     ),

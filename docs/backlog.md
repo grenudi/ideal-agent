@@ -2555,10 +2555,10 @@ Rank
 ### land pushes the checked candidate first, so GitHub's checks run while the local land-check runs; main moves when both are green
 
 Status
-: open
+: done
 
 Note
-: lab-tools' owner and the Top, 2026-12-24: today the local route checks (lab-tools: 19 min) and only then pushes, and GitHub's checks follow (11 min); side by side a landing costs the longer of the two, in every repository, nothing dropped. Needs: the commit that will land - its tree the squash on main (or the kept commits), Checked-tree and Checked-with known before the check - pushed to the PR's branch first; the local check on that same tree meanwhile; the landing lock held across both; a local failure posts land/check=failure on that commit (a red status, so a green CI cannot be merged by hand where the status is required) and refuses; main moves to it only when the local check passed and GitHub's checks are judged passed (the merge guard of 0.3.130).
+: lab-tools' owner and the Top, 2026-12-24: the local route checked (lab-tools 19 min) and only then pushed, GitHub's checks following (11 min). 0.3.141: the check is prepared first (its worktree and toolchain, so what it is checked with is known), the commit that lands - squash or kept commits - made with Checked-tree and Checked-with and pushed to the PR's branch first; GitHub's checks run on it while make land-check runs on the same tree, under the landing lock; a local failure posts land/check=failure on it and refuses; on a pass land/check=success, then GitHub's checks on that same commit judged as the GitHub route judges them (the merge guard), and main moves only when both passed. A landing costs the longer of the two, not the sum. Test local::github_checks_run_beside_the_local_check.
 
 About
 : land
