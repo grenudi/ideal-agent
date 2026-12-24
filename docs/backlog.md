@@ -2001,10 +2001,10 @@ Opened
 ### shell-logic counts practice 21's hidden forms: shell kept as Rust string consts passed to a shell, .awk files, scripts kept as .sh.txt
 
 Status
-: open
+: done
 
 Note
-: Drift round 2026-12-23 (docs session-log 2026-12-23-drift-round): walleye counted 0 of 0 while a reader found three - procedures/steps/src/modem_reads.rs:50-72 (consts FIRST, SECOND, REST: until/while loops), build/initramfs-modem/log-timed.awk, research/walleye-bootimage/2026-12-22-charger-online-root/pack-charger.sh.txt. Next: tests first with these three shapes, then src/shell_logic.rs reads .awk and .sh.txt, and string consts handed to sh -c / Command::new("sh").
+: 0.3.136: shell-logic reads every file that can carry shell (shell_logic::PATHSPECS): .sh, .bash, a script kept as .sh.txt; an .awk program, logic by what it is; and Rust read by its own parser (syn), outside #[cfg(test)]/#[test] items and tests/ folders: a string literal holding a shell control structure (do/done, then/fi after ; or a newline), wherever it goes, or in a file naming a shell, one opening with sed, awk or jq and its arguments. '// shell-logic: phone-side' counts a Rust file apart. On google-walleye-lab main: log-timed.awk, both pack-charger*.sh.txt and modem_reads.rs (for, until, while) now counted; ideal-agent's own 0 of 2. Tests shell_logic::tests::the_hidden_forms_are_read (with the review's cases). Gap left: shell-logic-changed-files.
 
 About
 : practices
@@ -2461,6 +2461,25 @@ Note
 
 About
 : land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+
+<a id="shell-logic-changed-files"></a>
+### shell-logic --since reads a script added to an existing file, not only files added
+
+Status
+: open
+
+Note
+: Review of 0.3.136 (2026-12-24): --since reads only files added (diff-filter=A), so a script added to an existing .rs (walleye's modem_reads.rs case) or a loop added to an old .sh goes unreported in review. Next: read changed files too, and judge what the change adds (the literals or lines new since REF), so an old debt is said but does not fail.
+
+About
+: practices
 
 Opened
 : 2026-12-24

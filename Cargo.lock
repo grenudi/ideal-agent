@@ -266,7 +266,7 @@ dependencies = [
 
 [[package]]
 name = "ideal-agent"
-version = "0.3.135"
+version = "0.3.136"
 dependencies = [
  "anyhow",
  "argenv",
@@ -274,10 +274,12 @@ dependencies = [
  "clojure-reader",
  "jsonschema",
  "libc",
+ "proc-macro2",
  "serde",
  "serde_json",
  "serde_norway",
  "sha2",
+ "syn 2.0.119",
  "toml",
 ]
 

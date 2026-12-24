@@ -359,8 +359,9 @@ pub fn layout_check() -> Result<()> {
     Ok(())
 }
 
-/// Logic in shell, measured in the repository here: every tracked .sh, or with --since only those added since
-/// REF - the latter fails on one that carries logic and is not phone-side.
+/// Logic in shell, measured in the repository here: every tracked file that can carry shell (scripts, scripts kept
+/// as text, awk programs, Rust handing strings to a shell - shell_logic::PATHSPECS), or with --since only those
+/// added since REF - the latter fails on one that carries logic and is not phone-side.
 pub fn shell_logic(given: &Given) -> Result<()> {
     let git = |args: &[&str]| -> Result<String> {
         let o = std::process::Command::new("git").args(args).output()?;
@@ -374,24 +375,28 @@ pub fn shell_logic(given: &Given) -> Result<()> {
     };
     let top = PathBuf::from(git(&["rev-parse", "--show-toplevel"])?.trim());
     let top_s = top.to_string_lossy().into_owned();
-    let listed = match &given.since {
-        Some(since) => git(&[
+    let range = given.since.as_ref().map(|s| format!("{s}...HEAD"));
+    let mut args: Vec<&str> = match &range {
+        Some(r) => vec![
             "-C",
             &top_s,
             "diff",
             "--name-only",
             "--diff-filter=A",
-            &format!("{since}...HEAD"),
+            r,
             "--",
-            "*.sh",
-        ])?,
-        None => git(&["-C", &top_s, "ls-files", "--", "*.sh"])?,
+        ],
+        None => vec!["-C", &top_s, "ls-files", "--"],
     };
+    args.extend(shell_logic::PATHSPECS);
+    let listed = git(&args)?;
     let mut readings = Vec::new();
     for path in listed.lines().filter(|l| !l.is_empty()) {
         let text = std::fs::read_to_string(top.join(path))
             .with_context(|| format!("{path} is listed but cannot be read"))?;
-        readings.push((path.to_string(), shell_logic::read(&text)));
+        if let Some(r) = shell_logic::reading_of(path, &text) {
+            readings.push((path.to_string(), r));
+        }
     }
     for (path, r) in readings.iter().filter(|(_, r)| r.has_logic()) {
         let kind = if r.phone_side { "phone-side" } else { "logic" };
@@ -403,7 +408,7 @@ pub fn shell_logic(given: &Given) -> Result<()> {
         None => String::new(),
     };
     println!(
-        "shell-logic: {logic} of {all} .sh files{scope} carry logic ({phone} of them phone-side) in {}",
+        "shell-logic: {logic} of {all} files that can carry shell{scope} carry logic ({phone} of them phone-side) in {}",
         top.display()
     );
     if given.since.is_some() && logic > phone {
