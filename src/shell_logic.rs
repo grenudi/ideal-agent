@@ -68,6 +68,78 @@ pub fn reading_of(path: &str, text: &str) -> Option<Reading> {
     None
 }
 
+/// A file a change added or changed: its path now, and the path whose text it is judged against - itself when
+/// modified, its old path when renamed, none when it is judged whole (added, or its type changed).
+#[derive(Debug, PartialEq, Eq)]
+pub struct Change {
+    pub path: String,
+    pub before: Option<String>,
+}
+
+/// The changes in `git diff --name-status -z -M --diff-filter=AMRT` output, read as git wrote them (NUL
+/// between fields, a rename's score followed by both paths), so no name is quoted or split.
+pub fn changes(z: &str) -> Vec<Change> {
+    let mut fields = z.split('\0').filter(|f| !f.is_empty());
+    let mut all = Vec::new();
+    while let Some(status) = fields.next() {
+        let Some(first) = fields.next() else { break };
+        let change = match status.chars().next() {
+            Some('R') => match fields.next() {
+                Some(now) => Change {
+                    path: now.into(),
+                    before: Some(first.into()),
+                },
+                None => break,
+            },
+            Some('M') => Change {
+                path: first.into(),
+                before: Some(first.into()),
+            },
+            _ => Change {
+                path: first.into(),
+                before: None,
+            },
+        };
+        all.push(change);
+    }
+    all
+}
+
+/// The paths in `git ls-files -z` output.
+pub fn files(z: &str) -> Vec<String> {
+    z.split('\0')
+        .filter(|f| !f.is_empty())
+        .map(String::from)
+        .collect()
+}
+
+/// What a change to a file adds, read as `reading_of` reads a whole file, or None when it is no shell at all
+/// (backlog shell-logic-changed-files): a marker the file now holds more times than before - in a script's text, in
+/// Rust's script literals - so a second loop like an old one is new, and an old loop's line edited is not; an awk
+/// program only changed was logic before, so it adds none.
+pub fn added_reading(path: &str, before: &str, now: &str) -> Option<Reading> {
+    let mut r = reading_of(path, now)?;
+    r.markers.clear();
+    if path.ends_with(".awk") {
+        return Some(r);
+    }
+    let text = |t: &str| {
+        if path.ends_with(".rs") {
+            rust_scripts(t).join("\n")
+        } else {
+            t.to_string()
+        }
+    };
+    let mut ignored = false;
+    let was = counted(&text(before), &mut ignored);
+    for (m, n) in counted(&text(now), &mut ignored) {
+        if was.iter().find(|(k, _)| *k == m).map_or(0, |(_, c)| *c) < n {
+            r.markers.push(m);
+        }
+    }
+    Some(r)
+}
+
 /// The scripts in Rust source, read by Rust's own parser (syn): every string literal outside `#[cfg(test)]` and
 /// `#[test]` items, kept when it holds a shell control structure (a loop's `do`/`done`, an if's `then`/`fi`, after
 /// `;` or a newline) - wherever it goes, `sh -c` or a phone's shell over a pty - or, in a file that names a shell
@@ -150,30 +222,40 @@ fn rust_scripts(text: &str) -> Vec<String> {
 /// The markers in a script's text.
 pub fn read(text: &str) -> Reading {
     let mut r = Reading::default();
+    for (m, _) in counted(text, &mut r.phone_side) {
+        r.markers.push(m);
+    }
+    r
+}
+
+/// The markers in a script's text, each with how many times it stands, in the order met.
+fn counted(text: &str, phone_side: &mut bool) -> Vec<(&'static str, usize)> {
+    let mut all: Vec<(&'static str, usize)> = Vec::new();
     for line in text.lines() {
         let t = line.trim();
         if t == PHONE_SIDE {
-            r.phone_side = true;
+            *phone_side = true;
         }
         if t.starts_with('#') {
             continue;
         }
         for piece in t.split([';', '|', '&', '(', '{', '`']) {
             if let Some(m) = marker(piece, t) {
-                if !r.markers.contains(&m) {
-                    r.markers.push(m);
+                match all.iter_mut().find(|(k, _)| *k == m) {
+                    Some((_, n)) => *n += 1,
+                    None => all.push((m, 1)),
                 }
             }
         }
     }
-    r
+    all
 }
 
 /// The marker a piece of a line opens with, if any; `line` is the whole line, for a function's `NAME() {`.
 fn marker(piece: &str, line: &str) -> Option<&'static str> {
     let mut words = piece.split_whitespace().peekable();
     while let Some(w) = words.peek() {
-        if matches!(*w, "do" | "then" | "else" | "!" | "time") {
+        if matches!(*w, "do" | "then" | "else" | "if" | "elif" | "!" | "time") {
             words.next();
         } else {
             break;
@@ -328,5 +410,89 @@ mod tests {
             ("b.sh".to_string(), read("echo hi\n")),
         ];
         assert_eq!(summary(&all), (2, 1, 1));
+    }
+
+    /// git's list read as git wrote it (-z): a rename keeps its old path, a type change and odd names come whole.
+    #[test]
+    fn gits_list_is_read_whole() {
+        let z = "M\0a.sh\0R100\0ren.sh\0sub/ren.sh\0T\0link.sh\0A\0we ird \u{e9}\t.sh\0";
+        let got = changes(z);
+        assert_eq!(
+            got,
+            vec![
+                Change {
+                    path: "a.sh".into(),
+                    before: Some("a.sh".into())
+                },
+                Change {
+                    path: "sub/ren.sh".into(),
+                    before: Some("ren.sh".into())
+                },
+                Change {
+                    path: "link.sh".into(),
+                    before: None
+                },
+                Change {
+                    path: "we ird \u{e9}\t.sh".into(),
+                    before: None
+                },
+            ]
+        );
+        assert_eq!(
+            files("x.sh\0y z.rs\0"),
+            vec!["x.sh".to_string(), "y z.rs".to_string()]
+        );
+    }
+
+    /// The command an `if` or `elif` runs is a command like any other (a condition rewritten as `&&` adds none).
+    #[test]
+    fn an_if_condition_is_a_command() {
+        assert_eq!(read("if jq -e . f; then :; fi\n").markers, vec!["jq"]);
+        let r = added_reading("c.sh", "if jq -e . f; then :; fi\n", "jq -e . f && :\n").unwrap();
+        assert!(!r.has_logic());
+    }
+
+    /// A changed file is judged by what the change adds (backlog shell-logic-changed-files): a loop added to an old
+    /// script or a script literal added to old Rust is new logic; logic the file had before is old debt, said, not
+    /// failed; an awk program only changed was logic before.
+    #[test]
+    fn a_changed_file_is_judged_by_what_it_adds() {
+        let old_sh = "echo a\nfor f in *; do echo $f; done\n";
+        assert!(!added_reading("x.sh", old_sh, &format!("{old_sh}echo b\n"))
+            .unwrap()
+            .has_logic());
+        let r = added_reading(
+            "x.sh",
+            "echo a\n",
+            "echo a\nwhile read l; do echo $l; done < f\n",
+        )
+        .unwrap();
+        assert_eq!(r.markers, vec!["while"]);
+        // a second loop of a kind the file already had is still new
+        let r = added_reading(
+            "x.sh",
+            old_sh,
+            &format!("{old_sh}for g in a b; do echo $g; done\n"),
+        )
+        .unwrap();
+        assert_eq!(r.markers, vec!["for"]);
+        // an old loop's own line edited adds none
+        let edited = "echo a\nfor f in *.txt; do echo $f; done\n";
+        assert!(!added_reading("x.sh", old_sh, edited).unwrap().has_logic());
+        let old_rs = "fn a() { let _ = \"echo hi\"; }\n";
+        let new_rs =
+            "fn a() { let _ = \"echo hi\"; let _ = \"for x in a b; do echo $x; done\"; }\n";
+        assert_eq!(
+            added_reading("src/m.rs", old_rs, new_rs).unwrap().markers,
+            vec!["for"]
+        );
+        assert!(
+            added_reading("src/m.rs", new_rs, &format!("{new_rs}fn b() {{}}\n"))
+                .is_none_or(|r| !r.has_logic())
+        );
+        assert!(!added_reading("p.awk", "{ print $1 }\n", "{ print $2 }\n")
+            .unwrap()
+            .has_logic());
+        assert!(added_reading("README.md", "", "for").is_none());
     }
 }

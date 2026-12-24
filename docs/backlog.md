@@ -2086,16 +2086,10 @@ Needs
 ### Lab data lands without its pages rendered: tad render on a fresh origin/main rewrites pages beyond the change
 
 Status
-: open
+: done
 
 Note
 : Read 2026-12-24 (a researcher, origin/main of google-walleye-lab 15492c2e and surya-lab f18d76b): nobody lands data wrongly - every landing went through land (Landed-by on all). No landing has made the pages since tad dropped render (tad-engine 2ca215a, #142, 2026-12-11, decision 2026-12-11-tad-drops-render): both labs pin tad 0.19.1 (bin/install-tad.sh:5, #1968), which has no render; their land-regen is only canon (walleye Makefile:21, surya Makefile:14); land runs land-regen only on a rebase (src/land/regen.rs:134-151) and the stale-tree check passes docs/*.md over in a land-regen base (guards.rs:231-234). The pages, still headed 'Generated from data/ by tad', move only when a session runs an old tad by hand (~/.local/bin/tad is 0.13.0 since 2026-12-23 16:11, by what not known yet) - then one diff carries everyone's backlog (walleye #2229: 92 lines of backlog.md and 145 of research.md for one row). Today walleye's render moves 7 pages (+274 -37); surya's none. Ways: retire the pages (tad q/view; Takes-out lines, READMEs fixed); write the ones people need as composed pages (land-regen runs ikb compose, compose --check in CI; ikb #230 may lean this way); land always running land-regen alone fixes nothing while it is canon; keeping tad 0.13 for render goes against the decision. ideal-agent's own pages: ideal-agent-drops-render.
-
-Waits
-: the lane owners' choice for their pages, through the Top
-
-Waits kind
-: none
 
 About
 : land
@@ -2105,6 +2099,9 @@ Opened
 
 Needs
 : build
+
+Proof
+: handed: idealkb's owner makes it for every base (the Top, 2026-12-24)
 
 
 <a id="runs-land-unnamed"></a>
@@ -2269,6 +2266,12 @@ Status
 
 Note
 : tad dropped render (tad-engine 2026-12-11-tad-drops-render); ikb's own table pages went (its #177). ideal-agent still renders docs/*.md with the pinned tad 0.6.0 and land settles them on a rebase (regen.rs). Next: weigh what reads docs/*.md here (people on GitHub; the generated-page rule in land and the stale-tree check), then drop or replace them (composed pages), and move the tad pin.
+
+Waits
+: idealkb's way for every base: pages nobody is led to go, the few people read composed in land-regen and checked in CI (the Top, 2026-12-24)
+
+Waits kind
+: none
 
 About
 : ideal-agent
@@ -2479,10 +2482,10 @@ Needs
 ### shell-logic --since reads a script added to an existing file, not only files added
 
 Status
-: open
+: done
 
 Note
-: Review of 0.3.136 (2026-12-24): --since reads only files added (diff-filter=A), so a script added to an existing .rs (walleye's modem_reads.rs case) or a loop added to an old .sh goes unreported in review. Next: read changed files too, and judge what the change adds (the literals or lines new since REF), so an old debt is said but does not fail.
+: Review of 0.3.136 (2026-12-24): --since read only files added (diff-filter=A), so a script added to an existing .rs (walleye's modem_reads.rs case) or a loop added to an old .sh went unreported. 0.3.143: --since reads the files added or changed since where REF parted from HEAD; a changed file is judged by what the change adds - a marker (a loop, a function, sed, awk, jq) it now holds more times than before, in a script's text or in Rust's script literals - so a second loop like an old one is new and an old loop's own line edited is not; an awk program only changed adds none. Logic a changed file carried before is said ('old logic PATH'), never failed. The programmer and patrol cards and write-code-by-the-canon and drift-round say so. Live on a scratch repo: 0.3.142 saw 0 files; the new build named the loop added to a.sh (exit 1) and old.sh's loop as old.
 
 About
 : practices
@@ -2492,6 +2495,9 @@ Opened
 
 Needs
 : build
+
+Proof
+: shell_logic::tests::a_changed_file_is_judged_by_what_it_adds, gits_list_is_read_whole, an_if_condition_is_a_command; live on a scratch repo: a pure rename and an if rewritten as && are old, a name with é and a tab is read, a symlink replaced by a loop fails
 
 
 <a id="guard-quoted-redirect"></a>

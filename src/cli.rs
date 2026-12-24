@@ -373,8 +373,8 @@ pub fn layout_check() -> Result<()> {
 }
 
 /// Logic in shell, measured in the repository here: every tracked file that can carry shell (scripts, scripts kept
-/// as text, awk programs, Rust handing strings to a shell - shell_logic::PATHSPECS), or with --since only those
-/// added since REF - the latter fails on one that carries logic and is not phone-side.
+/// as text, awk programs, Rust handing strings to a shell - shell_logic::PATHSPECS), or with --since those added or
+/// changed since REF, a changed one by what it adds - the latter fails on one that adds logic and is not phone-side.
 pub fn shell_logic(given: &Given) -> Result<()> {
     let git = |args: &[&str]| -> Result<String> {
         let o = std::process::Command::new("git").args(args).output()?;
@@ -388,26 +388,64 @@ pub fn shell_logic(given: &Given) -> Result<()> {
     };
     let top = PathBuf::from(git(&["rev-parse", "--show-toplevel"])?.trim());
     let top_s = top.to_string_lossy().into_owned();
-    let range = given.since.as_ref().map(|s| format!("{s}...HEAD"));
-    let mut args: Vec<&str> = match &range {
-        Some(r) => vec![
+    // with --since: the files added, changed, renamed or retyped since where REF parted from HEAD; a changed or
+    // renamed one is judged by what the change adds, against its text there (backlog shell-logic-changed-files)
+    let base = match &given.since {
+        Some(s) => Some(
+            git(&["-C", &top_s, "merge-base", s, "HEAD"])?
+                .trim()
+                .to_string(),
+        ),
+        None => None,
+    };
+    let mut args: Vec<&str> = match &base {
+        Some(b) => vec![
             "-C",
             &top_s,
             "diff",
-            "--name-only",
-            "--diff-filter=A",
-            r,
+            "--name-status",
+            "-z",
+            "-M",
+            "--diff-filter=AMRT",
+            b,
+            "HEAD",
             "--",
         ],
-        None => vec!["-C", &top_s, "ls-files", "--"],
+        None => vec!["-C", &top_s, "ls-files", "-z", "--"],
     };
     args.extend(shell_logic::PATHSPECS);
     let listed = git(&args)?;
+    let listed: Vec<shell_logic::Change> = match &base {
+        Some(_) => shell_logic::changes(&listed),
+        None => shell_logic::files(&listed)
+            .into_iter()
+            .map(|path| shell_logic::Change { path, before: None })
+            .collect(),
+    };
     let mut readings = Vec::new();
-    for path in listed.lines().filter(|l| !l.is_empty()) {
+    let mut old_debt = Vec::new();
+    for change in &listed {
+        let path = change.path.as_str();
         let text = std::fs::read_to_string(top.join(path))
             .with_context(|| format!("{path} is listed but cannot be read"))?;
-        if let Some(r) = shell_logic::reading_of(path, &text) {
+        let before = match (&base, &change.before) {
+            (Some(b), Some(was)) => {
+                let before = git(&["-C", &top_s, "show", &format!("{b}:{was}")])?;
+                // a file that was no shell before (notes.txt renamed to x.sh) is read whole
+                shell_logic::reading_of(was, &before).map(|r| (before, r))
+            }
+            _ => None,
+        };
+        let reading = match before {
+            Some((before, was)) => {
+                if was.has_logic() {
+                    old_debt.push(path.to_string());
+                }
+                shell_logic::added_reading(path, &before, &text)
+            }
+            None => shell_logic::reading_of(path, &text),
+        };
+        if let Some(r) = reading {
             readings.push((path.to_string(), r));
         }
     }
@@ -415,9 +453,16 @@ pub fn shell_logic(given: &Given) -> Result<()> {
         let kind = if r.phone_side { "phone-side" } else { "logic" };
         println!("{kind} {path}: {}", r.markers.join(", "));
     }
+    // logic a changed file had before: said, never failed for what it had
+    for path in &old_debt {
+        println!(
+            "old logic {path}: had logic before {}",
+            given.since.as_deref().unwrap_or("")
+        );
+    }
     let (all, logic, phone) = shell_logic::summary(&readings);
     let scope = match &given.since {
-        Some(since) => format!(" added since {since}"),
+        Some(since) => format!(" added or changed since {since} (judged by what each change adds)"),
         None => String::new(),
     };
     println!(
@@ -426,7 +471,7 @@ pub fn shell_logic(given: &Given) -> Result<()> {
     );
     if given.since.is_some() && logic > phone {
         eprintln!(
-            "shell-logic: {} new script(s) carry logic in shell: logic is Rust, and a relation a tool models is asked of it (practice 21)",
+            "shell-logic: {} file(s) add logic in shell: logic is Rust, and a relation a tool models is asked of it (practice 21)",
             logic - phone
         );
         std::process::exit(1);

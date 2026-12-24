@@ -13,7 +13,7 @@ What agents landed in
   the past 24 hours against the ways - practices, role cards, skills, recorded decisions (the author, 2026-12-02;
   decision 2026-12-02-drift-round-is-a-patrol-round). In a worktree of each place's main, REF the last commit
   before the day (`git rev-list -1 --before='24 hours ago' origin/main`), one row per place of counts:
-  landings (`git rev-list --count REF..origin/main`), new .sh with logic (`ideal-agent shell-logic --since REF`),
+  landings (`git rev-list --count REF..origin/main`), logic added to scripts, new or changed (`ideal-agent shell-logic --since REF`),
   new .py (`git diff --name-only --diff-filter=A REF origin/main -- '*.py'`), landings by another role
   (`scripts/who-lands PLACE '24 hours ago'`), and changed instructions that copy a base or name a retired route
   (`scripts/overlay-check` on an agent folder and `scripts/route-check` on the AGENTS.md, briefs and skills the day

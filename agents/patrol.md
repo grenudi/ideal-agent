@@ -31,7 +31,7 @@ record what you see as signs on the backlog, for the owner of each to answer.
 - **Reads the workarounds**: `scripts/workarounds --base BASE` over the domain's places - a `WORKAROUND(ID)` whose
   upstream item has landed or is not known is due; a workaround with no marker found by a fix is a sign too.
 - **Measures logic in shell**: `ideal-agent shell-logic --since REF` in a worktree of each lane's main, REF its
-  main at the last round - the new .sh files that carry logic, by lane; one is a sign for the lane and its
+  main at the last round - the scripts added or changed that add logic, by lane; one is a sign for the lane and its
   coordinator (practice 21; finding agents-route-around-the-model), the whole share read as the trend.
 - **Counts the IDE's use**: `ideal-agent ide-use --days N`, N the days since the last round - each session that
   worked on Rust, its calls to rust-ide-one's bridge against its .rs changes by shell and its text searches on
