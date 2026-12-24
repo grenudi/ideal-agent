@@ -2527,3 +2527,25 @@ Needs
 
 Proof
 : shell::tests::redirections_are_told_from_quoted_words_by_the_parse; guard::tests::a_loose_file_under_projects_is_refused_where_the_parse_sees_it; old-and-new run: 0.3.137, 0.3.138 and 0.3.139 on 14 cases in ~/Projects - only the quoted jq, quoted awk and escaped > changed from 0.3.137
+
+
+<a id="land-keeps-commits"></a>
+### land --keep-commits lands a branch's commits as they are, the checks once on the final tree
+
+Status
+: done
+
+Note
+: lab-tools' owner, 2026-12-24 (the Top: lab-tools' landing is today's weakest link - 13 read commits waiting, ~30 min each). 0.3.140: land --keep-commits (local route) lands a branch's commits each as it is: a merge in the range refused; rebased on main once when behind (a conflict refuses, the rebase undone); the checks once on the checked head's tree; the last commit made again from that head by commit-tree - same tree, parent, author and date, never the index or a HEAD moved since - with Checked-tree, Checked-with and Landed-by by git interpret-trailers (--no-divider, replaced if there); main fast-forwarded; a release PR waited for. Every title held to the conventional rule and the range to the stale-tree and revert guards before the push. GitHub's route refuses the flag. Review findings (staged work landing, a commit made during the check, a merge dropped, trailers past ---) fixed and tested. Test local::kept_commits_land_as_they_are.
+
+About
+: land
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 5

@@ -245,6 +245,7 @@ fn land_pr(dir: &Path, pr: &ReleasePr, o: &Options, route: Route) -> Result<(), 
                 &o.landed_by,
                 &o.rust_dist,
                 false,
+                false,
             )?;
         }
     }

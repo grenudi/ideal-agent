@@ -250,6 +250,10 @@ const CASES: &[Case] = &[
         local::main_moves_to_the_checked_squash,
     ),
     (
+        "local::kept_commits_land_as_they_are",
+        local::kept_commits_land_as_they_are,
+    ),
+    (
         "local::main_moving_under_the_merge_is_rebased_on_once",
         local::main_moving_under_the_merge_is_rebased_on_once,
     ),

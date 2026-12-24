@@ -492,6 +492,15 @@ contract! {
         summary:     "Rust's dist server the local route fetches a pinned toolchain from when the installed rustc is not the pin (default https://static.rust-lang.org; a file:// URL for a mirror)",
         ..Input::EMPTY
     };
+    /// Whether land keeps the branch's commits as they are.
+    LAND_KEEP_COMMITS: String, Command = Input {
+        key:         "keep_commits",
+        ty:          Type::Bool,
+        subcommands: &[Command::Land],
+        arg:         Some(Arg::long("keep-commits")),
+        summary:     "Land the branch's commits each as it is - title, body, trailers - not one squash: main fast-forwards to them (the branch rebased on main first when it is behind), the checks run once on the final tree, every title is held to the conventional rule, and Checked-tree, Checked-with and Landed-by go on the last commit. The local route only, for now",
+        ..Input::EMPTY
+    };
     /// Whether land only says its version.
     LAND_VERSION: String, Command = Input {
         key:         "show_version",

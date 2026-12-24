@@ -96,6 +96,8 @@ pub struct Options {
     pub show_cache: bool,
     /// --version: say the version land runs, and land nothing.
     pub show_version: bool,
+    /// --keep-commits: the branch's commits land each as it is, main fast-forwarded to them (the local route).
+    pub keep_commits: bool,
     /// Cargo's home, where `cargo login` keeps the crates.io token (credentials.toml).
     pub cargo_home: PathBuf,
     /// Whether a crates.io token is here - CARGO_REGISTRY_TOKEN set, or cargo's credentials.toml there; its value is
@@ -153,6 +155,9 @@ pub fn land(o: &Options) -> Result<(), Stop> {
             });
         }
         let route = route_of(dir, o.route)?;
+        if o.keep_commits && route == Route::Github {
+            return Err(Stop::refuse("land: --keep-commits is the local route's for now (land --route local, or git config land.route local); GitHub's route squashes - nothing pushed"));
+        }
         proc::git(dir, &["fetch", "-q", "origin", &main]);
         regen::rebase(dir, o.regen)?;
         guards::record_manual(dir, &b, &o.manual)?;
@@ -181,8 +186,15 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                 (None, None)
             }
             Route::Local => {
-                let (landed, used) =
-                    local::land(dir, &b, &pr, &o.landed_by, &o.rust_dist, o.regen)?;
+                let (landed, used) = local::land(
+                    dir,
+                    &b,
+                    &pr,
+                    &o.landed_by,
+                    &o.rust_dist,
+                    o.regen,
+                    o.keep_commits,
+                )?;
                 (Some(landed), Some(used))
             }
         };
@@ -273,8 +285,12 @@ fn land_release(dir: &Path, o: &Options) -> Result<(), Stop> {
     }
     let _releasing = running::claim_release(dir, wait)?;
     let last = proc::git_says(dir, &["log", "-1", "--format=%s"]);
+    // with the commits kept, any of them may be the one release-plz releases, not only the last: wait for its PR
     let tries = if !o.release_only
-        && (last.starts_with("feat") || last.starts_with("fix") || last.contains("!:"))
+        && (o.keep_commits
+            || last.starts_with("feat")
+            || last.starts_with("fix")
+            || last.contains("!:"))
     {
         18
     } else {

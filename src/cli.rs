@@ -1073,6 +1073,7 @@ pub fn land() -> Result<()> {
         cache,
         show_cache: get(&Contract::LAND_CACHE).is_some_and(|v| v == "true"),
         show_version: get(&Contract::LAND_VERSION).is_some_and(|v| v == "true"),
+        keep_commits: get(&Contract::LAND_KEEP_COMMITS).is_some_and(|v| v == "true"),
         cargo_home,
         registry_token,
     };

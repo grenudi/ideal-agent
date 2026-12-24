@@ -63,6 +63,150 @@ fn trailer(r: &Repo, key: &str) -> String {
     v.lines().next().unwrap_or("").to_string()
 }
 
+/// `land --keep-commits` (backlog land-keeps-commits; lab-tools' owner, 2026-12-24): a branch of two commits, each with
+/// its own conventional title, lands as those two commits - not one squash - main fast-forwarded to them, the checks
+/// run once, the trailers on the last; the first commit's message is as it was. The GitHub route refuses the flag.
+pub fn kept_commits_land_as_they_are() {
+    let world = local_world();
+    let (r, _o) = scenario(&world, "keep", "true");
+    commit_file(&r.w, "b", "b\n", "fix(b): the second change");
+    let l = land(
+        &world,
+        &r,
+        "keep",
+        &["--route", "local", "--keep-commits"],
+        None,
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    let titles = git(&r.bare, &["log", "-2", "--format=%s", "refs/heads/main"]);
+    assert_eq!(
+        titles.lines().collect::<Vec<_>>(),
+        ["fix(b): the second change", "feat: a"],
+        "the commits were not kept: {}",
+        l.all()
+    );
+    assert!(
+        !trailer(&r, "Checked-tree").is_empty() && !trailer(&r, "Checked-with").is_empty(),
+        "the last commit carries no Checked trailers"
+    );
+    assert_eq!(
+        trailer(&r, "Landed-by"),
+        "tester.abc123",
+        "no Landed-by on the last"
+    );
+    let first = git(&r.bare, &["log", "-1", "--format=%B", "refs/heads/main~1"]);
+    assert!(
+        !first.contains("Checked-tree"),
+        "the first commit was changed: {first}"
+    );
+    assert!(
+        l.said(&["2 commit(s) kept as they are"]),
+        "not said: {}",
+        l.all()
+    );
+
+    // behind main: rebased, its commits still kept, main fast-forwarded past the other hand's
+    let world = local_world();
+    let (r, o) = scenario(&world, "keep-behind", "true");
+    commit_file(&r.w, "b", "b\n", "fix(b): the second change");
+    main_gains(&o, "c");
+    let l = land(
+        &world,
+        &r,
+        "keep-behind",
+        &["--route", "local", "--keep-commits"],
+        None,
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        l.said(&["is behind origin/main - rebasing it, its commits kept"]),
+        "{}",
+        l.all()
+    );
+    let titles = git(&r.bare, &["log", "-3", "--format=%s", "refs/heads/main"]);
+    assert_eq!(
+        titles.lines().collect::<Vec<_>>(),
+        ["fix(b): the second change", "feat: a", "chore: c"],
+        "not kept on top of main: {}",
+        l.all()
+    );
+
+    // the review's cases (2026-12-24): staged work never lands; a merge in the range is refused; a body with a
+    // `---` line still carries its trailers as trailers
+    let world = local_world();
+    let (r, _o) = scenario(&world, "keep-staged", "true");
+    write(&r.w.join("staged"), "not committed\n");
+    git(&r.w, &["add", "staged"]);
+    let l = land(
+        &world,
+        &r,
+        "keep-staged",
+        &["--route", "local", "--keep-commits"],
+        None,
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    let files = git(
+        &r.bare,
+        &["ls-tree", "--name-only", "-r", "refs/heads/main"],
+    );
+    assert!(
+        !files.lines().any(|f| f == "staged"),
+        "staged work landed: {files}"
+    );
+
+    let world = local_world();
+    let (r, _o) = scenario(&world, "keep-merge", "true");
+    git(&r.w, &["checkout", "-q", "-b", "side"]);
+    commit_file(&r.w, "side", "s\n", "feat: side");
+    git(&r.w, &["checkout", "-q", "keep-merge"]);
+    git(
+        &r.w,
+        &["merge", "-q", "--no-ff", "-m", "chore: merge side", "side"],
+    );
+    let l = land(
+        &world,
+        &r,
+        "keep-merge",
+        &["--route", "local", "--keep-commits"],
+        None,
+    );
+    assert_ne!(l.rc, 0, "a merge landed with --keep-commits");
+    assert!(l.said(&["holds a merge commit"]), "{}", l.all());
+
+    let world = local_world();
+    let (r, _o) = scenario(&world, "keep-divider", "true");
+    commit_file(&r.w, "d", "d\n", "docs: d\n\nbefore\n---\nafter");
+    let l = land(
+        &world,
+        &r,
+        "keep-divider",
+        &["--route", "local", "--keep-commits"],
+        None,
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        !trailer(&r, "Checked-tree").is_empty(),
+        "the trailers are not read as trailers past a ---"
+    );
+
+    // GitHub's route squashes: the flag is refused there, before any push
+    let world = local_world();
+    let (r, _o) = scenario(&world, "keep-gh", "true");
+    let l = land(
+        &world,
+        &r,
+        "keep-gh",
+        &["--route", "github", "--keep-commits"],
+        None,
+    );
+    assert_ne!(l.rc, 0, "land kept commits on GitHub's route");
+    assert!(
+        l.said(&["--keep-commits is the local route's for now"]),
+        "{}",
+        l.all()
+    );
+}
+
 /// Main moves between land's rebase and its merge (backlog land-rebases-on-a-race): another hand records a row and
 /// regenerates the page, so the branch's squash conflicts with main in rows and page. In a repository that declares
 /// `make land-regen`, land rebases once more itself - settling both - and lands, rather than sending the session to

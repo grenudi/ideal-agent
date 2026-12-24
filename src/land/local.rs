@@ -256,6 +256,114 @@ fn check(dir: &Path, candidate: &str, tree: &str, dist: &str) -> Result<Checked,
     Ok(Checked { with, used })
 }
 
+/// The branch's commits kept as they are (backlog land-keeps-commits; lab-tools' owner, 2026-12-24: commits each read
+/// and reviewed, in different crates, ride together under their own titles, which release-plz needs per crate). The
+/// branch is on main's tip - rebased once when it is behind, a conflict refusing - so main fast-forwards to it; a
+/// merge in the range is refused (a rebase would drop its own change). The checks run once on the checked head's
+/// tree; its last commit is made again from that head - never from the index or a HEAD moved since - by
+/// `commit-tree` with the same tree, parent, author and date, its message carrying Checked-tree, Checked-with and
+/// Landed-by (replaced if a landing before put them). Every title was held to the conventional rule, and the range
+/// to the stale-tree and revert guards, before the push. The landed commit and what was checked.
+fn keep(
+    dir: &Path,
+    b: &str,
+    trunk: &str,
+    head: &mut String,
+    landed_by: &str,
+    dist: &str,
+) -> Result<(String, Checked), Stop> {
+    let om = format!("origin/{trunk}");
+    if !git_says(dir, &["rev-list", "--merges", &format!("{om}..HEAD")]).is_empty() {
+        return Err(Stop::refuse(format!("land: {b} holds a merge commit - --keep-commits lands a line of commits (a rebase would drop a merge's own change); rebase it into one, or land without --keep-commits; nothing landed")));
+    }
+    if !git(dir, &["merge-base", "--is-ancestor", &om, "HEAD"]).ok {
+        if !git_says(dir, &["status", "--porcelain"]).is_empty() {
+            return Err(Stop::refuse(format!("land: {b} is behind {om} and the tree holds uncommitted work - commit or set it aside, and land again; nothing landed")));
+        }
+        println!("land: {b} is behind {om} - rebasing it, its commits kept");
+        if !git(dir, &["rebase", "-q", &om]).ok {
+            git(dir, &["rebase", "--abort"]);
+            return Err(Stop::refuse(format!("land: {b} conflicts with {om} - the rebase is undone; rebase it by hand and land again (the branch is pushed and its pull request open; nothing landed)")));
+        }
+        github::push_branch(dir, b)?;
+        *head = git_says(dir, &["rev-parse", "HEAD"]);
+    }
+    let h = head.clone();
+    let tree = git_says(dir, &["rev-parse", &format!("{h}^{{tree}}")]);
+    let checked = check(dir, &h, &tree, dist)?;
+    // the checked head's last message, its trailers by git's own rule (no `---` divider; a landing's before replaced)
+    let last = git_says(dir, &["log", "-1", "--format=%B", &h]);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let msg_file =
+        std::env::temp_dir().join(format!("land-keep-{}-{nanos}.msg", std::process::id()));
+    let written = std::fs::write(&msg_file, format!("{last}\n")).is_ok()
+        && git(
+            dir,
+            &[
+                "interpret-trailers",
+                "--in-place",
+                "--no-divider",
+                "--if-exists",
+                "replace",
+                "--trailer",
+                &format!("Checked-tree: {tree}"),
+                "--trailer",
+                &format!("Checked-with: {}", checked.with),
+                "--trailer",
+                &format!("Landed-by: {landed_by}"),
+                &msg_file.to_string_lossy(),
+            ],
+        )
+        .ok;
+    let message = std::fs::read_to_string(&msg_file).unwrap_or_default();
+    let _ = std::fs::remove_file(&msg_file);
+    if !written || message.trim().is_empty() {
+        return Err(Stop::refuse(
+            "land: the last commit's trailers could not be written - nothing landed",
+        ));
+    }
+    // the same commit again - its tree, parent, author and date - with the trailers on its message
+    let who = git_says(dir, &["log", "-1", "--format=%an%x00%ae%x00%aI", &h]);
+    let mut who = who.split('\0');
+    let (name, email, date) = (
+        who.next().unwrap_or("").to_string(),
+        who.next().unwrap_or("").to_string(),
+        who.next().unwrap_or("").to_string(),
+    );
+    let parent = git_says(dir, &["rev-parse", &format!("{h}^")]);
+    let o = run_env(
+        "git",
+        &["commit-tree", &tree, "-p", &parent, "-m", &message],
+        dir,
+        &[
+            ("GIT_AUTHOR_NAME", name.as_str()),
+            ("GIT_AUTHOR_EMAIL", email.as_str()),
+            ("GIT_AUTHOR_DATE", date.as_str()),
+        ],
+    );
+    if !o.ok || o.stdout.is_empty() {
+        return Err(Stop::refuse(format!(
+            "land: the last commit could not be made again with its trailers ({}) - nothing landed",
+            oneline(&o.stderr)
+        )));
+    }
+    let landed = o.stdout;
+    // the local branch follows, unless it moved since the check (a commit made meanwhile stays here, unlanded)
+    if !git(
+        dir,
+        &["update-ref", &format!("refs/heads/{b}"), &landed, &h],
+    )
+    .ok
+    {
+        println!("land: {b} moved here during the check - what was checked lands; the commits made since stay on {b} here, not landed");
+    }
+    let n = git_says(dir, &["rev-list", "--count", &format!("{om}..{landed}")]);
+    println!("land: {n} commit(s) kept as they are; the last carries Checked-tree, Checked-with and Landed-by");
+    Ok((landed, checked))
+}
+
 /// The landing's message: the conventional title, the PR's body, who landed it, and what was checked.
 fn message(title: &str, body: &str, tree: &str, with: &str) -> String {
     format!(
@@ -273,6 +381,7 @@ pub fn declares_check(dir: &Path) -> bool {
 /// cache its check used (kept when the cache is pruned after, cache.rs). `regen`: when main moved between land's
 /// rebase and this merge, a repository that declares `make land-regen` is rebased once more here, its records and
 /// pages settled, rather than the session sent to rebase by hand (backlog land-rebases-on-a-race).
+#[allow(clippy::too_many_arguments)]
 pub fn land(
     dir: &Path,
     b: &str,
@@ -280,6 +389,7 @@ pub fn land(
     landed_by: &str,
     dist: &str,
     regen: bool,
+    keep_commits: bool,
 ) -> Result<(String, Vec<PathBuf>), Stop> {
     let _lock = Lock::take(dir)?;
     let trunk = default_branch(dir);
@@ -321,18 +431,23 @@ pub fn land(
             "land: the branch changes nothing on origin/{trunk} - nothing to land"
         )));
     }
-    let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
-    let checked = check(dir, &candidate, &tree, dist)?;
-    let title = github::squash_title(dir, pr).unwrap_or_else(|| {
-        git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
-    });
-    let body = github::squash_body(dir, pr, landed_by);
-    let landed = commit_tree(
-        dir,
-        &tree,
-        &main,
-        &message(&title, &body, &tree, &checked.with),
-    )?;
+    let (landed, checked) = if keep_commits {
+        keep(dir, b, &trunk, &mut head, landed_by, dist)?
+    } else {
+        let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
+        let checked = check(dir, &candidate, &tree, dist)?;
+        let title = github::squash_title(dir, pr).unwrap_or_else(|| {
+            git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
+        });
+        let body = github::squash_body(dir, pr, landed_by);
+        let landed = commit_tree(
+            dir,
+            &tree,
+            &main,
+            &message(&title, &body, &tree, &checked.with),
+        )?;
+        (landed, checked)
+    };
     let lease = format!("--force-with-lease=refs/heads/{b}:{head}");
     let o = git(
         dir,
