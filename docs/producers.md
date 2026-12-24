@@ -108,3 +108,57 @@ Schema
 
 Observed
 : 2026-12-13
+
+
+### Row 7
+
+Data file
+: hooks/hooks.json
+
+Producer
+: anthropics/claude-code
+
+Owner
+: anthropics/claude-code upstream, outside the commons: Claude Code reads a plugin's hooks/hooks.json and publishes no schema for it at a tag (not known yet whether one exists); a file of it in our repositories answers to the repository that keeps it (rust-ide-one's owner b-rio-o; ideal-agent renders its own from src/adapter.rs, tested fresh)
+
+Schema
+: none
+
+Observed
+: 2026-12-24
+
+
+### Row 8
+
+Data file
+: rust-analyzer.toml
+
+Producer
+: rust-lang/rust-analyzer
+
+Owner
+: rust-lang/rust-analyzer upstream, outside the commons: it prints its settings' schema (rust-analyzer --print-config-schema) but publishes none at a tag; rust-ide-one's owner (b-rio-o) holds its files to the printed schema by a test of its own
+
+Schema
+: none
+
+Observed
+: 2026-12-24
+
+
+### Row 9
+
+Data file
+: rust-analyzer-agents.toml
+
+Producer
+: rust-lang/rust-analyzer
+
+Owner
+: rust-lang/rust-analyzer upstream, outside the commons: as rust-analyzer.toml - the printed schema (rust-analyzer --print-config-schema), none at a tag; rust-ide-one's owner (b-rio-o) tests its files against the printed one
+
+Schema
+: none
+
+Observed
+: 2026-12-24
