@@ -1,11 +1,15 @@
 [workspace]
-members = [".", "crates/idea-pins", "crates/shell-reader"]
+members = [".", "crates/idea-pins", "crates/land", "crates/shell-reader"]
 # a bare `cargo test` or `cargo clippy` checks them all, not the root package alone
-default-members = [".", "crates/idea-pins", "crates/shell-reader"]
+default-members = [".", "crates/idea-pins", "crates/land", "crates/shell-reader"]
+
+# the program's and land's one version: one repository, one tag (decision 2026-12-23-land-is-a-tool-alone)
+[workspace.package]
+version = "0.3.145"
 
 [package]
 name = "ideal-agent"
-version = "0.3.144"
+version.workspace = true
 edition = "2021"
 description = "The ideal agent's hooks: the ways held when they are tried - no push to main, no Python - and the practices at the start of every session"
 license = "0BSD"
@@ -26,15 +30,16 @@ harness = false
 anyhow = "1"
 argenv = "0.4"
 argenv-resolve = "0.4"
-clojure-reader = "0.7.2"
 idea-pins = { path = "crates/idea-pins", version = "0.1.0" }
-jsonschema = { version = "0.64", default-features = false }
-libc = "0.2"
-serde = { version = "1", features = ["derive"] }
+land = { path = "crates/land", version = "0.3" }
+serde ={ version = "1", features = ["derive"] }
 serde_json = "1"
 syn = { version = "2", features = ["full", "visit"] }
 proc-macro2 = "1"
 serde_norway = "0.9.42"
 sha2 = "0.11"
 shell-reader = { path = "crates/shell-reader", version = "0.1.0" }
-toml = "1.2.3"
+
+# land's tests stand in for flock(2)
+[dev-dependencies]
+libc = "0.2"

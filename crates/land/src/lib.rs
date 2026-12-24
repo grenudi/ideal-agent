@@ -11,19 +11,29 @@
 //! config, no release-plz workflow) gets its release PR made here, landed by its route, and released from main
 //! (release.rs, decision 2026-12-09-releases-made-locally); a repository whose workflow releases it has the bot's
 //! release PR landed by GitHub's route, as before.
+//!
+//! A crate of its own, had without the rest of ideal-agent (decision 2026-12-23-land-is-a-tool-alone): the
+//! program's `land` command calls it, and its guard and hooks ask it the default branch.
 pub mod cache;
 pub mod github;
 pub mod guards;
 pub mod local;
 pub mod proc;
+pub mod producers;
 pub mod regen;
 pub mod release;
 pub mod running;
+pub mod schemas;
 pub mod toolchain;
 
+pub use idea_pins::{ideas, realises};
 use std::path::{Path, PathBuf};
 
 crate::realises!(crate::ideas::P_07_LAND, "56aa9a62f8aecd8e");
+crate::realises!(
+    crate::ideas::D_2026_12_23_LAND_IS_A_TOOL_ALONE,
+    "8507024b63c74675"
+);
 crate::realises!(
     crate::ideas::D_2026_12_09_LAND_IS_IDEAL_AGENTS_VERB,
     "49a2d651a2a93a7c"

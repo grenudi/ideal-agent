@@ -459,14 +459,13 @@ version = "0.1.0"
 
 [[package]]
 name = "ideal-agent"
-version = "0.3.144"
+version = "0.3.145"
 dependencies = [
  "anyhow",
  "argenv",
  "argenv-resolve",
- "clojure-reader",
  "idea-pins",
- "jsonschema",
+ "land",
  "libc",
  "proc-macro2",
  "serde",
@@ -475,7 +474,6 @@ dependencies = [
  "sha2",
  "shell-reader",
  "syn 2.0.119",
- "toml",
 ]
 
 [[package]]
@@ -569,6 +567,22 @@ dependencies = [
  "num-traits",
  "serde_json",
  "zmij",
+]
+
+[[package]]
+name = "land"
+version = "0.3.145"
+dependencies = [
+ "anyhow",
+ "clojure-reader",
+ "idea-pins",
+ "jsonschema",
+ "libc",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sha2",
+ "toml",
 ]
 
 [[package]]

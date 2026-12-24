@@ -97,7 +97,7 @@ pub fn claude(version: &str) -> Result<Vec<(&'static str, String)>> {
 fn land_shim(version: &str) -> String {
     format!(
         r#"#!/bin/sh
-# land - land the current branch: ideal-agent's `land` (src/land.rs), this version's program, built once from its
+# land - land the current branch: ideal-agent's `land` (crates/land), this version's program, built once from its
 # tag. Rendered by `ideal-agent adapter claude --write`; never edited. `land --help` says what it does and reads.
 # Never run traced (sh -x): a trace of the shell land printed the GitHub token once.
 case $- in *x*) echo "land: refusing to run with tracing on (sh -x, set -x): the trace would print the GitHub token - run it untraced" >&2; exit 2 ;; esac

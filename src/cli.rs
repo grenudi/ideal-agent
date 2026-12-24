@@ -1038,7 +1038,7 @@ fn all_practices(before: &str, text: &str, source: &str) -> String {
     )
 }
 
-/// land: the current branch to main by its route (src/land.rs), its inputs read from the invocation as the
+/// land: the current branch to main by its route (crates/land), its inputs read from the invocation as the
 /// contract declares them. A stop says why and exits with its code; nothing else is printed of it.
 pub fn land() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();

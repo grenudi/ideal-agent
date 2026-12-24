@@ -12,7 +12,7 @@ crate::realises!(
     "39f8498fae9697b0"
 );
 
-pub const BUILT_IN: &str = include_str!("../data/producers.json");
+pub const BUILT_IN: &str = include_str!("../../../data/producers.json");
 
 /// One producer row.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

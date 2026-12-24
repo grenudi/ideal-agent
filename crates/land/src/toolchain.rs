@@ -578,7 +578,7 @@ mod tests {
     /// Cut from https://static.rust-lang.org/dist/channel-rust-1.88.0.toml (sha256 431b7c5c...5449, fetched
     /// 2026-12-09): rustc, cargo, rust-std and rustfmt-preview for x86_64-unknown-linux-gnu, rust-std for
     /// aarch64-unknown-linux-gnu, and the renames rustfmt and clippy.
-    const MANIFEST: &str = include_str!("../../tests/land/channel-rust-1.88.0.cut.toml");
+    const MANIFEST: &str = include_str!("../../../tests/land/channel-rust-1.88.0.cut.toml");
 
     fn ch(s: &str) -> Channel {
         Channel::parse(s).unwrap()

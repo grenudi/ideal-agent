@@ -19,7 +19,7 @@ project's own data; this place keeps only what is general.
 - `skills/` - the methods, one folder per skill (`NAME/SKILL.md`)
 - `hooks/` - `hooks.json`: which of the program's commands each Claude Code hook runs, rendered by the program
 - `src/` - the program (Rust): guard, start and role, practices, prune, layout-check, shell-logic, ide-use, ide-hint, ideas (the ideas pinned in the code), adapter (Claude's manifests rendered)
-- `crates/` - `shell-reader`: a shell line read as the commands it runs, a crate a guard outside this program takes by itself; `idea-pins`: the ideas' stamps and `realises!`, which its crates pin them by
+- `crates/` - `shell-reader`: a shell line read as the commands it runs, a crate a guard outside this program takes by itself; `idea-pins`: the ideas' stamps and `realises!`, which its crates pin them by; `land`: the current branch to main, and the data files' schema check
 - `tests/` - tests of how agents work: a tool agents work through, asked as an agent asks it (the composed IDE's rename)
 - `scripts/` - `agent-env`, the shell every session starts from, and the checks run by hand or by patrol
 - `bin/` - idealkb's generic tools for a base (`install-ikb.sh`)
