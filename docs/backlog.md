@@ -2602,3 +2602,28 @@ Opened
 
 Needs
 : build
+
+
+<a id="red-runs-reach-owner"></a>
+### At a session's start and a turn's end, the hook says in one line the red runs on main of the repositories this session owns, each once
+
+Status
+: open
+
+Note
+: Asked 2026-12-24 by o-lpoco-o (orchestration), on the Top's word: a red run on any repository's main reaches its owner session without anyone remembering to look, and without a model woken to find nothing. The queue is lpoco host's (lab-tools item host-queues-red-runs-for-their-owner): proposed ~/.local/state/lpoco/red-runs.jsonl, one JSON line per red (repository, workflow, run_url, commit, failing_job, owner_title, seen_at), gone when that workflow is green on main again. The hook (SessionStart and Stop) reads it, keeps the entries whose owner_title is this session's own (its AGENTS.md Owner title), says them in one line, and remembers per session what it said (by run id) so each is said once; nothing when there are none, nothing when the file is absent. Form to agree with lab-tools' owner and lab-machine's. Not known yet: how the hook knows this session's own title (the app's title is not in the hook's event; the role's kept Name, or the AGENTS.md Owner of the repository the session works in).
+
+Blocked by
+: land-is-a-tool-alone
+
+About
+: hooks
+
+Opened
+: 2026-12-24
+
+Needs
+: build
+
+Rank
+: 7
