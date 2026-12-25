@@ -4,7 +4,7 @@
 # says what it does and reads.
 # Never run traced (sh -x): a trace of the shell land printed the GitHub token once.
 case $- in *x*) echo "land: refusing to run with tracing on (sh -x, set -x): the trace would print the GitHub token - run it untraced" >&2; exit 2 ;; esac
-v=0.3.150
+v=0.3.151
 bin=${LAND_BIN:-${XDG_DATA_HOME:-$HOME/.local/share}/land/$v/bin/land}
 [ -x "$bin" ] || PATH="$HOME/.cargo/bin:$PATH" cargo install --quiet --locked --git https://github.com/grenudi/ideal-agent --tag "v$v" --root "${bin%/bin/land}" land >&2 || { echo "land: land $v could not be built (cargo install from ideal-agent's tag v$v)" >&2; exit 1; }
 exec "$bin" "$@"

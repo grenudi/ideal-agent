@@ -5,7 +5,7 @@ default-members = [".", "crates/idea-pins", "crates/land", "crates/shell-reader"
 
 # the program's and land's one version: one repository, one tag (decision 2026-12-23-land-is-a-tool-alone)
 [workspace.package]
-version = "0.3.150"
+version = "0.3.151"
 
 [package]
 name = "ideal-agent"
@@ -26,6 +26,7 @@ argenv = "0.4"
 argenv-resolve = "0.4"
 idea-pins = { path = "crates/idea-pins", version = "0.1.0" }
 land = { path = "crates/land", version = "0.3" }
+libc = "0.2"
 serde ={ version = "1", features = ["derive"] }
 serde_json = "1"
 syn = { version = "2", features = ["full", "visit"] }

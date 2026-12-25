@@ -459,13 +459,14 @@ version = "0.1.0"
 
 [[package]]
 name = "ideal-agent"
-version = "0.3.150"
+version = "0.3.151"
 dependencies = [
  "anyhow",
  "argenv",
  "argenv-resolve",
  "idea-pins",
  "land",
+ "libc",
  "proc-macro2",
  "serde",
  "serde_json",
@@ -570,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "land"
-version = "0.3.150"
+version = "0.3.151"
 dependencies = [
  "anyhow",
  "argenv-resolve",

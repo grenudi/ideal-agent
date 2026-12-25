@@ -23,5 +23,6 @@ pub mod shell;
 pub mod shell_logic;
 pub mod start_env;
 pub mod stop;
+pub mod tmpfs_builds;
 pub mod watch;
 pub mod way_back;

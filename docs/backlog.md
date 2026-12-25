@@ -2683,10 +2683,10 @@ Proof
 ### The guard refuses a cargo build whose target dir is on a tmpfs (/tmp), naming $AGENT_BUILD
 
 Status
-: open
+: done
 
 Note
-: The Top, 2026-12-24 (night): /tmp - memory - reached 90 %, swap nearly full, before the phone runs at 00:15; three sessions' builders did it independently, this builder's among them (3.9 GB of cargo targets in its scratchpad: an old-vs-new comparison, a review's guard builds, a 1.88 clippy target). A sentence in a brief will not hold; the guard knows places. Next: the guard refuses cargo (build, test, run, clippy, install, check) whose target dir is on a tmpfs - CARGO_TARGET_DIR or --target-dir under /tmp, or a cargo run in a worktree or copy below /tmp with no target dir set elsewhere - and names $AGENT_BUILD as the place. By the rule for a changed check: old and new guards on the same real lines first (the corpus of 81,861 agent commands).
+: 0.3.151: the guard refuses a cargo build (build, test, run, check, clippy, install, bench, doc, nextest) whose target dir - --target-dir, CARGO_TARGET_DIR on the line or inherited, else the workspace's own - is on a tmpfs by statfs, and names $AGENT_BUILD (src/tmpfs_builds.rs); cargo install --root is let by, as only binaries land there. Old against new on the real commands: only cargo lines newly refused, all into a tmpfs, none freed. Not seen: a target dir set in a cargo config file, and what only the shell knows (a variable set before the line).
 
 About
 : hooks

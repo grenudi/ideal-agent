@@ -19,11 +19,14 @@
 //!     (decision 2026-11-19-roles-act-on-origin-main); `SHARED_CLONE_OK=1` lets a deliberate one through
 //!   - a session started (start_session, hand_off_to_session) under a title that is not the agreed name,
 //!     ABBR--ROLE--DOMAIN--PURPOSE (decision 2026-12-09-names-held-before-start)
+//!   - a cargo command that builds into a tmpfs, the machine's memory (`tmpfs_builds`; backlog item
+//!     builds-never-on-tmpfs)
 //!
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
 use crate::land::proc::default_branch_here;
-use crate::shell::{fish, read, unwrapped, Simple, Unread};
+use crate::shell::{fish, is_assignment, read, unwrapped, Simple, Unread};
+use crate::tmpfs_builds::{on_tmpfs, Builds, Vars};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -55,6 +58,12 @@ pub fn hook(input: &str) -> Option<String> {
                 &shared_main,
                 &behind,
                 &loose_in_projects,
+                &Builds {
+                    tmpfs: &on_tmpfs,
+                    inherited: Vars::inherited(std::env::vars_os().filter_map(|(name, value)| {
+                        Some((name.into_string().ok()?, value.into_string().ok()?))
+                    })),
+                },
             )
             // last, so a graver refusal is never hidden behind it
             .or_else(|| {
@@ -182,7 +191,7 @@ pub fn worktree_home() -> PathBuf {
 
 /// A word as the shell would give it for a path: `~`, `~/`, `$HOME` and `${HOME}` expanded; a relative path
 /// joined to where the command runs; any other variable left as it is.
-fn expand_path(word: &str, here: &Path) -> PathBuf {
+pub(crate) fn expand_path(word: &str, here: &Path) -> PathBuf {
     let home = std::env::var("HOME").unwrap_or_default();
     let w = if word == "~" || word == "$HOME" || word == "${HOME}" {
         home.clone()
@@ -397,14 +406,16 @@ pub fn refused(
     shared: &dyn Fn(&Path) -> bool,
     behind: &dyn Fn(&Path) -> Option<(PathBuf, u32)>,
     loose: &dyn Fn(&Path) -> bool,
+    builds: &Builds,
 ) -> Option<String> {
     let asks = Asks {
         branch_of,
         shared,
         behind,
         loose,
+        builds,
     };
-    asks.line(command, cwd)
+    asks.line(command, cwd, builds.inherited.clone())
 }
 
 /// What the guard asks of the machine.
@@ -413,54 +424,65 @@ struct Asks<'a> {
     shared: &'a dyn Fn(&Path) -> bool,
     behind: &'a dyn Fn(&Path) -> Option<(PathBuf, u32)>,
     loose: &'a dyn Fn(&Path) -> bool,
+    builds: &'a Builds<'a>,
 }
 
-/// Where a shell is: a subshell starts where the shell that holds it stands, and keeps its moves to itself.
-fn stands(dirs: &mut [Option<PathBuf>], scopes: &[usize], scope: usize) -> PathBuf {
+/// What a shell has - where it is, its variables: a subshell starts with what the shell that holds it has, and
+/// keeps its changes to itself.
+fn of_shell<'a, T: Clone + Default>(
+    each: &'a mut [Option<T>],
+    scopes: &[usize],
+    scope: usize,
+) -> &'a mut T {
     let mut at = scope;
     let mut new = Vec::new();
-    while at > 0 && dirs[at].is_none() {
+    while at > 0 && each[at].is_none() {
         new.push(at);
         at = scopes[at - 1];
     }
-    let dir = dirs[at].clone().unwrap_or_default();
+    let held = each[at].clone().unwrap_or_default();
     for scope in new {
-        dirs[scope] = Some(dir.clone());
+        each[scope] = Some(held.clone());
     }
-    dir
+    each[scope].get_or_insert(held)
 }
 
 impl Asks<'_> {
     /// A line of the shell's own grammar. One the reader cannot read is refused: what it would run is not known,
     /// and the shell runs what stands before a syntax error.
-    fn line(&self, command: &str, cwd: &Path) -> Option<String> {
+    fn line(&self, command: &str, cwd: &Path, vars: Vars) -> Option<String> {
         match read(command) {
-            Ok(line) => self.commands(line.commands, &line.scopes, command, cwd),
+            Ok(line) => self.commands(line.commands, &line.scopes, command, cwd, vars),
             // no fault of the line's: a panic of ours, which must not stand as a refusal of everything it hits
             Err(Unread::Failed) => panic!("the shell reader failed on this line"),
             Err(why) => Some(unreadable(why)),
         }
     }
 
-    /// The simple commands of the text `command`, run from `cwd`.
+    /// The simple commands of the text `command`, run from `cwd` with these variables.
     fn commands(
         &self,
         commands: Vec<Simple>,
         scopes: &[usize],
         command: &str,
         cwd: &Path,
+        vars: Vars,
     ) -> Option<String> {
         let Asks {
             branch_of,
             shared,
             behind,
             loose,
+            builds,
         } = *self;
         // where each shell of the line is: a `cd` moves the commands after it in its own shell
         let mut dirs = vec![None; scopes.len() + 1];
         dirs[0] = Some(cwd.to_path_buf());
+        let mut set = vec![None; scopes.len() + 1];
+        set[0] = Some(vars);
         for simple in commands {
-            let here = stands(&mut dirs, scopes, simple.scope);
+            let here = of_shell(&mut dirs, scopes, simple.scope).clone();
+            let vars = of_shell(&mut set, scopes, simple.scope);
             // a write by redirection, even of a command with no words (`>f`)
             for t in redirect_targets(&simple.redirections, &here) {
                 if loose(&t) {
@@ -468,13 +490,27 @@ impl Asks<'_> {
                 }
             }
             let words = unwrapped(&simple.words);
-            let Some(first) = words.first() else { continue };
+            let Some(first) = words.first() else {
+                if simple.words.iter().all(|w| is_assignment(w)) {
+                    for word in &simple.words {
+                        vars.assign(word);
+                    }
+                }
+                continue;
+            };
             let program = first.rsplit('/').next().unwrap_or(first);
             let args = &words[1..];
-            if program == "cd" {
-                let to = expand_path(args.first().map_or("~", String::as_str), &here);
-                dirs[simple.scope] = Some(to);
-                continue;
+            // what stands before the program: its own environment among it
+            let before = &simple.words[..simple.words.len() - words.len()];
+            match program {
+                "cd" => {
+                    let to = expand_path(args.first().map_or("~", String::as_str), &here);
+                    dirs[simple.scope] = Some(to);
+                    continue;
+                }
+                "export" => vars.export(args),
+                "unset" => vars.unset(args),
+                _ => {}
             }
             let cwd = here.as_path();
             if program == "tee" {
@@ -491,10 +527,11 @@ impl Asks<'_> {
                 {
                     if let Some(inner) = args.get(i + 1) {
                         // fish's text is not the grammar's: read by its own statements
+                        let child = vars.of_command(before);
                         let why = if program == "fish" {
-                            self.commands(fish(inner), &[], inner, cwd)
+                            self.commands(fish(inner), &[], inner, cwd, child)
                         } else {
-                            self.line(inner, cwd)
+                            self.line(inner, cwd, child)
                         };
                         if why.is_some() {
                             return why;
@@ -547,6 +584,11 @@ impl Asks<'_> {
                  listing the tables and fields (a one-time migration says TAD_SQL_WRITE_OK=1 and is recorded)."
                     .to_string(),
             );
+            }
+            if program == "cargo" {
+                if let Some(why) = builds.refused(args, &vars.of_command(before), cwd) {
+                    return Some(why);
+                }
             }
             if program == "git" {
                 if let Some(why) = worktree_outside_home(args, cwd) {
@@ -836,6 +878,14 @@ fn git_push_to_main(
 mod tests {
     use super::*;
 
+    /// A machine with no tmpfs, for the rules that are not about builds.
+    fn disk() -> Builds<'static> {
+        Builds {
+            tmpfs: &|_| false,
+            inherited: Vars::default(),
+        }
+    }
+
     fn says(command: &str, branch: &'static str) -> Option<String> {
         refused(
             command,
@@ -844,6 +894,7 @@ mod tests {
             &|_| false,
             &|_| None,
             &|_| false,
+            &disk(),
         )
     }
 
@@ -856,6 +907,7 @@ mod tests {
             &|d: &Path| d.starts_with("/home/u/Projects/docs"),
             &|_| None,
             &|_| false,
+            &disk(),
         )
     }
 
@@ -1053,6 +1105,7 @@ mod tests {
                     .then(|| (PathBuf::from("/home/u/Projects/docs"), 3))
             },
             &|_| false,
+            &disk(),
         )
     }
 
@@ -1110,6 +1163,7 @@ mod tests {
             &|_| false,
             &|_| None,
             &|p: &Path| p.parent() == Some(Path::new("/home/u/Projects/ORG")),
+            &disk(),
         )
     }
 
@@ -1400,6 +1454,7 @@ mod tests {
             &|_| false,
             &|_| None,
             &under,
+            &disk(),
         )
         .is_some());
         for c in ["make 2>&1", "echo x >&2", "exec 3>&-", "echo x >&$fd"] {
@@ -1464,6 +1519,195 @@ mod tests {
         }
     }
 
+    /// As says, with /tmp and /dev/shm a tmpfs and every other place on disk; `env` is what the hook got.
+    fn says_tmpfs(command: &str, cwd: &str, env: &[(&str, &str)]) -> Option<String> {
+        let tmpfs = |p: &Path| p.starts_with("/tmp") || p.starts_with("/dev/shm");
+        refused(
+            command,
+            Path::new(cwd),
+            &|_| Some("feat".into()),
+            &|_| false,
+            &|_| None,
+            &|_| false,
+            &Builds {
+                tmpfs: &tmpfs,
+                inherited: Vars::inherited(
+                    env.iter()
+                        .map(|(name, value)| ((*name).into(), (*value).into())),
+                ),
+            },
+        )
+    }
+
+    #[test]
+    fn a_build_on_a_tmpfs_is_refused() {
+        for c in [
+            "cargo build",
+            "cargo t -q",
+            "cargo +1.88.0 clippy --all-targets -- -D warnings",
+            "cargo --locked check",
+            "cargo nextest run",
+            "cargo doc --no-deps",
+            "cargo bench",
+            "cargo run -q -- --help",
+            "timeout -k 30s 30m cargo test 2>&1 | tail -5",
+            "~/.cargo/bin/cargo r",
+            "cargo install --path .",
+            "sh -c 'cargo build'",
+            "fish -c 'cargo build'",
+        ] {
+            let why = says_tmpfs(c, "/tmp/x", &[]).unwrap_or_default();
+            assert!(
+                why.contains("on a tmpfs") && why.contains("CARGO_TARGET_DIR=$AGENT_BUILD/target"),
+                "refused with the way: {c}: {why}"
+            );
+        }
+        for c in [
+            "cd /tmp/x && cargo build",
+            "mkdir -p /tmp/new && cd /tmp/new && cargo build",
+            "(cd /dev/shm/x; cargo build)",
+            "CARGO_TARGET_DIR=/tmp/t cargo build",
+            "env CARGO_TARGET_DIR=/tmp/t cargo test",
+            "CARGO_TARGET_DIR=/tmp/t timeout 600 cargo test",
+            "export CARGO_TARGET_DIR=/tmp/t; cargo build",
+            "export CARGO_TARGET_DIR=/tmp/t && sh -c 'cargo build'",
+            "cargo build --target-dir /tmp/t",
+            "cargo build --target-dir=/tmp/t",
+            "cargo build --manifest-path /tmp/x/Cargo.toml",
+            "cargo -C /tmp/x build",
+            "S=/tmp/s; cd $S/wt && cargo build",
+            "S=/tmp/s; CARGO_TARGET_DIR=${S}/t cargo build",
+            "T=/tmp/s && mkdir -p $T && cd \"$T\" && cargo test",
+            "cd /tmp/x && CARGO_TARGET_DIR=$PWD/target cargo build",
+            "cargo build --target-dir /tmp/t-$$",
+            "TMPDIR=/tmp/t cargo install ripgrep",
+            "cargo install ripgrep --version 1.0.0 --target-dir /tmp/t",
+            "cargo install ripgrep --root /home/u/r --target-dir /tmp/t",
+            "CARGO_TARGET_DIR=/tmp/t cargo install ripgrep",
+            "cargo install --path /tmp/x",
+        ] {
+            assert!(
+                says_tmpfs(c, "/home/u/wt", &[]).is_some_and(|w| w.contains("on a tmpfs")),
+                "refused: {c}"
+            );
+        }
+        // what the hook itself inherited, every command of the session has
+        assert!(says_tmpfs(
+            "cargo build",
+            "/home/u/wt",
+            &[("CARGO_TARGET_DIR", "/tmp/t")]
+        )
+        .is_some());
+    }
+
+    #[test]
+    fn a_build_on_disk_or_one_that_cannot_be_told_is_not() {
+        for c in [
+            "cargo build",
+            "cargo test -q",
+            "cargo run -- --target-dir /tmp/x",
+            "CARGO_TARGET_DIR=$AGENT_BUILD/target cargo build",
+            // only the binaries land under --root: what fills memory is where it is built
+            "cargo install ripgrep --root /tmp/r",
+            "CARGO_INSTALL_ROOT=/tmp/r cargo install ripgrep",
+            "cargo install --path . --root /tmp/r",
+            // back where it was, which only the shell knows
+            "cd /tmp/s && ls; cd - >/dev/null; cargo test",
+        ] {
+            assert_eq!(says_tmpfs(c, "/home/u/wt", &[]), None, "allowed: {c}");
+        }
+        for c in [
+            "CARGO_TARGET_DIR=$AGENT_BUILD/target cargo build",
+            "env CARGO_TARGET_DIR=/home/u/t cargo test",
+            "export CARGO_TARGET_DIR=$AGENT_BUILD/t && cargo build",
+            "export CARGO_TARGET_DIR=/home/u/t; sh -c 'cargo build'",
+            "CARGO_TARGET_DIR=/home/u/t sh -c 'cargo build'",
+            "cargo build --target-dir ~/t",
+            "cd /home/u/wt && cargo build",
+            "cargo build --manifest-path /home/u/wt/Cargo.toml",
+            // builds nothing
+            "cargo fmt --check",
+            "cargo metadata --format-version 1",
+            "cargo --version",
+            "cargo build --help",
+            "cargo clippy --version",
+            "cargo install --list",
+            // its build goes to TMPDIR, which the session's start puts on disk
+            "cargo install ripgrep",
+            // not this shell's, or not run
+            "ssh host cargo build",
+            "echo cargo build",
+            // where, only the shell knows
+            "cd $W && cargo build",
+            "cd \"$(git rev-parse --show-toplevel)\" && cargo build",
+            "W=$(mktemp -d); cd $W && cargo build",
+            "CARGO_TARGET_DIR=$T cargo build",
+            "cargo build --target-dir `cat where`",
+        ] {
+            assert_eq!(says_tmpfs(c, "/tmp/x", &[]), None, "allowed: {c}");
+        }
+        assert_eq!(
+            says_tmpfs(
+                "cargo build",
+                "/tmp/x",
+                &[("CARGO_TARGET_DIR", "/home/u/t")]
+            ),
+            None,
+            "inherited"
+        );
+        // an export stays in its subshell, and an unset ends it
+        for c in [
+            "(export CARGO_TARGET_DIR=/tmp/t); cargo build",
+            "export CARGO_TARGET_DIR=/tmp/t; unset CARGO_TARGET_DIR; cargo build",
+        ] {
+            assert_eq!(says_tmpfs(c, "/home/u/wt", &[]), None, "allowed: {c}");
+        }
+    }
+
+    /// A member builds into its workspace's target, which is what is judged.
+    #[test]
+    fn the_target_judged_is_the_workspaces_own() {
+        let root = std::env::temp_dir().join(format!("guard-workspace-{}", std::process::id()));
+        let member = root.join("crates/a");
+        std::fs::create_dir_all(&member).expect("fixture");
+        std::fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/a\"]\n",
+        )
+        .expect("fixture");
+        std::fs::write(member.join("Cargo.toml"), "[package]\nname = \"a\"\n").expect("fixture");
+        let target = root.join("target");
+        let tmpfs = |p: &Path| p == target;
+        let says = |command: &str| {
+            refused(
+                command,
+                &member,
+                &|_| None,
+                &|_| false,
+                &|_| None,
+                &|_| false,
+                &Builds {
+                    tmpfs: &tmpfs,
+                    inherited: Vars::default(),
+                },
+            )
+        };
+        let here = says("cargo build");
+        let by_manifest = says("cargo test --manifest-path Cargo.toml");
+        std::fs::remove_dir_all(&root).expect("fixture");
+        assert!(here.is_some(), "from a member");
+        assert!(by_manifest.is_some(), "by its manifest");
+    }
+
+    /// A tmpfs is told by the filesystem, of the nearest ancestor that is there; what cannot be told is none.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_tmpfs_is_told_by_its_filesystem() {
+        assert!(on_tmpfs(Path::new("/dev/shm/not-there/target")));
+        assert!(!on_tmpfs(Path::new("/proc/not-there")));
+        assert!(!on_tmpfs(Path::new("not-there")));
+    }
+
     #[test]
     fn cd_home_goes_home() {
         let home = std::env::var("HOME").unwrap();
@@ -1486,6 +1730,7 @@ mod tests {
                     .then(|| (PathBuf::from("/d"), 1))
             },
             &|_| false,
+            &disk(),
         );
         assert!(r.is_none(), "{r:?}");
     }
