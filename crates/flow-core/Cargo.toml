@@ -1,0 +1,12 @@
+[package]
+name = "flow-core"
+version.workspace = true
+edition = "2021"
+rust-version = "1.88"
+description = "One flow of numbered messages: names that include people, tags and other names, and what follows from a message - its number, and whom it concerns"
+license = "0BSD"
+repository = "https://github.com/grenudi/ideal-agent"
+
+# what an entry looks like written down is serde's; the core reaches nothing else, by design
+[dependencies]
+serde = { version = "1", features = ["derive"] }

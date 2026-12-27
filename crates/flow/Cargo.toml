@@ -1,0 +1,25 @@
+[package]
+name = "flow"
+version.workspace = true
+edition = "2021"
+rust-version = "1.88"
+description = "One flow of numbered messages that a person and the agents share: names that include people, tags and other names, who a message calls, and a wait that ends when one is called"
+license = "0BSD"
+repository = "https://github.com/grenudi/ideal-agent"
+
+[dependencies]
+anyhow = "1"
+flow-core = { path = "../flow-core" }
+idea-pins = { path = "../idea-pins", version = "0.1.0" }
+argenv-resolve = "0.4"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "flow"
+path = "src/main.rs"
+
+[[bin]]
+name = "flow-ntfy"
+path = "src/bin/flow-ntfy.rs"

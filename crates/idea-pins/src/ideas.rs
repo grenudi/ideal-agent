@@ -838,6 +838,13 @@ pub const D_2026_12_27_FOUR_LINES_FROM_THE_DRIFT_ROUNDS_GO_INTO_A_CARD: Idea = I
     stamp: "0ac6a8e1cf104708",
 };
 
+/// People and agents share one flow of numbered messages; a room is a name that includes names; the core knows nothing of files, clocks, phones or programs
+pub const D_2026_12_27_ONE_FLOW_OF_MESSAGES_A_CORE_THAT_KNOWS_NOTHING_AROUND_IT: Idea = Idea {
+    id: "2026-12-27-one-flow-of-messages-a-core-that-knows-nothing-around-it",
+    table: "decisions",
+    stamp: "3ae76b4b3526fbf4",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

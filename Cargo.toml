@@ -1,11 +1,11 @@
 [workspace]
-members = [".", "crates/idea-pins", "crates/land", "crates/shell-reader"]
+members = [".", "crates/flow", "crates/flow-core", "crates/idea-pins", "crates/land", "crates/shell-reader"]
 # a bare `cargo test` or `cargo clippy` checks them all, not the root package alone
-default-members = [".", "crates/idea-pins", "crates/land", "crates/shell-reader"]
+default-members = [".", "crates/flow", "crates/flow-core", "crates/idea-pins", "crates/land", "crates/shell-reader"]
 
 # the program's and land's one version: one repository, one tag (decision 2026-12-23-land-is-a-tool-alone)
 [workspace.package]
-version = "0.3.156"
+version = "0.3.157"
 
 [package]
 name = "ideal-agent"

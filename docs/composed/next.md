@@ -6,7 +6,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 
 | rank | item | status | about | what |
 |---|---|---|---|---|
-| 1 | `one-flow-of-messages` | open | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
+| 1 | `one-flow-of-messages` | in-progress | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
 | 4 | `guard-refusals-recounted` | open | hooks | Count the guard's refusals again, in sessions that run 0.3.154 or later |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |
 | 5 | `facts-typed-again` | open | organising-agents | Why a fact is so easily typed again beside its holder, in Rust tests most, before any rule against it |
