@@ -3,6 +3,7 @@
 pub mod adapter;
 pub mod bounded;
 pub mod checks_declared;
+pub mod forward;
 pub mod guard;
 pub mod hook_output;
 pub mod idea;

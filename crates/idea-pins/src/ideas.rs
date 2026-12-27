@@ -412,6 +412,7 @@ pub const D_2026_11_19_LARGE_OUTPUTS_ON_DISK: Idea = Idea {
 };
 
 /// A role acts on origin/main: the start writes its brief from main to a session file and prints a pointer; the guard refuses reads in a shared clone behind origin/main
+/// Amended in part by 2026-12-27-the-guard-brings-a-clean-clone-to-main.
 pub const D_2026_11_19_ROLES_ACT_ON_ORIGIN_MAIN: Idea = Idea {
     id: "2026-11-19-roles-act-on-origin-main",
     table: "decisions",
@@ -813,6 +814,13 @@ pub const D_2026_12_27_A_SESSION_GIVEN_NO_NAME_SIGNS_BY_ITS_TITLE: Idea = Idea {
     id: "2026-12-27-a-session-given-no-name-signs-by-its-title",
     table: "decisions",
     stamp: "7ae706546715788a",
+};
+
+/// The guard brings a shared clone behind main to it itself, where that loses nothing, and lets the call go on; it refuses only where it cannot, and says why
+pub const D_2026_12_27_THE_GUARD_BRINGS_A_CLEAN_CLONE_TO_MAIN: Idea = Idea {
+    id: "2026-12-27-the-guard-brings-a-clean-clone-to-main",
+    table: "decisions",
+    stamp: "dbd7fbbfb46e4c0f",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

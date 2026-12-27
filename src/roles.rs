@@ -429,7 +429,7 @@ const BRIEF_POINTERS: usize = 700;
 const BRIEF_LEAST: usize = 300;
 
 /// The line a session start ends with; its room is kept below the budget wherever a role is rendered.
-pub const CLOSING: &str = "\nThe ideal agent's hooks refuse git push to main, python/pip, and reads in a shared clone behind its origin/main (ideal-agent guard); its skills say how to start, land, record and change shared hardware.\n";
+pub const CLOSING: &str = "\nThe ideal agent's hooks refuse git push to main and python/pip, and bring a clean shared clone to its origin/main before a read there, refusing one they cannot (ideal-agent guard); its skills say how to start, land, record and change shared hardware.\n";
 
 /// Where a hook's whole output for a session is written when it would pass the cut: one file per hook, so that
 /// one never overwrites another's.

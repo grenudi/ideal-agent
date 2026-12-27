@@ -8,6 +8,7 @@ Every decision still in force - one that a later decision supersedes is left out
 |---|---|---|
 | 2026-12-27 | `2026-12-27-a-session-given-no-name-signs-by-its-title` A session given no Name signs by its title: an owner DOMAIN-ROLE, any other DOMAIN-ROLE-PURPOSE, kept by the hooks apart from its Name | organising-agents |
 | 2026-12-27 | `2026-12-27-docs-holds-three-composed-pages-for-people` docs/ holds three composed pages for people: practices, decisions, the work ahead; the rest is asked | ideal-agent |
+| 2026-12-27 | `2026-12-27-the-guard-brings-a-clean-clone-to-main` The guard brings a shared clone behind main to it itself, where that loses nothing, and lets the call go on; it refuses only where it cannot, and says why | hooks |
 | 2026-12-24 | `2026-12-24-purpose-before-rules` Every role holds a purpose before rules: one short core above every card, a purpose each session writes in its own words and gets back first, questions to agents first | organising-agents |
 | 2026-12-24 | `2026-12-24-scripts-land-installs-the-land-package-by-name` scripts/land installs the land package by name from the tag: cargo install --git URL --tag vX land | land |
 | 2026-12-23 | `2026-12-23-a-check-passes-only-by-its-conclusion` land merges only on checks whose newest conclusion is success, skipped or neutral on the head it checked, judged after the wait and again before each merge try | land |

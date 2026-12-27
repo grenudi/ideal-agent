@@ -16,7 +16,8 @@
 //!   - reading in a shared clone's main checkout whose HEAD is behind its local origin/main - a command run there
 //!     (or naming a path there) other than git, `branch` and a few that only look around, and Read, Grep and Glob
 //!     of its paths: what a role acts on is origin/main, read in a worktree of its own or with `git show`
-//!     (decision 2026-11-19-roles-act-on-origin-main); `SHARED_CLONE_OK=1` lets a deliberate one through
+//!     (decision 2026-11-19-roles-act-on-origin-main); a clean clone on main is brought forward instead, and the
+//!     call goes on (`forward`); `SHARED_CLONE_OK=1` lets a deliberate one through
 //!   - a session started (start_session, hand_off_to_session) under a title that is not the agreed name,
 //!     ABBR--ROLE--DOMAIN--PURPOSE (decision 2026-12-09-names-held-before-start)
 //!   - a cargo command that builds into a tmpfs, the machine's memory (`tmpfs_builds`; backlog item
@@ -24,20 +25,22 @@
 //!
 //! What only one place's device needs (devlab's phone, say) stays with that place's own guard.
 
+use crate::forward::{self, Stale};
 use crate::land::proc::default_branch_here;
 use crate::shell::{fish, is_assignment, read, unwrapped, Simple, Unread};
 use crate::tmpfs_builds::{on_tmpfs, Builds, Vars};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::{self, RecvTimeoutError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 crate::realises!(
     crate::ideas::D_2026_11_19_ROLES_ACT_ON_ORIGIN_MAIN,
     "d763f4e7e64b0eb1"
 );
-/// Reads the hook's event on standard input; refuses with exit 2, or lets the command run.
-pub fn hook(input: &str) -> Option<String> {
+/// Reads the hook's event on standard input; refuses with exit 2, or lets the command run. `tell` takes what the
+/// model should know of a call let through.
+pub fn hook(input: &str, tell: &dyn Fn(String)) -> Option<String> {
     let event: serde_json::Value = serde_json::from_str(input).unwrap_or_default();
     let cwd = event["cwd"]
         .as_str()
@@ -45,7 +48,18 @@ pub fn hook(input: &str) -> Option<String> {
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_default();
     let deliberate = std::env::var("SHARED_CLONE_OK").is_ok_and(|v| v == "1");
-    let behind = |d: &Path| (!deliberate).then(|| behind_main(d)).flatten();
+    // a clone behind main is brought to it where that loses nothing; what stays behind is refused
+    let until = Instant::now() + forward::PATIENCE;
+    let behind = |d: &Path| {
+        let (top, n) = (!deliberate).then(|| behind_main(d)).flatten()?;
+        match forward::to_main(&top, &default_branch_here(&top), n, until) {
+            Ok(moved) => {
+                moved.into_iter().for_each(tell);
+                None
+            }
+            Err(stale) => Some(stale),
+        }
+    };
     match event["tool_name"].as_str() {
         Some("Bash") => {
             let command = event["tool_input"]["command"].as_str().unwrap_or_default();
@@ -88,7 +102,7 @@ pub fn hook(input: &str) -> Option<String> {
                 .iter()
                 .find_map(|k| input[k].as_str())
                 .map_or_else(|| cwd.clone(), |p| cwd.join(p));
-            behind(&path).map(|(top, n)| stale_read("this read", &top, n))
+            behind(&path).map(|stale| stale_read("this read", &stale))
         }
         Some(SESSION_START | SESSION_HAND_OFF) => event["tool_input"]["title"]
             .as_str()
@@ -157,14 +171,15 @@ pub fn behind_main(path: &Path) -> Option<(PathBuf, u32)> {
     (n > 0).then(|| (PathBuf::from(top), n))
 }
 
-fn stale_read(what: &str, top: &Path, n: u32) -> String {
-    let t = top.display();
+fn stale_read(what: &str, stale: &Stale) -> String {
+    let (t, n, why) = (stale.top.display(), stale.behind, &stale.why);
     format!(
         "{what} is refused: {t} is a shared clone {n} commit(s) behind its origin's default branch, and what a role \
-         acts on is main. Read main in a worktree of your own - `branch --read {t}` makes one at origin/HEAD in \
-         the worktree home and moves you there - or one file with `git -C {t} show origin/HEAD:PATH`; \
-         the brief your start named is whole in the file it gave. `git pull --ff-only` there brings the clone to \
-         main (SHARED_CLONE_OK=1 for a deliberate read)."
+         acts on is main. The guard could not bring it there itself: {why}. Read main in a worktree of your own - \
+         `branch --read {t}` makes one at origin/HEAD in the worktree home and moves you there - or one file with \
+         `git -C {t} show origin/HEAD:PATH`; the brief your start named is whole in the file it gave. Where the \
+         clone is yours to mend, `git pull --ff-only` there brings it to main (SHARED_CLONE_OK=1 for a deliberate \
+         read)."
     )
 }
 
@@ -404,7 +419,7 @@ pub fn refused(
     cwd: &Path,
     branch_of: &dyn Fn(&Path) -> Option<String>,
     shared: &dyn Fn(&Path) -> bool,
-    behind: &dyn Fn(&Path) -> Option<(PathBuf, u32)>,
+    behind: &dyn Fn(&Path) -> Option<Stale>,
     loose: &dyn Fn(&Path) -> bool,
     builds: &Builds,
 ) -> Option<String> {
@@ -422,7 +437,7 @@ pub fn refused(
 struct Asks<'a> {
     branch_of: &'a dyn Fn(&Path) -> Option<String>,
     shared: &'a dyn Fn(&Path) -> bool,
-    behind: &'a dyn Fn(&Path) -> Option<(PathBuf, u32)>,
+    behind: &'a dyn Fn(&Path) -> Option<Stale>,
     loose: &'a dyn Fn(&Path) -> bool,
     builds: &'a Builds<'a>,
 }
@@ -546,11 +561,11 @@ impl Asks<'_> {
                     Some(rest) => home.as_ref().map(|h| h.join(rest)),
                     None => a.starts_with('/').then(|| PathBuf::from(a)),
                 });
-                if let Some((top, n)) = std::iter::once(here.clone())
+                if let Some(stale) = std::iter::once(here.clone())
                     .chain(named)
                     .find_map(|p| behind(&p))
                 {
-                    return Some(stale_read(&format!("`{program}` there"), &top, n));
+                    return Some(stale_read(&format!("`{program}` there"), &stale));
                 }
             }
             if is_python(program) && !installs_a_tool(first, program, args) {
@@ -878,6 +893,20 @@ fn git_push_to_main(
 mod tests {
     use super::*;
 
+    /// The hook, for a call whose notes to the model are not looked at.
+    fn hook(input: &str) -> Option<String> {
+        super::hook(input, &|_| {})
+    }
+
+    /// A clone that stays behind main.
+    fn kept_behind(top: &str, behind: u32) -> Stale {
+        Stale {
+            top: PathBuf::from(top),
+            behind,
+            why: "it holds changes not committed".into(),
+        }
+    }
+
     /// A machine with no tmpfs, for the rules that are not about builds.
     fn disk() -> Builds<'static> {
         Builds {
@@ -1102,7 +1131,7 @@ mod tests {
             &|d: &Path| d.starts_with("/home/u/Projects/docs"),
             &|d: &Path| {
                 d.starts_with("/home/u/Projects/docs")
-                    .then(|| (PathBuf::from("/home/u/Projects/docs"), 3))
+                    .then(|| kept_behind("/home/u/Projects/docs", 3))
             },
             &|_| false,
             &disk(),
@@ -1727,7 +1756,7 @@ mod tests {
             &|_| true,
             &|d: &Path| {
                 d.starts_with("/home/u/Projects/docs")
-                    .then(|| (PathBuf::from("/d"), 1))
+                    .then(|| kept_behind("/d", 1))
             },
             &|_| false,
             &disk(),

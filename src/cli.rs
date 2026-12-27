@@ -123,15 +123,27 @@ pub fn guard() -> Result<()> {
     let mut input = String::new();
     std::io::stdin().read_to_string(&mut input)?;
     let call = input.clone();
+    let (tell, told) = std::sync::mpsc::channel();
     let judging = move || {
         // the way back is proven by making it be needed: a crash that a debug build alone can be asked for
         #[cfg(debug_assertions)]
         if std::env::var_os("IDEAL_AGENT_GUARD_PANIC").is_some_and(|v| v == "1") {
             panic!("IDEAL_AGENT_GUARD_PANIC");
         }
-        guard::hook(&call)
+        guard::hook(&call, &|note| {
+            let _ = tell.send(note);
+        })
     };
-    match guard::judged(guard::HOOK_PATIENCE, judging) {
+    let verdict = guard::judged(guard::HOOK_PATIENCE, judging);
+    // what the model should know of the call whatever its verdict: a clone brought to main
+    let mut notes: Vec<String> = told.try_iter().collect();
+    if !matches!(verdict, Ok(None)) {
+        // a refusal is read off standard error, so what moved is said there with it
+        for note in &notes {
+            eprintln!("{note}");
+        }
+    }
+    match verdict {
         Ok(None) => {}
         Ok(Some(why)) => {
             eprintln!("ideal-agent guard: {why}");
@@ -139,16 +151,18 @@ pub fn guard() -> Result<()> {
         }
         Err(guard::Crashed) => std::process::exit(way_back::judge(&input)),
     }
-    // a question to the author: a note on the way of a question, never a refusal
+    // of a question to the author, a note on the way of a question, never a refusal
     let event: serde_json::Value = serde_json::from_str(&input).unwrap_or_default();
     if event["tool_name"] == "AskUserQuestion" {
         let session = event["session_id"].as_str().unwrap_or("");
         let role = roles::recall(session).flatten().map(|n| n.role);
-        if let Some(note) =
-            ideal_agent::purpose::ask_note(role.as_deref(), subagent_of(&event).is_some())
-        {
-            println!("{}", ideal_agent::purpose::pre_tool_note(&note));
-        }
+        notes.extend(ideal_agent::purpose::ask_note(
+            role.as_deref(),
+            subagent_of(&event).is_some(),
+        ));
+    }
+    if !notes.is_empty() {
+        println!("{}", ideal_agent::purpose::pre_tool_note(&notes.join("\n")));
     }
     Ok(())
 }
