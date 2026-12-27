@@ -617,8 +617,8 @@ pub fn ide_hint(given: &Given) -> Result<()> {
     Ok(())
 }
 
-/// After a landing - a natural pause - the session's purpose named once when it is missing or an hour old; never a
-/// subagent's (its parent's file is not its own).
+/// After a landing - a natural pause - the session's purpose asked for when it is missing, or its queue held against it
+/// once a day; never a subagent's (its parent's file is not its own).
 fn purpose_note(event: &serde_json::Value) -> Option<String> {
     if subagent_of(event).is_some() || event["tool_name"] != "Bash" {
         return None;
@@ -630,11 +630,18 @@ fn purpose_note(event: &serde_json::Value) -> Option<String> {
     let name = roles::kept_name_and_brief(session).0;
     let f = roles::purpose_file(session, name.as_deref())?;
     // a file there whose time is ahead of the clock is fresh, not missing
-    let age = std::fs::metadata(&f)
-        .and_then(|m| m.modified())
-        .ok()
-        .map(|t| t.elapsed().unwrap_or_default());
-    ideal_agent::purpose::note(&f, age)
+    let age = |f: &Path| {
+        std::fs::metadata(f)
+            .and_then(|m| m.modified())
+            .ok()
+            .map(|t| t.elapsed().unwrap_or_default())
+    };
+    let mark = roles::session_file(session, "purpose-asked");
+    let note = ideal_agent::purpose::note(&f, age(&f), mark.as_deref().and_then(age));
+    if let (Some(_), true, Some(mark)) = (&note, f.exists(), mark) {
+        let _ = std::fs::write(mark, "");
+    }
+    note
 }
 
 /// ide-hint's note for one event, its marks kept under the runtime folder.

@@ -1,6 +1,7 @@
 //! A session's purpose, in its own words, renewed at natural pauses (decision 2026-12-24-purpose-before-rules): the
 //! file is the session's to write (roles::purpose_file); the start gives it back first after a compaction, and after
-//! a landing - a natural pause - a note names it while it is missing or an hour old. A help, never a refusal.
+//! a landing - a natural pause - a note asks for it while it is missing, or once a day holds the queue against it. A
+//! help, never a refusal.
 
 crate::realises!(
     crate::ideas::D_2026_12_24_PURPOSE_BEFORE_RULES,
@@ -11,6 +12,9 @@ use std::time::Duration;
 
 /// How old a purpose may be at a natural pause before it is named.
 pub const STALE: Duration = Duration::from_secs(3600);
+
+/// How often a session is asked to hold its queue against its purpose.
+pub const ASKED_EVERY: Duration = Duration::from_secs(24 * 3600);
 
 /// A purpose's opening within `max` bytes: cut at a line, or - when that would keep less than half the room (one long
 /// line under a heading) - at a word, so that the words, not only the heading, come back.
@@ -52,12 +56,23 @@ pub fn lands(command: &str) -> bool {
     })
 }
 
-/// The note after a natural pause: the purpose file missing (`age` None) or older than STALE; else none.
-pub fn note(file: &std::path::Path, age: Option<Duration>) -> Option<String> {
+/// The note after a natural pause: the purpose file missing (`age` None), or - once it is older than STALE, and not
+/// more often than ASKED_EVERY (`asked`: how long ago it was) - the queue held against it; else none. An agent works
+/// by its queue, so asking about the purpose alone showed nothing: a coordinator asked 14 times in a day had its
+/// first aim ranked behind nearer work in its queue.
+pub fn note(
+    file: &std::path::Path,
+    age: Option<Duration>,
+    asked: Option<Duration>,
+) -> Option<String> {
+    crate::realises!(
+        crate::ideas::D_2026_12_27_THE_PURPOSE_IS_HELD_AGAINST_THE_QUEUE,
+        "290af6645c65c7a7"
+    );
     match age {
-        Some(a) if a < STALE => None,
+        Some(a) if a < STALE || asked.is_some_and(|ago| ago < ASKED_EVERY) => None,
         Some(_) => Some(format!(
-            "ideal-agent: a natural pause - is your purpose still as {} says? Renew it in your own words if what you understand has moved (what it is for, what best looks like, what you no longer believe).",
+            "ideal-agent: a natural pause - does the first open item of your queue serve the first thing your purpose names ({})? If not, move one of the two before you take the next: the item's rank, or the purpose where your understanding has moved.",
             file.display()
         )),
         None => Some(format!(
@@ -128,8 +143,12 @@ mod tests {
         assert!(opening(&long, 400).len() > 300, "cut to its heading");
         assert!(opening("short", 400) == "short");
         let f = Path::new("/s/purposes/x.md");
-        assert!(note(f, Some(Duration::from_secs(60))).is_none());
-        assert!(note(f, Some(Duration::from_secs(7200))).is_some_and(|n| n.contains("Renew")));
-        assert!(note(f, None).is_some_and(|n| n.contains("write your purpose")));
+        let old = Some(Duration::from_secs(7200));
+        let day = |hours: u64| Some(Duration::from_secs(hours * 3600));
+        assert!(note(f, Some(Duration::from_secs(60)), None).is_none());
+        assert!(note(f, old, None).is_some_and(|n| n.contains("first open item of your queue")));
+        assert!(note(f, old, day(3)).is_none());
+        assert!(note(f, old, day(25)).is_some());
+        assert!(note(f, None, day(3)).is_some_and(|n| n.contains("write your purpose")));
     }
 }

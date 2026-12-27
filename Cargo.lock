@@ -459,7 +459,7 @@ version = "0.1.0"
 
 [[package]]
 name = "ideal-agent"
-version = "0.3.154"
+version = "0.3.155"
 dependencies = [
  "anyhow",
  "argenv",
@@ -571,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "land"
-version = "0.3.154"
+version = "0.3.155"
 dependencies = [
  "anyhow",
  "argenv-resolve",

@@ -789,6 +789,7 @@ pub const D_2026_12_23_A_CHECK_PASSES_ONLY_BY_ITS_CONCLUSION: Idea = Idea {
 };
 
 /// Every role holds a purpose before rules: one short core above every card, a purpose each session writes in its own words and gets back first, questions to agents first
+/// Amended in part by 2026-12-27-the-purpose-is-held-against-the-queue.
 pub const D_2026_12_24_PURPOSE_BEFORE_RULES: Idea = Idea {
     id: "2026-12-24-purpose-before-rules",
     table: "decisions",
@@ -821,6 +822,13 @@ pub const D_2026_12_27_THE_GUARD_BRINGS_A_CLEAN_CLONE_TO_MAIN: Idea = Idea {
     id: "2026-12-27-the-guard-brings-a-clean-clone-to-main",
     table: "decisions",
     stamp: "dbd7fbbfb46e4c0f",
+};
+
+/// After a landing a session is asked, once a day, whether the first item of its queue serves the first thing its purpose names
+pub const D_2026_12_27_THE_PURPOSE_IS_HELD_AGAINST_THE_QUEUE: Idea = Idea {
+    id: "2026-12-27-the-purpose-is-held-against-the-queue",
+    table: "decisions",
+    stamp: "290af6645c65c7a7",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
