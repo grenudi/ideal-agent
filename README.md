@@ -74,16 +74,17 @@ started as the role itself: `claude --agent ideal-agent:keeper`.
 ## The database
 
 Kept with [tad](https://github.com/creation-guidelines/tad-engine): tables declared in `tables.toml`, one
-JSON object per line in `data/`, every row checked, pages rendered into `docs/`.
+JSON object per line in `data/`, every row checked. Three pages for people are written from it into
+[`docs/composed/`](docs/composed/README.md); everything is there by asking.
 
-| table | what |
-|---|---|
-| [practices](docs/practices.md) | how an agent works, why, and for whom - what every session reads first |
-| [decisions](docs/decisions.md) | each decision with what was rejected |
-| [research](docs/research.md), [sources](docs/sources.md) | what was learned, and from where |
-| [landscape](docs/landscape.md) | how others organise agents, and what we take from it |
-| [backlog](docs/backlog.md), [session_log](docs/session_log.md) | the work ahead, and how it went |
-| [subjects](docs/subjects.md) | what each record is about: `tad q about --subject S` gives a subject's whole knowledge |
+| table | what | read it |
+|---|---|---|
+| practices | how an agent works, why, and for whom - what every session reads first | [page](docs/composed/practices.md), `tad q practices` |
+| decisions | each decision, with why and what was rejected (the page: those in force, a line each) | [page](docs/composed/decisions.md), `tad q decided`, `tad q row --id ID` |
+| backlog, session_log | the work ahead, and how it went | [page](docs/composed/next.md), `tad q next`, `tad q recent` |
+| research, sources | what was learned, and from where | `tad q find --text WORDS`, `tad q about --subject S` |
+| landscape | how others organise agents, and what we take from it | `tad sql "FROM landscape"` |
+| subjects | what each record is about | `tad sql "FROM subjects"`; `tad q about --subject S` gives a subject's whole knowledge |
 
 The base follows [ideal-knowledge-base](https://github.com/grenudi/ideal-knowledge-base) (`idealkb.toml`
 pins its release): ask it with `tad q about`, `next`, `find`, `row`, `recent` - see AGENTS.md.
@@ -104,7 +105,7 @@ The practices were the observatory's (`open-commons-observatory.github.io`, `des
 the skills were `creation-guidelines/lab-agent`'s `oco-agent/skills/`, linked into the lab's
 `~/.claude/skills`; the push and Python rules were in `linux-phone-oco/lab-tools`' `devlab guard`, which
 keeps only its phone's rule; the role methods were briefs in `linux-phone-oco/docs` `prompts/`, whose
-domain part is now its `ideal-agent-linux-phone-oco/` folder. Why it moved: [decision 2026-11-17-one-home-for-agent-know-how](docs/decisions.md).
+domain part is now its `ideal-agent-linux-phone-oco/` folder. Why it moved: `tad q row --id 2026-11-17-one-home-for-agent-know-how`.
 
 ## Licence
 

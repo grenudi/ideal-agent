@@ -800,6 +800,13 @@ pub const D_2026_12_24_SCRIPTS_LAND_INSTALLS_THE_LAND_PACKAGE_BY_NAME: Idea = Id
     stamp: "f009889503e793cc",
 };
 
+/// docs/ holds three composed pages for people: practices, decisions, the work ahead; the rest is asked
+pub const D_2026_12_27_DOCS_HOLDS_THREE_COMPOSED_PAGES_FOR_PEOPLE: Idea = Idea {
+    id: "2026-12-27-docs-holds-three-composed-pages-for-people",
+    table: "decisions",
+    stamp: "e00fee15f91ddf14",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",

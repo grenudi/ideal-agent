@@ -18,10 +18,11 @@ pub fn renders_pages(dir: &Path) -> bool {
     declares(dir, "land-regen")
 }
 
-/// A page such a repository generates from data/: docs/**/*.md. Its lines follow its records, so what it gains or
+/// A page such a repository generates from data/: docs/**/*.md but docs/README.md, which says by hand what the folder
+/// holds (a base that writes it from data/ marks it in .gitattributes). Its lines follow its records, so what it gains or
 /// loses is judged by the records' own change, never by the page's.
 pub fn generated_page(path: &str) -> bool {
-    path.starts_with("docs/") && path.ends_with(".md")
+    path.starts_with("docs/") && path.ends_with(".md") && path != "docs/README.md"
 }
 
 /// A file settled like a page in such a repository's rebase, and judged by its records' change in its stale-tree

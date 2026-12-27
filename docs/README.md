@@ -1,4 +1,5 @@
 # docs/ - the pages for people
 
-Rendered from data/ by `tad render` (`make verify` checks they are fresh); never edited by hand. This file is
-the one page not rendered.
+`composed/` holds the pages, each written whole by one query (`make compose`; `make verify` checks they are fresh) and
+never edited by hand; [its README](composed/README.md) lists them. An agent asks the query instead. Nothing else is
+kept here.

@@ -319,6 +319,18 @@ pub fn a_renewed_row_in_a_generated_page_lands() {
         refused(&world, &w),
         "b: rows main landed taken out of data/ were not refused"
     );
+    // c. docs/README.md is written by hand, never from the data: main's lines taken out of it are a stale tree
+    write(&o.join("docs/README.md"), &format!("# docs\n{block}"));
+    git(&o, &["add", "."]);
+    git(&o, &["commit", "-qm", "docs: what docs holds"]);
+    git(&w, &["fetch", "-q", "origin"]);
+    branch(&w, "readme-out", "origin/main", "docs: unrelated", |w| {
+        write(&w.join("docs/README.md"), "# docs\n")
+    });
+    assert!(
+        refused(&world, &w),
+        "c: lines main landed in the hand-written docs/README.md taken out were not refused"
+    );
 }
 
 /// A change that imprints a licence is refused (decision 2026-12-09-every-project-0bsd-said-once): a licence-mark
