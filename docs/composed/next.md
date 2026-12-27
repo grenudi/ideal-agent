@@ -7,10 +7,9 @@ The open work in order: what is in progress first, then what is open by rank, th
 | rank | item | status | about | what |
 |---|---|---|---|---|
 | 1 | `one-flow-of-messages` | open | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
-| 2 | `cards-from-drift-rounds` | open | organising-agents | The cards and skills say what the drift rounds of 25 to 27 December found missing in them |
-| 3 | `offload-hint` | open | hooks | The guard names offload, once, when a session types a plain cargo build or clippy on a machine that has it |
 | 4 | `guard-refusals-recounted` | open | hooks | Count the guard's refusals again, in sessions that run 0.3.154 or later |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |
+| 5 | `facts-typed-again` | open | organising-agents | Why a fact is so easily typed again beside its holder, in Rust tests most, before any rule against it |
 | 6 | `shell-logic-counts-less` | open | hooks | shell-logic tells lines a typed program writes for the phone, and kept evidence (*.sh.txt), apart from live shell logic |
 | 7 | `red-runs-reach-owner` | open | hooks | At a session's start and a turn's end, the hook says in one line the red runs on main of the repositories this session owns, each once |
 | 8 | `subagents-find-ideal-agent` | open | hooks | A subagent finds the ideal-agent program on its PATH |
@@ -21,6 +20,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 13 | `hand-off-starts-on-the-report` | open | organising-agents | orchestrate-agents and keep-a-shared-resource: the next step starts in the turn a report is read back; archiving after; a turn's end waited on with notify_when_idle; the waker only a safety net |
 | 14 | `local-only-repo-landing` | open | land | Name how a change lands in a local-only repository (no remote) |
 | 15 | `toolchain-fetch-command` | open |  | a command that fetches a named Rust toolchain into land's cache and prints its bin dir, so a Makefile can check with a second toolchain (an MSRV) beside the tree's pin |
+| 16 | `offload-counted-again` | open | hooks | After 2027-01-03: did the moment move building sessions to offload? Keep, change or drop it |
 | 30 | `practice-49-reaches-the-lanes` | open | organising-agents | Practice 49 reaches the lanes: a change that makes a thing records it (ikb thing, ikb answer), prompted from land-a-change |
 | 31 | `land-refuses-a-dirty-rebase` | open | organising-agents | land's rebase refuses while the clone holds uncommitted work |
 | 40 | `guard-fish-rare-forms` | open | hooks | The guard reads fish's and the shells' rarer option forms: -c'..', --command=, -C/--init-command, -ic, -xc, -eo pipefail -c, --login -c |

@@ -831,6 +831,13 @@ pub const D_2026_12_27_THE_PURPOSE_IS_HELD_AGAINST_THE_QUEUE: Idea = Idea {
     stamp: "290af6645c65c7a7",
 };
 
+/// Four lines from the drift rounds go into a card and two skills, each checked at its case; offload is named by a moment, once a session
+pub const D_2026_12_27_FOUR_LINES_FROM_THE_DRIFT_ROUNDS_GO_INTO_A_CARD: Idea = Idea {
+    id: "2026-12-27-four-lines-from-the-drift-rounds-go-into-a-card",
+    table: "decisions",
+    stamp: "0ac6a8e1cf104708",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
@@ -1216,4 +1223,11 @@ pub const M_PEERS_NAMED_BY_LINK: Idea = Idea {
     id: "peers-named-by-link",
     table: "moments",
     stamp: "0c17365e42f5dcf9",
+};
+
+/// Where offload is on the PATH, `offload -- cargo clippy ...` (and cargo build) runs this on the second machine and leaves this one to the phones. cargo test goes there only where the tree has a shell.nix.
+pub const M_OFFLOAD_BESIDE_CLIPPY: Idea = Idea {
+    id: "offload-beside-clippy",
+    table: "moments",
+    stamp: "624109e2a9fb7015",
 };

@@ -34,7 +34,8 @@ anyone else touching it.
   apart, its expectations name their sources, its instrument is proven on a known case, and its grounds are
   measured or sourced, not inferred; a stop is read before its fix is queued (change-a-device).
 - **Never**: changes the resource itself - not a command on it, not a reboot; runs two keepers at once;
-  takes work the queue does not show.
+  takes work the queue does not show; lands a change every place carries (a shared check, a Makefile
+  target) in another lane's place - it sends it to the orchestrator, who rolls it, or lets it ride the pin.
 - **Loads**: keep-a-shared-resource now; keep-the-start-light when renewing a keeper; orchestrate-agents (step 6,
   the name) before it starts or briefs any session.
 - **Hands over**: the lane's `LANE-how-it-stands` row; renews itself at 250k, or 150k after a batch or an

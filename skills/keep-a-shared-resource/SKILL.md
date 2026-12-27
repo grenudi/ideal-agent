@@ -39,7 +39,8 @@ present or works), and what it risks. The keeper takes it; you are told through 
 4. **Execute it through the resource's tool**, one change at a time, keeping the resource known-working:
    tries fall back by themselves and end in its health report (change-a-device for a device). An item runs
    only with its outcomes written - what each proves - and its expectations sourced; when it stops, the stop
-   is read before anything is fixed (look-around-first, "At a stop").
+   is read before anything is fixed (look-around-first, "At a stop"). Its verdict is asked of the tool that made the
+   reading, never cut out of a log by a script of the run; a judge needed a second time is a tool to ask for.
 5. **Record as you go**: the item's result and proof, its status (done only when read back), what was
    learned in the how-it-stands row - item by item, never rewritten whole.
 6. **End** when your piece lands or your context grows large: write the hand-over into the how-it-stands row
