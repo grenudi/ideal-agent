@@ -12,7 +12,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 | - | `precompact-keeps-task` | in-progress | claude-code | A PreCompact hook tells the summary to keep the task: the role, the brief's Name and Brief path, the branch and worktree, the open item and what is unlanded |
 | - | `releases-made-locally` | in-progress | land | land releases a release-plz repository on the lab machine: release-plz release-pr, the release PR landed like any change, then release-plz release |
 | 7 | `red-runs-reach-owner` | open | hooks | At a session's start and a turn's end, the hook says in one line the red runs on main of the repositories this session owns, each once |
-| 20 | `runs-land-unnamed` | open | organising-agents | Runs land with no role name: the start or land names the gap before a merge signed agent.RUN |
 | 30 | `practice-49-reaches-the-lanes` | open | organising-agents | Practice 49 reaches the lanes: a change that makes a thing records it (ikb thing, ikb answer), prompted from land-a-change |
 | 50 | `a-new-way-reaches-a-running-session` | open | organising-agents | A way landed mid-run reaches a running session, not only its next start |
 | 99 | `own-forge-github-as-mirror` | open | own-forge-github-as-mirror | Research our own forge on the lab, GitHub as mirror and public outlet (the author's direction, low priority) |

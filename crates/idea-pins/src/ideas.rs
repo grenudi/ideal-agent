@@ -284,6 +284,7 @@ pub const D_2026_11_18_INSTRUCTIONS_NAME_INTENTS: Idea = Idea {
 };
 
 /// A run signs as its role name and run id (surya-keeper.3f9a2c) with the owner's plus-tagged mailbox; AGENTS.md names the owner by role; who-lands counts by role
+/// Amended in part by 2026-12-27-a-session-given-no-name-signs-by-its-title.
 pub const D_2026_11_18_A_RUN_SIGNS_AS_ROLE_AND_RUN: Idea = Idea {
     id: "2026-11-18-a-run-signs-as-role-and-run",
     table: "decisions",
@@ -805,6 +806,13 @@ pub const D_2026_12_27_DOCS_HOLDS_THREE_COMPOSED_PAGES_FOR_PEOPLE: Idea = Idea {
     id: "2026-12-27-docs-holds-three-composed-pages-for-people",
     table: "decisions",
     stamp: "e00fee15f91ddf14",
+};
+
+/// A session given no Name signs by its title: an owner DOMAIN-ROLE, any other DOMAIN-ROLE-PURPOSE, kept by the hooks apart from its Name
+pub const D_2026_12_27_A_SESSION_GIVEN_NO_NAME_SIGNS_BY_ITS_TITLE: Idea = Idea {
+    id: "2026-12-27-a-session-given-no-name-signs-by-its-title",
+    table: "decisions",
+    stamp: "7ae706546715788a",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

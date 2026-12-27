@@ -514,8 +514,8 @@ fn safe(id: &str) -> bool {
 }
 
 /// What a session was given: `Some(Some(named))` a role, `Some(None)` every practice, `None` nothing yet.
-/// The state is one line per key - `role R` (or `role -`), `also N...`, `name N` - so that scripts/agent-env
-/// reads the name with sed.
+/// The state is one line per key - `role R` (or `role -`), `also N...`, `name N`, `signs S` - so that
+/// scripts/agent-env reads the name, or else what the title signs, with sed.
 /// The Name and Brief a session's state keeps, whatever its role - a session given every practice (no role, or a
 /// Role line naming no card) still signs with its name and keeps its brief.
 pub fn kept_name_and_brief(session: &str) -> (Option<String>, Option<String>) {
@@ -585,7 +585,7 @@ pub fn remember(session: &str, named: Option<&Named>) {
     let Some(dir) = state_dir().filter(|_| safe(session)) else {
         return;
     };
-    let text = match named {
+    let mut text = match named {
         Some(n) => {
             let mut t = format!("role {}\nalso {}\n{KEPT}\n", n.role, n.also.join(" "));
             if let Some(name) = &n.name {
@@ -598,7 +598,68 @@ pub fn remember(session: &str, named: Option<&Named>) {
         }
         None => format!("role -\n{KEPT}\n"),
     };
-    let _ = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(dir.join(session), text));
+    let file = dir.join(session);
+    // what its title signs outlives a state written anew, unless a Name now signs
+    if named.is_none_or(|n| n.name.is_none()) {
+        let before = std::fs::read_to_string(&file).unwrap_or_default();
+        if let Some(line) = before.lines().find(|l| l.starts_with("signs ")) {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    let _ = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(file, text));
+}
+
+/// What a session titled ABBR--ROLE--DOMAIN--PURPOSE signs its work with when no Name was given it: an owner
+/// DOMAIN-ROLE (`ideal-agent-builder`), the form an AGENTS.md names its owner by; any other its purpose too, so that
+/// it is never counted as the owner. None for a title of another form.
+pub fn signer(title: &str) -> Option<String> {
+    crate::realises!(
+        crate::ideas::D_2026_11_18_A_RUN_SIGNS_AS_ROLE_AND_RUN,
+        "0caadd5525e47f77"
+    );
+    if !crate::guard::agreed_title(title) {
+        return None;
+    }
+    let mut parts = title.split("--").skip(1);
+    let (role, domain, purpose) = (parts.next()?, parts.next()?, parts.next()?);
+    Some(match purpose {
+        "owner" => format!("{domain}-{role}"),
+        _ => format!("{domain}-{role}-{purpose}"),
+    })
+}
+
+/// Keeps what the session signs with by its title, on a line of its own (`signs S`): never as its Name, which its
+/// purpose is found by. A Name given is left alone, and so is a session that has not had its first prompt; a title
+/// changed later is followed.
+pub fn sign_by(session: &str, title: Option<&str>) {
+    let (Some(signer), Some(dir)) = (
+        title.and_then(signer),
+        state_dir().filter(|_| safe(session)),
+    ) else {
+        return;
+    };
+    let file = dir.join(session);
+    let Ok(kept) = std::fs::read_to_string(&file) else {
+        return;
+    };
+    // judged on the one copy that is written back
+    let has = |key: &str| kept.lines().any(|l| l.starts_with(key));
+    if kept.lines().any(|l| l == "role ?") || has("name ") {
+        return;
+    }
+    let line = format!("signs {signer}");
+    if kept.lines().any(|l| l == line) {
+        return;
+    }
+    let mut text: String = kept
+        .lines()
+        .filter(|l| !l.starts_with("signs "))
+        .flat_map(|l| [l, "\n"])
+        .collect();
+    text.push_str(&line);
+    text.push('\n');
+    let _ = std::fs::write(file, text);
 }
 
 #[cfg(test)]

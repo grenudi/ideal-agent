@@ -4,9 +4,10 @@
 # (the session start names it in CLAUDE_ENV_FILE); a job outside Claude Code sources it from a clone:
 #   . ~/Projects/grenudi/ideal-agent/scripts/agent-env
 #
-#   AGENT_NAME     who signs the work: the role name (the brief's `Name:` line, `<place>-<role>`, else the
-#                  role) and this run's id - six hex characters of the session's id - as `surya-keeper.3f9a2c`;
-#                  given, it is kept. It is the commits' author name; the email is the owner's, plus-tagged
+#   AGENT_NAME     who signs the work: the role name (the brief's `Name:` line, `<place>-<role>`; else
+#                  the same from the session's title, ABBR--ROLE--DOMAIN--PURPOSE; else the role) and this run's
+#                  id - six hex characters of the session's id - as `surya-keeper.3f9a2c`; given, it is kept.
+#                  It is the commits' author name; the email is the owner's, plus-tagged
 #                  with the name (`owner+surya-keeper.3f9a2c@host`), so mail reaches the owner and a squash
 #                  merge keeps the name as a Co-authored-by trailer (decision 2026-11-18-a-run-signs-as-role-and-run)
 #   GH_TOKEN       the GitHub token, where ~/.config/ideal-agent/token is (mode 600, never in a repository)
@@ -33,6 +34,8 @@ if [ -z "${AGENT_NAME:-}" ]; then
     _ia_state="${XDG_STATE_HOME:-$HOME/.local/state}/ideal-agent/sessions/${CLAUDE_CODE_SESSION_ID:-none}"
     if [ -r "$_ia_state" ]; then
         AGENT_NAME=$(sed -n 's/^name //p' "$_ia_state" | head -n 1)
+        # no Name given: what the session's title signs (its domain and role), kept by the hooks
+        [ -n "$AGENT_NAME" ] || AGENT_NAME=$(sed -n 's/^signs //p' "$_ia_state" | head -n 1)
         [ -n "$AGENT_NAME" ] || AGENT_NAME=$(sed -n '/^role -$/d; s/^role //p' "$_ia_state" | head -n 1)
     fi
     unset _ia_state

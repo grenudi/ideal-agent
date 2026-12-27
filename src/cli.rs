@@ -225,6 +225,9 @@ pub fn start(given: &Given) -> Result<()> {
     };
     out.push_str(roles::CLOSING);
 
+    if subagent.is_none() {
+        roles::sign_by(session, title_of(&event).as_deref());
+    }
     say(out, &whole_key(&event, session), "start");
     Ok(())
 }
@@ -250,6 +253,7 @@ pub fn role(given: &Given) -> Result<()> {
     }
     // only the first prompt of a session that started with roles names one: never a later one, never a message
     if !roles::awaiting(session) {
+        roles::sign_by(session, title_of(&event).as_deref());
         let red = red_runs_section(given, &event);
         if !red.is_empty() {
             say(red, session, "red-runs");
@@ -304,8 +308,23 @@ pub fn role(given: &Given) -> Result<()> {
             )
         }
     };
+    roles::sign_by(session, title_of(&event).as_deref());
     say(out, session, "role");
     Ok(())
+}
+
+/// The title the app gave the session: the event's, else the one kept beside its transcript.
+fn title_of(event: &serde_json::Value) -> Option<String> {
+    // an empty title is none: it hides nothing of the one beside the transcript
+    event["session_title"]
+        .as_str()
+        .filter(|t| !t.is_empty())
+        .map(str::to_string)
+        .or_else(|| {
+            event["transcript_path"]
+                .as_str()
+                .and_then(|p| session_work::title(Path::new(p)))
+        })
 }
 
 /// The red runs this session owns and has not been told of (red_runs). A queue line's owner is a name the session
@@ -316,16 +335,7 @@ fn red_runs_section(given: &Given, event: &serde_json::Value) -> String {
     if subagent_of(event).is_some() {
         return String::new();
     }
-    // an empty title is none: it hides nothing of the one beside the transcript
-    let title = event["session_title"]
-        .as_str()
-        .filter(|t| !t.is_empty())
-        .map(str::to_string)
-        .or_else(|| {
-            event["transcript_path"]
-                .as_str()
-                .and_then(|p| session_work::title(Path::new(p)))
-        });
+    let title = title_of(event);
     let names: Vec<String> = [roles::kept_name_and_brief(session).0, title]
         .into_iter()
         .flatten()

@@ -6,6 +6,7 @@ Every decision still in force - one that a later decision supersedes is left out
 
 | date | decision | about |
 |---|---|---|
+| 2026-12-27 | `2026-12-27-a-session-given-no-name-signs-by-its-title` A session given no Name signs by its title: an owner DOMAIN-ROLE, any other DOMAIN-ROLE-PURPOSE, kept by the hooks apart from its Name | organising-agents |
 | 2026-12-27 | `2026-12-27-docs-holds-three-composed-pages-for-people` docs/ holds three composed pages for people: practices, decisions, the work ahead; the rest is asked | ideal-agent |
 | 2026-12-24 | `2026-12-24-purpose-before-rules` Every role holds a purpose before rules: one short core above every card, a purpose each session writes in its own words and gets back first, questions to agents first | organising-agents |
 | 2026-12-24 | `2026-12-24-scripts-land-installs-the-land-package-by-name` scripts/land installs the land package by name from the tag: cargo install --git URL --tag vX land | land |
