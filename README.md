@@ -26,7 +26,7 @@ project's own data; this place keeps only what is general.
 - `data/` - the base: one JSON object per line per table, the source of every record
 - `records/` - the named records `ikb` writes through, one SQL file each
 - `queries/` - the named queries `tad q` answers, one SQL file each
-- `docs/` - the pages rendered from `data/` by `tad render`; never edited by hand
+- `docs/` - pages for people, never an answer for an agent (that asks a query); the generated ones are composed pages (`ikb compose`) and never edited by hand
 - `research/` - research material, one folder per subject and date, named by its research row
 - `upstream/` - what is headed to another project, one folder per upstream and item, named by its upstream-item row
 

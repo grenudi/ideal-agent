@@ -28,8 +28,8 @@ description: How a change reaches main: its own branch, checks, a record, land, 
 - **Change what you mean.** Edit the exact text that changes; rows
   through the base's named records (`tad r NAME ...`). Never copy a whole file from an older copy.
 - **Check like CI.** Rust: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`. A tad place: after the last data
-  change, `tad canon && tad render && make -s verify` (CI compares the rendered pages; a row entered after
-  rendering fails it). Shell: `sh -n` and shellcheck.
+  change, `tad canon && make -s verify` (CI checks the data is canonical; a row entered after
+  canon fails it). Shell: `sh -n` and shellcheck.
 - **Record in the same change.** Decisions (with what was rejected), the backlog item's next step and the
   session log go in the owning place's own data (record-the-work). The commit and its pull request are the
   record of the work, signed by your AGENT_NAME (the session's start sets it as the commits' author).
