@@ -11,6 +11,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 4 | `guard-refusals-recounted` | open | hooks | Count the guard's refusals again, in sessions that run 0.3.154 or later |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |
 | 5 | `facts-typed-again` | open | organising-agents | Why a fact is so easily typed again beside its holder, in Rust tests most, before any rule against it |
+| 6 | `land-cache-limit-watched` | open | land | Look whether land's 8G cache limit and its cleaning cost the repositories time |
 | 6 | `shell-logic-counts-less` | open | hooks | shell-logic tells lines a typed program writes for the phone, and kept evidence (*.sh.txt), apart from live shell logic |
 | 7 | `red-runs-reach-owner` | open | hooks | At a session's start and a turn's end, the hook says in one line the red runs on main of the repositories this session owns, each once |
 | 8 | `subagents-find-ideal-agent` | open | hooks | A subagent finds the ideal-agent program on its PATH |
