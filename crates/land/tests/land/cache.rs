@@ -114,6 +114,51 @@ pub fn over_the_limit_the_least_used_goes() {
     );
 }
 
+/// 2026-12-28: one clone's entry had grown to 36 GB of 8, kept because each landing had just used it, while every
+/// other clone's went for it. Over the limit alone, its own targets go and the others stay.
+pub fn the_landings_own_entry_is_held_to_the_limit() {
+    let world = World::new("local");
+    entry(&world, "other-0123456789ab", 100, 1);
+    // the check itself leaves 2 MB in the target land gives it
+    let r = Repo::new(&world, "big");
+    let check = "land-check:\n\tmkdir -p $$CARGO_TARGET_DIR && head -c 2000000 /dev/urandom > $$CARGO_TARGET_DIR/blob\n";
+    commit_file(&r.w, "Makefile", check, "chore: init");
+    git(&r.w, &["push", "-q", "origin", "main"]);
+    git(&r.w, &["checkout", "-q", "-b", "one"]);
+    commit_file(&r.w, "a", "a\n", "feat: a");
+    let l = world
+        .land(&r.w)
+        .env("FAKE_DIR", &r.fake)
+        .env("FAKE_BARE", &r.bare)
+        .env("FAKE_BRANCH", "one")
+        .env("LAND_RELEASE", "0")
+        .env("LAND_CACHE_LIMIT", "1M")
+        .args(&["--route", "local", "."])
+        .go();
+    assert_eq!(l.rc, 0, "the landing failed: {}", l.all());
+    assert!(
+        l.said(&[
+            "land: cache: w-",
+            "alone is over the limit of 1M",
+            "emptied"
+        ]),
+        "its own entry over the limit is not said: {}",
+        l.all()
+    );
+    let own = std::fs::read_dir(world.cache.join("land"))
+        .expect("the cache")
+        .flatten()
+        .find(|e| e.file_name().to_string_lossy().starts_with("w-"))
+        .expect("the landing's own folder")
+        .path();
+    assert!(!own.join("target").exists(), "its target was kept");
+    assert!(
+        present(&world, "other-0123456789ab"),
+        "another clone's entry went for this one's size: {}",
+        l.all()
+    );
+}
+
 pub fn an_entry_in_use_stays() {
     let world = World::new("local");
     entry(&world, "busy-0123456789ab", 4, 30);

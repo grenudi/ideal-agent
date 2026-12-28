@@ -665,6 +665,7 @@ pub const D_2026_12_09_LAND_FETCHES_THE_PINNED_TOOLCHAIN: Idea = Idea {
 };
 
 /// land on PATH is ideal-agent land; the shell land and its tests retire; land owns ~/.cache/land and prunes it by age and size after each local landing
+/// Amended in part by 2026-12-28-a-landing-leaves-no-builds.
 pub const D_2026_12_09_LAND_IS_THE_RUST_ONE_AND_OWNS_ITS_CACHE: Idea = Idea {
     id: "2026-12-09-land-is-the-rust-one-and-owns-its-cache",
     table: "decisions",
@@ -843,6 +844,13 @@ pub const D_2026_12_27_ONE_FLOW_OF_MESSAGES_A_CORE_THAT_KNOWS_NOTHING_AROUND_IT:
     id: "2026-12-27-one-flow-of-messages-a-core-that-knows-nothing-around-it",
     table: "decisions",
     stamp: "3ae76b4b3526fbf4",
+};
+
+/// What cargo built ends with what needed it: land cleans the repository's own crates after its check and the landed worktree's targets after the merge; the daily prune takes targets idle for a day
+pub const D_2026_12_28_A_LANDING_LEAVES_NO_BUILDS: Idea = Idea {
+    id: "2026-12-28-a-landing-leaves-no-builds",
+    table: "decisions",
+    stamp: "647a66de742e2bab",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

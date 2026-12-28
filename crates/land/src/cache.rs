@@ -5,8 +5,8 @@
 //!
 //! Its end: an entry is stamped (`.used`) each time a landing uses it. At the end of each landing by the local route
 //! land prunes: what was not used for `days` goes, then - while the whole is over `limit` - what was used least
-//! lately; never what this landing used, never what another landing holds (its lock: the clone folder's `.lock`,
-//! taken while it checks; the toolchain's `.KEY.lock`, held shared while a check runs with it). Each removal is said,
+//! lately; what this landing used stays, its cargo targets emptied when it is over the limit alone; never what
+//! another landing holds (its lock: the clone folder's `.lock`, taken while it checks; the toolchain's `.KEY.lock`, held shared while a check runs with it). Each removal is said,
 //! and what the cache holds after; `land --cache` shows it entry by entry without changing it.
 use std::fs::File;
 use std::os::unix::fs::MetadataExt;
@@ -150,7 +150,7 @@ pub fn hold(path: &Path, shared: bool, wait: bool) -> Option<File> {
 }
 
 /// The disk the folder takes (du's count: blocks, a file linked twice once).
-fn bytes(p: &Path) -> u64 {
+pub(super) fn bytes(p: &Path) -> u64 {
     let mut seen = std::collections::HashSet::new();
     let mut total = 0;
     let mut todo = vec![p.to_path_buf()];
@@ -271,14 +271,49 @@ fn remove(e: &Entry, why: &str) -> Result<String, String> {
         .map_err(|err| format!("land: cache: {} could not be removed ({err})", e.name))
 }
 
-/// Prunes the cache at `root` by `rules`, never touching `keep`; each line said, then what it holds.
+/// The landing's own entry, over the limit by itself: its cargo targets go, so the limit holds for it too and the
+/// other clones' entries do not pay for it (2026-12-28: one clone at 36 GB of 8, every other one gone). The next
+/// check there builds from nothing. A toolchain has no target and stays.
+fn empty(e: &mut Entry, rules: &Rules) -> Option<String> {
+    let mut targets = dirs(&e.path);
+    targets.retain(|(name, _)| name == "target" || name.starts_with("target-"));
+    if targets.is_empty() {
+        return None;
+    }
+    let Some(_held) = hold(&e.lock, false, false) else {
+        return Some(format!(
+            "land: cache: {} kept - in use by another landing",
+            e.name
+        ));
+    };
+    let before = e.bytes;
+    let mut failed = String::new();
+    for (name, path) in targets {
+        if let Err(err) = std::fs::remove_dir_all(&path) {
+            failed = format!(" ({name} not wholly: {err})");
+        }
+    }
+    e.bytes = bytes(&e.path);
+    Some(format!(
+        "land: cache: {} alone is over the limit of {} ({}), its cargo targets emptied{failed}",
+        e.name,
+        rules.limit_said,
+        said_size(before)
+    ))
+}
+
+/// Prunes the cache at `root` by `rules`: of what is in `keep` only the cargo targets go, and only when it is over
+/// the limit alone; each line said, then what it holds.
 pub fn prune(root: &Path, rules: &Rules, keep: &[PathBuf]) -> Vec<String> {
     let now = SystemTime::now();
     let max_age = Duration::from_secs(rules.days.saturating_mul(86_400));
     let mut said = Vec::new();
     let mut left = Vec::new();
-    for e in entries(root) {
+    for mut e in entries(root) {
         let kept = keep.iter().any(|k| k == &e.path);
+        if kept && e.bytes > rules.limit {
+            said.extend(empty(&mut e, rules));
+        }
         if !kept && now.duration_since(e.used).unwrap_or_default() > max_age {
             match remove(&e, &format!("unused for {} days", rules.days)) {
                 Ok(s) => {

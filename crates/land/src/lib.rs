@@ -14,6 +14,7 @@
 //!
 //! A crate of its own, had without the rest of ideal-agent (decision 2026-12-23-land-is-a-tool-alone): the
 //! program's `land` command calls it, and its guard and hooks ask it the default branch.
+pub mod builds;
 pub mod cache;
 pub mod cli;
 mod contract;
@@ -216,6 +217,9 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         };
         github::back_at_main(dir)?;
         println!("land: merged into {}", github::name_with_owner(dir));
+        for line in builds::after_landing(dir) {
+            println!("{line}");
+        }
         if let Some(used) = used {
             // the cache's end (cache.rs): only the local route writes the cache
             for line in cache::prune(&cache::root(), &o.cache, &used) {

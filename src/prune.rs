@@ -13,7 +13,7 @@ pub enum Fate {
     Old,
     /// uncommitted changes: kept, for its owner
     Dirty,
-    /// `git worktree remove` refused it: kept, with git's word
+    /// git, or the file system, refused to remove it: kept, with its word
     Refused(String),
 }
 
@@ -121,6 +121,39 @@ pub fn sweep(projects: &Path, days: u32, now: bool) -> Vec<(PathBuf, Fate)> {
     out
 }
 
+/// What cargo built in the linked worktrees that stay, nothing written to it for `days` days: removed with `now`, else
+/// shown. The worktree itself - a branch that waits, work not committed - is kept as it is: only what cargo can build
+/// again goes (land::builds; lab-tools' owner, 2026-12-28: 17 GB and 4 GB in two branches waiting to land). A locked
+/// worktree is never touched.
+pub fn sweep_builds(projects: &Path, days: u32, now: bool) -> Vec<(PathBuf, Fate)> {
+    let mut out = Vec::new();
+    for clone in clones(projects) {
+        let Some(list) = git(&clone, &["worktree", "list", "--porcelain"]) else {
+            continue;
+        };
+        for w in linked(&list) {
+            if w.locked || w.missing {
+                continue;
+            }
+            for at in crate::land::builds::in_worktree(&w.path) {
+                if written_within(&at, days) || crate::land::builds::in_use(&at, &w.path) {
+                    continue;
+                }
+                let fate = if !now {
+                    Fate::Old
+                } else {
+                    match crate::land::builds::remove(&at) {
+                        Ok(()) => Fate::Removed,
+                        Err(e) => Fate::Refused(e.to_string()),
+                    }
+                };
+                out.push((at, fate));
+            }
+        }
+    }
+    out
+}
+
 /// Build run folders (AGENT_BUILD's parent, one folder per run) nothing wrote to for `days` days: removed with
 /// `now`, else shown. A run's session ended; its large outputs would fill the disk in place of /tmp.
 pub fn sweep_runs(builds: &Path, days: u32, now: bool) -> Vec<(PathBuf, Fate)> {
@@ -156,7 +189,7 @@ pub fn report(fates: &[(PathBuf, Fate)]) -> String {
                 Fate::Removed => format!("removed {p}\n"),
                 Fate::Old => format!("old {p}: nothing written for the days given - `now` removes it\n"),
                 Fate::Dirty => format!("kept {p}: uncommitted changes, nothing written for the days given - its owner commits or drops them\n"),
-                Fate::Refused(why) => format!("kept {p}: git refused - {why}\n"),
+                Fate::Refused(why) => format!("kept {p}: it could not be removed - {why}\n"),
             }
         })
         .collect()
@@ -244,6 +277,103 @@ mod tests {
         assert!(projects.join("wt-dirty/x").is_file() && projects.join("wt-new").is_dir());
         g(&clone, &["rev-parse", "-q", "--verify", "refs/heads/old"]);
         assert!(report(&done).contains("kept") && report(&done).contains("removed"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// Live: a worktree with work not committed keeps it and loses its two-day-old cargo target, one nested in a
+    /// tool's folder too; a fresh target, an ignored folder that is not cargo's, a link to a target and the main
+    /// checkout's target stay, and the worktree is as old after as before.
+    #[test]
+    fn an_old_build_goes_and_the_worktree_stays() {
+        let base = std::env::temp_dir().join(format!("ia-prune-builds-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let projects = base.join("Projects");
+        let clone = projects.join("lab");
+        std::fs::create_dir_all(clone.join("tool/src")).unwrap();
+        let g = |dir: &Path, args: &[&str]| {
+            let ok = Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(["-c", "user.email=t@t", "-c", "user.name=t"])
+                .args(args)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        g(&clone, &["init", "-q", "-b", "main"]);
+        std::fs::write(clone.join(".gitignore"), "target\nkept/\n").unwrap();
+        std::fs::write(clone.join("tool/src/x"), "x").unwrap();
+        g(&clone, &["add", "."]);
+        g(&clone, &["commit", "-q", "-m", "one"]);
+        let built = |at: &Path| {
+            std::fs::create_dir_all(at.join("debug")).unwrap();
+            std::fs::write(at.join(".rustc_info.json"), "{}").unwrap();
+            std::fs::write(at.join("debug/bin"), "x").unwrap();
+        };
+        let (wait, busy) = (projects.join("wt-wait"), projects.join("wt-busy"));
+        for (path, branch) in [(&wait, "wait"), (&busy, "busy")] {
+            g(
+                &clone,
+                &[
+                    "worktree",
+                    "add",
+                    "-q",
+                    "-b",
+                    branch,
+                    path.to_str().unwrap(),
+                ],
+            );
+        }
+        built(&clone.join("target"));
+        built(&wait.join("target"));
+        built(&wait.join("tool/target"));
+        built(&busy.join("target"));
+        std::fs::create_dir_all(wait.join("kept")).unwrap();
+        std::fs::write(wait.join("kept/notes"), "x").unwrap();
+        std::fs::write(wait.join("work"), "not committed").unwrap();
+        std::os::unix::fs::symlink(clone.join("target"), busy.join("tool/target")).unwrap();
+        for old in [&wait, &clone.join("target")] {
+            let ok = Command::new("find")
+                .arg(old)
+                .args(["-exec", "touch", "-h", "-d", "2 days ago", "{}", "+"])
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok);
+        }
+        let when = std::fs::metadata(&wait).unwrap().modified().unwrap();
+        // a program at work in it, writing nothing: it stays
+        let mut at_work = Command::new("sleep")
+            .arg("30")
+            .current_dir(wait.join("target/debug"))
+            .spawn()
+            .unwrap();
+        let during = sweep_builds(&projects, 1, false);
+        at_work.kill().unwrap();
+        at_work.wait().unwrap();
+        assert_eq!(during, [(wait.join("tool/target"), Fate::Old)]);
+        let mut shown = sweep_builds(&projects, 1, false);
+        shown.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(
+            shown,
+            [
+                (wait.join("target"), Fate::Old),
+                (wait.join("tool/target"), Fate::Old)
+            ]
+        );
+        assert!(wait.join("target").is_dir(), "show removes nothing");
+        let done = sweep_builds(&projects, 1, true);
+        assert!(done.iter().all(|(_, f)| *f == Fate::Removed) && done.len() == 2);
+        assert!(!wait.join("target").exists() && !wait.join("tool/target").exists());
+        assert!(wait.join("work").is_file() && wait.join("kept/notes").is_file());
+        assert!(busy.join("target/debug/bin").is_file(), "a fresh one went");
+        assert!(clone.join("target/debug/bin").is_file(), "through a link");
+        assert_eq!(
+            std::fs::metadata(&wait).unwrap().modified().unwrap(),
+            when,
+            "the worktree looks written to"
+        );
         let _ = std::fs::remove_dir_all(&base);
     }
 }

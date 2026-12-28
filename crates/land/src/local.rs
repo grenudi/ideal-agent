@@ -233,10 +233,14 @@ fn prepare<'a>(
         Some(_) => place.join(format!("target-{}", rust.key)),
         None => place.join("target"),
     };
-    let mut env = vec![(
-        "CARGO_TARGET_DIR".to_string(),
-        target.to_string_lossy().to_string(),
-    )];
+    // no incremental files: what the check builds of this repository goes when it ends (clean), so none is read again
+    let mut env = vec![
+        (
+            "CARGO_TARGET_DIR".to_string(),
+            target.to_string_lossy().to_string(),
+        ),
+        ("CARGO_INCREMENTAL".to_string(), "0".to_string()),
+    ];
     if let Some(bin) = &rust.bin {
         let path = match std::env::var("PATH").unwrap_or_default() {
             p if p.is_empty() => bin.display().to_string(),
@@ -283,13 +287,17 @@ impl Prepared<'_> {
             &self.tree[..12.min(self.tree.len())]
         );
         let o: Out = run_env("make", &["-s", "land-check"], wt, &env);
+        // read before the clean, so nothing the clean does is laid to the check
+        let left = git_says(wt, &["status", "--porcelain"]);
+        if let Some((_, target)) = env.iter().find(|(k, _)| *k == "CARGO_TARGET_DIR") {
+            clean(wt, &env, Path::new(target));
+        }
         if !o.ok {
             return Err(Stop::refuse(format!(
                 "land: make land-check failed on the merged tree - nothing landed:\n{}",
                 o.both()
             )));
         }
-        let left = git_says(wt, &["status", "--porcelain"]);
         if !left.is_empty() {
             return Err(Stop::refuse(format!("land: make land-check changed the tree it checked - a check must leave it as it found it (cargo --locked) - nothing landed:\n{left}")));
         }
@@ -303,6 +311,93 @@ impl Prepared<'_> {
             used: self.used.clone(),
         })
     }
+}
+
+/// After a check, passed or failed, what it built of the repository's own crates leaves the shared cargo target: the
+/// next check's tree is checked out anew, so cargo builds them again whatever is kept, and each release leaves
+/// another copy beside the last (lab-tools', 2026-12-28: 37 GB, 6 GB without them). The dependencies' builds stay.
+/// The check's verdict never hangs on it: where cargo refuses to clean, that is said,
+/// and the cache's limit ends the target instead (cache.rs).
+///
+/// cargo cleans one workspace, for one profile and target at a time (dev for the host when not told), so it is asked
+/// for each workspace here - a tracked Cargo.lock beside its Cargo.toml - and each profile folder the target holds.
+fn clean(wt: &Path, env: &[(&str, &str)], target: &Path) {
+    let locks = git_says(
+        wt,
+        &["ls-files", "--", "Cargo.lock", ":(glob)**/Cargo.lock"],
+    );
+    let built = super::builds::profiles(target);
+    let mut failed: Option<String> = None;
+    for lock in locks.lines() {
+        let manifest = wt.join(lock).with_file_name("Cargo.toml");
+        if !manifest.is_file() {
+            continue;
+        }
+        let manifest = manifest.to_string_lossy();
+        // each member by name: `clean --workspace` is newer than the cargo a repository may pin (1.88 has none)
+        let members = match members(wt, env, &manifest) {
+            Ok(m) => m,
+            Err(why) => {
+                failed.get_or_insert(why);
+                continue;
+            }
+        };
+        for (triple, profile) in &built {
+            let mut args = vec![
+                "clean",
+                "--locked",
+                "--manifest-path",
+                &manifest,
+                "--profile",
+                profile,
+            ];
+            args.extend(members.iter().flat_map(|m| ["-p", m.as_str()]));
+            if let Some(t) = triple {
+                args.extend(["--target", t]);
+            }
+            let o = run_env("cargo", &args, wt, env);
+            if !o.ok && failed.is_none() {
+                failed = Some(format!("cargo {}: {}", args.join(" "), oneline(&o.stderr)));
+            }
+        }
+    }
+    if let Some(why) = failed {
+        println!("land: some of the check's own builds stay in the cache - {why}");
+    }
+}
+
+/// The members of the workspace at `manifest`, each as cargo's `-p` takes it: NAME@VERSION.
+fn members(wt: &Path, env: &[(&str, &str)], manifest: &str) -> Result<Vec<String>, String> {
+    let args = [
+        "metadata",
+        "--no-deps",
+        "--format-version",
+        "1",
+        "--locked",
+        "--manifest-path",
+        manifest,
+    ];
+    let o = run_env("cargo", &args, wt, env);
+    let said = serde_json::from_str::<serde_json::Value>(&o.stdout).unwrap_or_default();
+    let named: Vec<String> = said["packages"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|p| {
+            Some(format!(
+                "{}@{}",
+                p["name"].as_str()?,
+                p["version"].as_str()?
+            ))
+        })
+        .collect();
+    if !o.ok || named.is_empty() {
+        return Err(format!(
+            "cargo metadata named no crate of {manifest}: {}",
+            oneline(&o.stderr)
+        ));
+    }
+    Ok(named)
 }
 
 /// The branch's commits kept as they are (backlog land-keeps-commits; lab-tools' owner, 2026-12-24: commits each read

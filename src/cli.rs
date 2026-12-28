@@ -367,7 +367,8 @@ fn red_runs_section(given: &Given, event: &serde_json::Value) -> String {
     )
 }
 
-/// What agents leave behind - build run folders and clean worktrees nothing wrote to for 3 days: removed or shown.
+/// What agents leave behind - build run folders and clean worktrees nothing wrote to for 3 days, and what cargo built
+/// in the worktrees that stay, untouched for a day: removed or shown.
 pub fn prune(given: &Given) -> Result<()> {
     let now = given.mode.as_deref() == Some("now");
     let home = std::env::var_os("HOME")
@@ -377,6 +378,7 @@ pub fn prune(given: &Given) -> Result<()> {
         std::env::var_os("XDG_CACHE_HOME").map_or_else(|| home.join(".cache"), PathBuf::from);
     let mut fates = prune::sweep_runs(&cache.join("agent-build"), 3, now);
     fates.extend(prune::sweep(&home.join("Projects"), 3, now));
+    fates.extend(prune::sweep_builds(&home.join("Projects"), 1, now));
     print!("{}", prune::report(&fates));
     Ok(())
 }

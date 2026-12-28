@@ -7,6 +7,7 @@
 //! `harness = false`, so `main` first asks the name it was called by, and a link named `gh` answers as GitHub would
 //! for the case (fakes.rs). Run: `cargo test --test land [NAME...]`; KEEP=1 keeps the scratch folders.
 mod approve;
+mod builds;
 mod cache;
 mod check;
 mod fakes;
@@ -356,6 +357,23 @@ const CASES: &[Case] = &[
     ),
     ("cache::an_entry_in_use_stays", cache::an_entry_in_use_stays),
     ("cache::the_cache_is_shown", cache::the_cache_is_shown),
+    (
+        "cache::the_landings_own_entry_is_held_to_the_limit",
+        cache::the_landings_own_entry_is_held_to_the_limit,
+    ),
+    (
+        "builds::a_check_keeps_only_the_dependencies_builds",
+        builds::a_check_keeps_only_the_dependencies_builds,
+    ),
+    (
+        "builds::a_landed_worktree_keeps_no_build_output",
+        builds::a_landed_worktree_keeps_no_build_output,
+    ),
+    ("builds::a_build_in_use_stays", builds::a_build_in_use_stays),
+    (
+        "builds::work_not_committed_keeps_its_builds",
+        builds::work_not_committed_keeps_its_builds,
+    ),
 ];
 
 fn main() {

@@ -202,7 +202,7 @@ contract! {
         key:         "land_cache_limit",
         ty:          Type::String,
         env:         Some(Env { name: "LAND_CACHE_LIMIT", ..Env::EMPTY }),
-        summary:     "The size land's cache is held to (8G; bytes, or K, M, G, T): each landing by the local route then removes what was used least lately, never what it used or another landing holds, and says so",
+        summary:     "The size land's cache is held to (8G; bytes, or K, M, G, T): each landing by the local route then removes what was used least lately, never what another landing holds, and empties its own cargo targets when they alone are over it, and says so",
         ..Input::EMPTY
     };
     /// The days after which an unused cache entry goes.
