@@ -51,7 +51,7 @@ pub const HOOKS: &[Hook] = &[
     Hook {
         event: "PreToolUse",
         matcher: Some(
-            "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|AskUserQuestion",
+            "Bash|Monitor|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|AskUserQuestion",
         ),
         subcommand: "guard",
         timeout: 10,

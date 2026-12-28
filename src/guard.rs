@@ -61,7 +61,7 @@ pub fn hook(input: &str, tell: &dyn Fn(String)) -> Option<String> {
         }
     };
     match event["tool_name"].as_str() {
-        Some("Bash") => {
+        Some("Bash" | "Monitor") => {
             let command = event["tool_input"]["command"].as_str().unwrap_or_default();
             let flag = &event["tool_input"]["run_in_background"];
             let background = flag.as_bool() == Some(true) || flag.as_str() == Some("true");
@@ -1770,6 +1770,11 @@ mod tests {
             hook(r#"{"tool_name":"Write","tool_input":{"command":"pip install x"}}"#).is_none()
         );
         assert!(hook(r#"{"tool_name":"Bash","tool_input":{"command":"pip install x"}}"#).is_some());
+        // a watcher runs a shell line too; its end is the harness's
+        let watch = r#"{"tool_name":"Monitor","tool_input":{"command":"pip install x"}}"#;
+        assert!(hook(watch).is_some());
+        let watch = r#"{"tool_name":"Monitor","tool_input":{"command":"tail -f log"}}"#;
+        assert!(hook(watch).is_none());
         assert!(hook("not json").is_none());
     }
 

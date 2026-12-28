@@ -25,6 +25,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 15 | `toolchain-fetch-command` | open |  | a command that fetches a named Rust toolchain into land's cache and prints its bin dir, so a Makefile can check with a second toolchain (an MSRV) beside the tree's pin |
 | 16 | `offload-counted-again` | open | hooks | After 2027-01-03: did the moment move building sessions to offload? Keep, change or drop it |
 | 20 | `land-heeds-metadata` | open | land | land prunes its cache hard when host-room calls the disk's metadata critical |
+| 25 | `canon-busy-test-program` | open | hooks | The canon says how a test runs a program it wrote: written by a child, moved into place |
 | 30 | `practice-49-reaches-the-lanes` | open | organising-agents | Practice 49 reaches the lanes: a change that makes a thing records it (ikb thing, ikb answer), prompted from land-a-change |
 | 31 | `land-refuses-a-dirty-rebase` | open | organising-agents | land's rebase refuses while the clone holds uncommitted work |
 | 40 | `guard-fish-rare-forms` | open | hooks | The guard reads fish's and the shells' rarer option forms: -c'..', --command=, -C/--init-command, -ic, -xc, -eo pipefail -c, --login -c |
