@@ -180,6 +180,8 @@ pub fn land(o: &Options) -> Result<(), Stop> {
         guards::stale_tree(dir, o.revert_ok, o.revert_window)?;
         guards::licence_marks(dir, o.licence_mark_ok)?;
         guards::schemas(dir, o.schema_ok)?;
+        // every refusal that needs no build, before the check that does
+        guards::workflows_and_titles(dir)?;
         match route {
             Route::Github => check_in_place(dir)?,
             Route::Local if !local::declares_check(dir) => {
@@ -187,7 +189,6 @@ pub fn land(o: &Options) -> Result<(), Stop> {
             }
             Route::Local => {}
         }
-        guards::workflows_and_titles(dir)?;
         github::push_branch(dir, &b)?;
         let pr = github::pull_request(dir, &b)?;
         let (landed, used) = match route {

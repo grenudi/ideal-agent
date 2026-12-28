@@ -74,4 +74,20 @@ pub fn a_failing_check_stops_before_the_push() {
         "4: LAND_CHECK=0 skipped the check: {}",
         l.all()
     );
+
+    // 5. a title too long is refused before the check, which can take minutes (lab-tools' owner, 2026-12-28)
+    world.fake("labtool");
+    commit_file(&w, "y", "y\n", &format!("feat: {}", "y".repeat(96)));
+    let l = land().env("FAKE_LABTOOL", "pass").go();
+    assert!(
+        l.rc != 0 && l.said(&["a commit title is 102 characters"]) && !l.said(&["land-check"]),
+        "5: the check ran before the title was read: {}",
+        l.all()
+    );
+    // case 3 pushed the branch: what is new here is not on it
+    assert_ne!(
+        git(&bare, &["rev-parse", "refs/heads/mine"]),
+        git(&w, &["rev-parse", "HEAD"]),
+        "5: the commit was pushed"
+    );
 }
