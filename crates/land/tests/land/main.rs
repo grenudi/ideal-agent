@@ -22,6 +22,7 @@ mod shim;
 mod stuck;
 mod title;
 mod trace;
+mod workflows;
 mod world;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -224,6 +225,34 @@ const CASES: &[Case] = &[
         rerun::the_newest_run_of_a_check_says,
     ),
     (
+        "workflows::a_workflow_not_reported_yet_is_waited_for",
+        workflows::a_workflow_not_reported_yet_is_waited_for,
+    ),
+    (
+        "workflows::a_workflow_that_never_reports_refuses",
+        workflows::a_workflow_that_never_reports_refuses,
+    ),
+    (
+        "workflows::a_filtered_workflow_is_not_waited_for",
+        workflows::a_filtered_workflow_is_not_waited_for,
+    ),
+    (
+        "workflows::the_workflows_are_those_github_runs",
+        workflows::the_workflows_are_those_github_runs,
+    ),
+    (
+        "workflows::a_bots_release_waits_for_every_workflow_too",
+        workflows::a_bots_release_waits_for_every_workflow_too,
+    ),
+    (
+        "workflows::a_check_the_last_landing_had_is_named",
+        workflows::a_check_the_last_landing_had_is_named,
+    ),
+    (
+        "workflows::nothing_missing_says_nothing_and_unread_is_said",
+        workflows::nothing_missing_says_nothing_and_unread_is_said,
+    ),
+    (
         "stuck::a_stall_with_its_log_ended_is_re_run",
         stuck::a_stall_with_its_log_ended_is_re_run,
     ),
@@ -270,6 +299,10 @@ const CASES: &[Case] = &[
     (
         "local::github_checks_run_beside_the_local_check",
         local::github_checks_run_beside_the_local_check,
+    ),
+    (
+        "local::a_late_workflow_holds_main_here_too",
+        local::a_late_workflow_holds_main_here_too,
     ),
     (
         "local::kept_commits_land_as_they_are",

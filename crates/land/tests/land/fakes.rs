@@ -89,6 +89,31 @@ fn gh(args: &[String]) -> i32 {
     if verb == "pr view" && all.contains("statusCheckRollup") && set("FAKE_GH") {
         return rollup(&all);
     }
+    // main's last landings: FAKE_LAST_LANDINGS as given, "refused" for a gh that fails; unset, none yet
+    if verb == "pr list" && all.contains("--state merged") && set("FAKE_GH") {
+        let given = var("FAKE_LAST_LANDINGS");
+        if given == "refused" {
+            return refuse("HTTP 502");
+        }
+        println!("{}", if given.is_empty() { "[]" } else { &given });
+        return 0;
+    }
+    if verb.starts_with("api repos/") && set("FAKE_GH") {
+        if all.contains("/actions/runs?head_sha=") && all.contains("event=pull_request") {
+            return runs();
+        }
+        if all.contains("/actions/workflows?") {
+            println!(
+                r#"{{"workflows":[{{"path":".github/workflows/ci.yml","state":"active"}},{{"path":".github/workflows/pages.yaml","state":"{}"}}]}}"#,
+                if set("FAKE_PAGES_OFF") {
+                    "disabled_manually"
+                } else {
+                    "active"
+                }
+            );
+            return 0;
+        }
+    }
     match var("FAKE_GH").as_str() {
         "push" => gh_push(&verb, &all),
         "title" => gh_title(&verb, &all, args),
@@ -158,7 +183,7 @@ fn rollup(all: &str) -> i32 {
     });
     let check = |status: &str, conclusion: &str, started: &str| {
         format!(
-            r#"{{"__typename":"CheckRun","name":"build, test, lint","status":"{status}","conclusion":"{conclusion}","workflowName":"ci","startedAt":"{started}"}}"#
+            r#"{{"__typename":"CheckRun","name":"build, test, lint","status":"{status}","conclusion":"{conclusion}","workflowName":"CI","startedAt":"{started}"}}"#
         )
     };
     let build = match at.as_str() {
@@ -170,12 +195,65 @@ fn rollup(all: &str) -> i32 {
         "IN_PROGRESS" | "QUEUED" => vec![check(&at, "", "2026-12-23T15:20:00Z")],
         _ => vec![check("COMPLETED", &at, "2026-12-23T15:20:00Z")],
     };
-    let other = r#"{"__typename":"CheckRun","name":"our .deb packed and installed for arm64 (qemu-user)","status":"COMPLETED","conclusion":"SUCCESS","workflowName":"ci","startedAt":"2026-12-23T15:20:00Z"}"#;
-    let all: Vec<String> = build.into_iter().chain([other.to_string()]).collect();
+    let other = r#"{"__typename":"CheckRun","name":"our .deb packed and installed for arm64 (qemu-user)","status":"COMPLETED","conclusion":"SUCCESS","workflowName":"CI","startedAt":"2026-12-23T15:20:00Z"}"#;
+    // a second workflow's check, there from FAKE_PAGES_FROM's read on: its run registered late
+    let pages = var("FAKE_PAGES_FROM")
+        .parse::<usize>()
+        .is_ok_and(|from| n >= from)
+        .then(|| r#"{"__typename":"CheckRun","name":"built","status":"COMPLETED","conclusion":"SUCCESS","workflowName":"pages","startedAt":"2026-12-23T15:20:00Z"}"#.to_string());
+    let all: Vec<String> = build
+        .into_iter()
+        .chain([other.to_string()])
+        .chain(pages)
+        .collect();
     println!(
         r#"{{"headRefOid":"{head}","statusCheckRollup":[{}]}}"#,
         all.join(",")
     );
+    0
+}
+
+/// The runs of a pull request, by workflow file: ci.yml's and spelling.yml's done; pages.yaml's there from
+/// FAKE_PAGES_FROM's rollup read on (or once run 903 is approved), or in the state FAKE_PAGES_RUN names (queued,
+/// action_required, again) all along.
+fn runs() -> i32 {
+    if set("FAKE_RUNS_REFUSED") {
+        return refuse("HTTP 502");
+    }
+    let run = |id: u32, file: &str, status: &str, conclusion: &str| {
+        format!(
+            r#"{{"id":{id},"path":".github/workflows/{file}","status":"{status}","conclusion":"{conclusion}","run_started_at":"2026-12-23T15:20:00Z"}}"#
+        )
+    };
+    let mut all = vec![
+        run(1, "ci.yml", "completed", "success"),
+        run(3, "spelling.yml", "completed", "success"),
+    ];
+    // the read the runs are asked after
+    let read = std::fs::read_to_string(state("rollup-reads"))
+        .map_or(0, |t| t.lines().count().saturating_sub(1));
+    match var("FAKE_PAGES_RUN").as_str() {
+        "" => {
+            if var("FAKE_PAGES_FROM")
+                .parse::<usize>()
+                .is_ok_and(|from| read >= from)
+                || has("approved-903")
+            {
+                all.push(run(2, "pages.yaml", "completed", "success"));
+            }
+        }
+        "action_required" => all.push(run(2, "pages.yaml", "completed", "action_required")),
+        // cancelled, then run again: two runs, the newer listed first, its file with the ref GitHub may add
+        "again" => {
+            all.push(run(5, "pages.yaml@refs/heads/main", "completed", "success"));
+            all.push(run(2, "pages.yaml", "completed", "cancelled"));
+        }
+        status => all.push(run(2, "pages.yaml", status, "")),
+    }
+    if set("FAKE_NO_RUNS") {
+        all.clear();
+    }
+    println!(r#"{{"workflow_runs":[{}]}}"#, all.join(","));
     0
 }
 
@@ -302,6 +380,10 @@ fn gh_approve(verb: &str, all: &str) -> i32 {
                 if !has(&format!("approved-{id}")) {
                     println!("{id}");
                 }
+            }
+            // a run held only once the first checks are there
+            if set("FAKE_HELD_LATE") && looks > 1 && !has("approved-903") {
+                println!("903");
             }
         }
         v if v.starts_with("api ") => {

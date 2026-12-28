@@ -96,6 +96,45 @@ pub fn github_checks_run_beside_the_local_check() {
     assert_ne!(after, before, "main did not move when both were green");
 }
 
+/// The local route too waits for a workflow whose run has not registered (backlog land-waits-every-workflow): it
+/// never comes, main stays and land/check is not posted green; it comes late, main moves.
+pub fn a_late_workflow_holds_main_here_too() {
+    let run = |branch: &str, from: &str, keep: bool| {
+        let world = local_world();
+        let (r, _o) = scenario(&world, branch, "true");
+        let pages = "name: pages\non: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: \"true\"\n";
+        commit_file(&r.w, ".github/workflows/pages.yaml", pages, "ci: pages");
+        let before = r.main_at();
+        let mut land = world
+            .land(&r.w)
+            .env("FAKE_DIR", &r.fake)
+            .env("FAKE_BARE", &r.bare)
+            .env("FAKE_BRANCH", branch)
+            .env("FAKE_LOCAL_CI", "1")
+            .env("FAKE_ROLLUPS", "SUCCESS")
+            .env("FAKE_PAGES_FROM", from)
+            .env("LAND_RELEASE", "0")
+            .args(&["--route", "local"]);
+        if keep {
+            land = land.args(&["--keep-commits"]);
+        }
+        let l = land.args(&["."]).go();
+        let green = r
+            .fake_lines("api")
+            .iter()
+            .any(|a| a.contains("state=success"));
+        (l, before == r.main_at(), green)
+    };
+    for keep in [false, true] {
+        let (l, stayed, green) = run("pages-never", "", keep);
+        assert!(l.rc != 0 && stayed && !green, "keep {keep}: {}", l.all());
+        assert!(l.said(&["pages.yaml", "no run yet"]), "{}", l.all());
+        let (l, stayed, green) = run("pages-late", "3", keep);
+        assert!(l.rc == 0 && !stayed && green, "keep {keep}: {}", l.all());
+        assert!(l.said(&["pages.yaml", "waiting"]), "{}", l.all());
+    }
+}
+
 /// `land --keep-commits` (backlog land-keeps-commits; lab-tools' owner, 2026-12-24): a branch of two commits, each with
 /// its own conventional title, lands as those two commits - not one squash - main fast-forwarded to them, the checks
 /// run once, the trailers on the last; the first commit's message is as it was. The GitHub route refuses the flag.

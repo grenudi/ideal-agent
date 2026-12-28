@@ -783,6 +783,7 @@ pub const D_2026_12_23_ROWS_SETTLE_THREE_WAY_BY_LINE: Idea = Idea {
 };
 
 /// land merges only on checks whose newest conclusion is success, skipped or neutral on the head it checked, judged after the wait and again before each merge try
+/// Amended in part by 2026-12-28-land-waits-for-every-workflow.
 pub const D_2026_12_23_A_CHECK_PASSES_ONLY_BY_ITS_CONCLUSION: Idea = Idea {
     id: "2026-12-23-a-check-passes-only-by-its-conclusion",
     table: "decisions",
@@ -851,6 +852,13 @@ pub const D_2026_12_28_A_LANDING_LEAVES_NO_BUILDS: Idea = Idea {
     id: "2026-12-28-a-landing-leaves-no-builds",
     table: "decisions",
     stamp: "647a66de742e2bab",
+};
+
+/// land judges the checks only once every workflow that starts on every pull request has run on the head, and names a check main's last landing had that is gone
+pub const D_2026_12_28_LAND_WAITS_FOR_EVERY_WORKFLOW: Idea = Idea {
+    id: "2026-12-28-land-waits-for-every-workflow",
+    table: "decisions",
+    stamp: "3af5a2f831a0c83c",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

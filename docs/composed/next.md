@@ -8,8 +8,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 |---|---|---|---|---|
 | 1 | `one-flow-of-messages` | in-progress | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
 | 1 | `flow-trial-looked-at` | open | one-flow-of-messages | 2027-01-04: did the flow help? Keep, change or drop it |
-| 1 | `land-names-a-missing-check` | open | landing-leaves-no-builds | land says in one line that a check main's last landing had is missing on this one |
-| 2 | `land-waits-every-workflow` | open | landing-leaves-no-builds | land waits until every pull-request workflow in the tree has reported before it judges the checks |
 | 3 | `prune-keeps-run-logs` | open | landing-leaves-no-builds | The daily clean-up tells of, or keeps, an old worktree's ignored files that nothing can build again |
 | 4 | `guard-refusals-recounted` | open | hooks | Count the guard's refusals again, in sessions that run 0.3.154 or later |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |

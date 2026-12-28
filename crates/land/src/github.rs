@@ -6,7 +6,7 @@
 //! request and the title, and leaves GitHub's checks and merge out.
 use super::guards::conventional;
 use super::proc::{default_branch, gh, gh_says, git, git_says, oneline, pause, status_within};
-use super::Stop;
+use super::{workflows, Stop};
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -743,6 +743,15 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
     let mut rerun = false;
     let mut seen = BTreeSet::new();
     let mut rounds = 0;
+    // looks 10 s apart, over the time a check still running is given (wait_checks)
+    let mut queued_looks = 0;
+    let queued_most = match w.stuck_after {
+        Some(set) => set / 10,
+        None => limit.unwrap_or(0).max(STUCK_FLOOR) / 10,
+    };
+    // the workflows GitHub runs for this head, read once the checks that came have passed
+    let mut tree: Option<Result<workflows::Workflows, String>> = None;
+    let mut approved = a.approved;
     loop {
         match wait_checks(dir, pr, w, limit, &mut rerun) {
             Watched::Passed => {
@@ -758,9 +767,45 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                 } else {
                     verdict(&v, &seen)
                 };
+                let mut queued = false;
+                let said = match said {
+                    // a workflow whose run has not registered shows no check: not judged by the others' passing
+                    Verdict::Passed => {
+                        if tree.is_none() {
+                            tree = Some(workflows::Workflows::of(dir, head.as_str()));
+                        }
+                        let late = match &tree {
+                            Some(Ok(t)) => {
+                                let none_is_fine = release && a.bot && !approved;
+                                workflows::late(dir, head.as_str(), t, none_is_fine)
+                            }
+                            Some(Err(why)) => Err(why.clone()),
+                            None => Ok(Vec::new()),
+                        };
+                        match late {
+                            Ok(late) if late.is_empty() => Verdict::Passed,
+                            Ok(late) => {
+                                queued = late.iter().all(|l| l.unfinished);
+                                Verdict::Pending(late.into_iter().map(|l| l.said).collect())
+                            }
+                            Err(why) => {
+                                tree = tree.filter(Result::is_ok);
+                                Verdict::Pending(vec![format!(
+                                    "which workflows ran could not be read: {why}"
+                                )])
+                            }
+                        }
+                    }
+                    said => said,
+                };
                 match said {
                     Verdict::Passed => {
                         println!("land: checks passed on {pr}");
+                        if let (false, Some(Ok(t))) = (release, &tree) {
+                            if let Some(line) = workflows::missing_line(dir, &v, t) {
+                                println!("{line}");
+                            }
+                        }
                         return Ok(Checked { head, names: seen });
                     }
                     Verdict::Failed(n) => {
@@ -770,10 +815,22 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                         )));
                     }
                     Verdict::Pending(n) => {
-                        rounds += 1;
-                        if rounds > 30 {
+                        // a run that is there but not done (queued behind another) is waited for as long as a
+                        // check is, not as long as one that may never come
+                        let (looks, most) = if queued {
+                            (&mut queued_looks, queued_most)
+                        } else {
+                            (&mut rounds, 30)
+                        };
+                        *looks += 1;
+                        if *looks > most {
+                            let how = if n.iter().any(|n| n.contains(workflows::NO_RUN)) {
+                                " (GitHub starts a run when the branch is pushed: where main gained the workflow since, rebase on it and land again)"
+                            } else {
+                                ""
+                            };
                             return Err(Stop::refuse(format!(
-                                "land: a check of {pr} has not passed after 30 looks: {} - not merged",
+                                "land: a check of {pr} has not passed after {most} looks: {} - not merged{how}",
                                 n.join(", ")
                             )));
                         }
@@ -781,6 +838,13 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                             "land: the watch ended, but a check of {pr} has not passed: {} - waiting",
                             n.join(", ")
                         );
+                        // a run held for approval may register after the first checks did
+                        if release {
+                            if let Err(Err(stop)) = approve_held(dir, pr, &mut a) {
+                                return Err(stop);
+                            }
+                            approved |= a.approved;
+                        }
                         pause(10);
                     }
                 }

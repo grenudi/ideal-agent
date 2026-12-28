@@ -28,6 +28,7 @@ pub mod release;
 pub mod running;
 pub mod schemas;
 pub mod toolchain;
+mod workflows;
 
 pub use idea_pins::{ideas, realises};
 use std::path::{Path, PathBuf};

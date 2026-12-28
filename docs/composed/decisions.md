@@ -7,6 +7,7 @@ Every decision still in force - one that a later decision supersedes is left out
 | date | decision | about |
 |---|---|---|
 | 2026-12-28 | `2026-12-28-a-landing-leaves-no-builds` What cargo built ends with what needed it: land cleans the repository's own crates after its check and the landed worktree's targets after the merge; the daily prune takes targets idle for a day | land |
+| 2026-12-28 | `2026-12-28-land-waits-for-every-workflow` land judges the checks only once every workflow that starts on every pull request has run on the head, and names a check main's last landing had that is gone | land |
 | 2026-12-27 | `2026-12-27-a-session-given-no-name-signs-by-its-title` A session given no Name signs by its title: an owner DOMAIN-ROLE, any other DOMAIN-ROLE-PURPOSE, kept by the hooks apart from its Name | organising-agents |
 | 2026-12-27 | `2026-12-27-docs-holds-three-composed-pages-for-people` docs/ holds three composed pages for people: practices, decisions, the work ahead; the rest is asked | ideal-agent |
 | 2026-12-27 | `2026-12-27-four-lines-from-the-drift-rounds-go-into-a-card` Four lines from the drift rounds go into a card and two skills, each checked at its case; offload is named by a moment, once a session | organising-agents |

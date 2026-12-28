@@ -5,7 +5,7 @@ default-members = [".", "crates/flow", "crates/flow-core", "crates/idea-pins", "
 
 # the program's and land's one version: one repository, one tag (decision 2026-12-23-land-is-a-tool-alone)
 [workspace.package]
-version = "0.3.158"
+version = "0.3.159"
 
 [package]
 name = "ideal-agent"
