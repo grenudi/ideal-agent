@@ -7,8 +7,10 @@ Every decision still in force - one that a later decision supersedes is left out
 | date | decision | about |
 |---|---|---|
 | 2026-12-28 | `2026-12-28-a-landing-leaves-no-builds` What cargo built ends with what needed it: land cleans the repository's own crates after its check and the landed worktree's targets after the merge; the daily prune takes targets idle for a day | land |
+| 2026-12-28 | `2026-12-28-checks-build-without-debug-info` land's local check builds without debug information (CARGO_PROFILE_DEV_DEBUG=0), a fifth of the size and faster | land |
 | 2026-12-28 | `2026-12-28-land-waits-for-every-workflow` land judges the checks only once every workflow that starts on every pull request has run on the head, and names a check main's last landing had that is gone | land |
 | 2026-12-28 | `2026-12-28-prune-keeps-ignored-files` The daily clean-up keeps and names an old worktree that holds the only copy of something: files git ignores (but for cargo's builds and links), or a commit on no branch | landing-leaves-no-builds |
+| 2026-12-28 | `2026-12-28-the-cache-leaves-a-floor` land's cache is held to the smaller of LAND_CACHE_LIMIT and what leaves LAND_CACHE_FLOOR of its disk free (10 %, or a size) | land |
 | 2026-12-28 | `2026-12-28-unchanged-files-keep-their-time` The local route's check builds only what changed: files the same as in the last checked tree keep their time, where nothing else could fool cargo and GitHub runs the same check | land |
 | 2026-12-27 | `2026-12-27-a-session-given-no-name-signs-by-its-title` A session given no Name signs by its title: an owner DOMAIN-ROLE, any other DOMAIN-ROLE-PURPOSE, kept by the hooks apart from its Name | organising-agents |
 | 2026-12-27 | `2026-12-27-docs-holds-three-composed-pages-for-people` docs/ holds three composed pages for people: practices, decisions, the work ahead; the rest is asked | ideal-agent |

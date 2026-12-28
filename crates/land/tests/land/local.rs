@@ -770,7 +770,8 @@ fn toolchains(world: &World) -> Vec<String> {
 /// sha256, installed into land's cache, and the check runs with it; Checked-with says so.
 pub fn a_pin_is_fetched_checked_and_installed() {
     let world = local_world();
-    let check = "test \"$$(rustc --version)\" = \"rustc 8.8.8 (fetched)\" && test \"$$(cargo)\" = \"cargo 8.8.8 (fetched)\"";
+    // and it is held meanwhile: another landing's pruning takes no toolchain a check runs with
+    let check = "test \"$$(rustc --version)\" = \"rustc 8.8.8 (fetched)\" && test \"$$(cargo)\" = \"cargo 8.8.8 (fetched)\" && ! flock -n -x $$XDG_CACHE_HOME/land/toolchains/.8.8.8-*.lock true";
     let (r, _) = scenario(&world, "thirteen", check);
     pinned(&r, "8.8.8");
     let url = dist(&world, "8.8.8", false);

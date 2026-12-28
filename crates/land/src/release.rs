@@ -214,6 +214,14 @@ fn hold(place: &Path) -> Result<std::fs::File, Stop> {
     Ok(held)
 }
 
+/// Where the release PR is checked out to be landed: beside the clone's cache folder and never in it. land works
+/// there while it waits for GitHub's checks and holds no lock on the folder then; the dot keeps it out of what
+/// another landing prunes (cache::entries).
+fn pr_worktree(place: &Path) -> std::path::PathBuf {
+    let name = place.file_name().unwrap_or_default().to_string_lossy();
+    place.with_file_name(format!(".{name}.release-pr"))
+}
+
 /// Step 2: the release PR landed by the repository's route, like any change.
 fn land_pr(
     lock: &local::Lock,
@@ -247,11 +255,7 @@ fn land_pr(
             }
             let place = local::place(dir)?;
             // one folder: only the holder of the landing lock is here
-            let wt = Fresh::add(
-                dir,
-                place.join("release-pr"),
-                &format!("origin/{}", pr.branch),
-            )?;
+            let wt = Fresh::add(dir, pr_worktree(&place), &format!("origin/{}", pr.branch))?;
             local::land(
                 lock,
                 &wt.at,
@@ -259,7 +263,7 @@ fn land_pr(
                 &pr.number,
                 &o.landed_by,
                 &o.rust_dist,
-                o.cache.limit,
+                &o.cache,
                 false,
                 false,
                 &o.waits,
@@ -321,4 +325,21 @@ fn publish(dir: &Path, place: &Path, o: &Options) -> Result<(), Stop> {
         println!("land: released {} from {at}", released.join(", "));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_release_prs_worktree_is_no_entry_another_landing_could_prune() {
+        let root = std::env::temp_dir().join(format!("land-release-wt-{}", std::process::id()));
+        let place = root.join("w-0123456789ab");
+        std::fs::create_dir_all(pr_worktree(&place)).unwrap();
+        std::fs::create_dir_all(&place).unwrap();
+        let entries = crate::cache::entries(&root);
+        assert_eq!(entries.len(), 1, "{entries:?}");
+        assert_eq!(entries[0].path, place);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }

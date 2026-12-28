@@ -114,6 +114,24 @@ pub fn over_the_limit_the_least_used_goes() {
     );
 }
 
+/// The disk short of room: the cache gives, whatever its limit (lab-machine's owner, 2026-12-28). A floor of the
+/// whole disk is never met.
+pub fn short_of_room_the_cache_gives() {
+    let world = World::new("local");
+    entry(&world, "other-0123456789ab", 600, 1);
+    let l = landing(&world, &[("LAND_CACHE_FLOOR", "100%")]);
+    assert!(
+        !present(&world, "other-0123456789ab"),
+        "an entry was kept on a disk short of room: {}",
+        l.all()
+    );
+    assert!(
+        l.said(&["to leave 100% of the disk free", "other-0123456789ab"]),
+        "why it went is not said: {}",
+        l.all()
+    );
+}
+
 /// 2026-12-28: one clone's entry had grown to 36 GB of 8, kept because each landing had just used it, while every
 /// other clone's went for it. Over the limit alone, its own targets go and the others stay.
 pub fn the_landings_own_entry_is_held_to_the_limit() {
@@ -151,7 +169,7 @@ pub fn the_landings_own_entry_is_held_to_the_limit() {
         .find(|e| e.file_name().to_string_lossy().starts_with("w-"))
         .expect("the landing's own folder")
         .path();
-    assert!(!own.join("target").exists(), "its target was kept");
+    assert!(!own.join("target-lean").exists(), "its target was kept");
     assert!(
         present(&world, "other-0123456789ab"),
         "another clone's entry went for this one's size: {}",

@@ -5,7 +5,8 @@
 //!
 //! Its end: an entry is stamped (`.used`) each time a landing uses it. At the end of each landing by the local route
 //! land prunes: what was not used for `days` goes, then - while the whole is over `limit` - what was used least
-//! lately; what this landing used stays, its cargo targets emptied when it is over the limit alone; never what
+//! lately; the limit is less where the disk would be left with less than `floor` free (item land-cache-by-room); what
+//! this landing used stays, its cargo targets emptied when it is over the limit alone; never what
 //! another landing holds (its lock: the clone folder's `.lock`, taken while it checks; the toolchain's `.KEY.lock`, held shared while a check runs with it). Each removal is said,
 //! and what the cache holds after; `land --cache` shows it entry by entry without changing it.
 use std::fs::File;
@@ -22,6 +23,10 @@ crate::realises!(
     crate::ideas::D_2026_12_09_LAND_IS_THE_RUST_ONE_AND_OWNS_ITS_CACHE,
     "d482659478e94274"
 );
+crate::realises!(
+    crate::ideas::D_2026_12_28_THE_CACHE_LEAVES_A_FLOOR,
+    "1137ae8b7ed4bff8"
+);
 
 /// The limit when LAND_CACHE_LIMIT does not say. A check's target may grow to half of it before the repository's own
 /// builds go (local.rs): lab-tools', the largest, is 12 GB from nothing and 21 GB after four landings (2026-12-28).
@@ -29,18 +34,38 @@ pub const LIMIT: &str = "60G";
 /// The age when LAND_CACHE_DAYS does not say: two weeks, so a clone landed every week keeps its cargo target.
 pub const DAYS: u64 = 14;
 
-/// The cache's end: its size limit, as given, and the days after which an unused entry goes.
+/// The free space LAND_CACHE_FLOOR leaves on the cache's disk when it does not say: from 90 % full lab-machine's
+/// host-room calls a disk critical.
+pub const FLOOR: &str = "10%";
+
+/// The free space the cache leaves on its disk.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Floor {
+    Bytes(u64),
+    /// Of the whole disk.
+    Percent(u64),
+}
+
+/// The cache's end: its size limit, as given, the days after which an unused entry goes, and the room it leaves.
 #[derive(Clone, Debug)]
 pub struct Rules {
     pub limit: u64,
     pub limit_said: String,
     pub days: u64,
+    pub floor: Floor,
+    pub floor_said: String,
+    /// The size over which a landing's own entry has its targets emptied: the next check there builds from nothing.
+    pub own: u64,
 }
 
 impl Rules {
-    /// The rules from LAND_CACHE_LIMIT (bytes, or with K, M, G, T) and LAND_CACHE_DAYS; the defaults for what they
-    /// do not say. A value that does not read is an error, said.
-    pub fn read(limit: Option<&str>, days: Option<&str>) -> Result<Rules, String> {
+    /// The rules from LAND_CACHE_LIMIT (bytes, or with K, M, G, T), LAND_CACHE_DAYS and LAND_CACHE_FLOOR (a size, or
+    /// N%); the defaults for what they do not say. A value that does not read is an error, said.
+    pub fn read(
+        limit: Option<&str>,
+        days: Option<&str>,
+        floor: Option<&str>,
+    ) -> Result<Rules, String> {
         let limit_said = limit.unwrap_or(LIMIT).to_string();
         let limit = size(&limit_said).ok_or_else(|| {
             format!(
@@ -53,12 +78,75 @@ impl Rules {
                 .parse()
                 .map_err(|_| format!("land: LAND_CACHE_DAYS is '{d}' - a whole number of days"))?,
         };
+        let floor_said = floor.unwrap_or(FLOOR).trim().to_string();
+        let floor = match floor_said.strip_suffix('%') {
+            Some(n) => n.parse().ok().filter(|n| *n <= 100).map(Floor::Percent),
+            None => size(&floor_said).map(Floor::Bytes),
+        }
+        .ok_or_else(|| {
+            format!("land: LAND_CACHE_FLOOR is '{floor_said}' - a size such as 100G, or a share of the disk such as 10%")
+        })?;
         Ok(Rules {
             limit,
             limit_said,
             days,
+            floor,
+            floor_said,
+            own: limit,
         })
     }
+
+    /// The rules as the disk of the cache at `root` leaves them now. Where it does not say, they stay as they are.
+    pub fn here(&self, root: &Path) -> Rules {
+        let held = entries(root).iter().map(|e| e.bytes).sum();
+        match disk(root) {
+            Some((free, whole)) => self.within(held, free, whole),
+            None => self.clone(),
+        }
+    }
+
+    /// The rules for a cache that holds `held` on a disk of `whole` bytes with `free` of them free: the limit is what
+    /// leaves the floor free, if that is less. A landing's own entry keeps its dependencies' builds a while longer,
+    /// until half of the floor is gone: emptied at each landing they would be written anew at each, which on a disk
+    /// with snapshots takes more room than it gives.
+    fn within(&self, held: u64, free: u64, whole: u64) -> Rules {
+        let floor = match self.floor {
+            Floor::Bytes(n) => n,
+            Floor::Percent(n) => whole / 100 * n,
+        };
+        let mut rules = self.clone();
+        if floor == 0 {
+            return rules;
+        }
+        let room = held.saturating_add(free).saturating_sub(floor);
+        if room < self.limit {
+            rules.limit = room;
+            rules.limit_said = format!(
+                "{}, not {}, to leave {} of the disk free",
+                said_size(room),
+                self.limit_said,
+                self.floor_said
+            );
+            if free < floor / 2 {
+                rules.own = room;
+            }
+        }
+        rules
+    }
+}
+
+/// The free space a program may use on the disk of `at` (or of the nearest folder above it that is there), and the
+/// disk's size.
+fn disk(at: &Path) -> Option<(u64, u64)> {
+    use std::os::unix::ffi::OsStrExt;
+    let there = at.ancestors().find(|p| p.is_dir())?;
+    let path = std::ffi::CString::new(there.as_os_str().as_bytes()).ok()?;
+    // SAFETY: statvfs fills the zeroed struct it is given, for a path that ends in a NUL; read only when it says so.
+    let (ok, s) = unsafe {
+        let mut s: libc::statvfs = std::mem::zeroed();
+        (libc::statvfs(path.as_ptr(), &mut s) == 0, s)
+    };
+    ok.then(|| (s.f_bavail * s.f_frsize, s.f_blocks * s.f_frsize))
 }
 
 /// A size: bytes, or a number with K, M, G or T (powers of 1024).
@@ -302,16 +390,17 @@ fn empty(e: &mut Entry, rules: &Rules) -> Option<String> {
     ))
 }
 
-/// Prunes the cache at `root` by `rules`: of what is in `keep` only the cargo targets go, and only when it is over
-/// the limit alone; each line said, then what it holds.
+/// Prunes the cache at `root` by `rules`, as the room on its disk leaves them: of what is in `keep` only the cargo
+/// targets go, and only when it is over the limit alone; each line said, then what it holds.
 pub fn prune(root: &Path, rules: &Rules, keep: &[PathBuf]) -> Vec<String> {
+    let rules = &rules.here(root);
     let now = SystemTime::now();
     let max_age = Duration::from_secs(rules.days.saturating_mul(86_400));
     let mut said = Vec::new();
     let mut left = Vec::new();
     for mut e in entries(root) {
         let kept = keep.iter().any(|k| k == &e.path);
-        if kept && e.bytes > rules.limit {
+        if kept && e.bytes > rules.own {
             said.extend(empty(&mut e, rules));
         }
         if !kept && now.duration_since(e.used).unwrap_or_default() > max_age {
@@ -355,6 +444,7 @@ pub fn prune(root: &Path, rules: &Rules, keep: &[PathBuf]) -> Vec<String> {
 
 /// The cache entry by entry, the least lately used first, and what it holds; nothing changed.
 pub fn show(root: &Path, rules: &Rules) -> String {
+    let rules = &rules.here(root);
     let now = SystemTime::now();
     let mut s = String::new();
     let all = entries(root);
@@ -407,9 +497,42 @@ mod tests {
 
     #[test]
     fn the_rules_default_and_refuse_what_does_not_read() {
-        let r = Rules::read(None, None).expect("the defaults");
+        let r = Rules::read(None, None, None).expect("the defaults");
         assert_eq!((r.limit, r.days), (60 << 30, 14));
-        assert!(Rules::read(Some("much"), None).is_err());
-        assert!(Rules::read(None, Some("two weeks")).is_err());
+        assert_eq!(r.floor, Floor::Percent(10));
+        let floor = |f| Rules::read(None, None, Some(f)).map(|r| r.floor);
+        assert_eq!(floor("100G"), Ok(Floor::Bytes(100 << 30)));
+        assert_eq!(floor("0"), Ok(Floor::Bytes(0)));
+        assert!(floor("101%").is_err() && floor("some").is_err() && floor("-1%").is_err());
+        assert!(Rules::read(Some("much"), None, None).is_err());
+        assert!(Rules::read(None, Some("two weeks"), None).is_err());
+    }
+
+    /// lab-machine's owner, 2026-12-28: a cache of 60G is more than a disk with 103 GiB left can carry.
+    #[test]
+    fn the_limit_is_what_leaves_the_floor_free() {
+        let gib = 1u64 << 30;
+        let rules = Rules::read(None, None, Some("100G")).expect("rules");
+        let at = |held: u64, free: u64| {
+            let r = rules.within(held * gib, free * gib, 928 * gib);
+            (r.limit / gib, r.own / gib)
+        };
+        let none = Rules::read(None, None, Some("0")).expect("rules");
+        assert_eq!(
+            none.within(0, 20 * gib, 928 * gib).limit,
+            60 * gib,
+            "no floor"
+        );
+        assert_eq!(at(7, 400), (60, 60), "room enough");
+        assert_eq!(at(7, 103), (10, 60), "7 held and 3 over the floor");
+        assert_eq!(at(7, 95), (2, 60), "under it: the cache gives");
+        assert_eq!(at(7, 90), (0, 60));
+        assert_eq!(at(7, 49), (0, 0), "half of it gone: a landing's own too");
+        let tenth = Rules::read(None, None, None).expect("rules");
+        assert_eq!(
+            tenth.within(10 * gib, 100 * gib, 1000 * gib).limit,
+            10 * gib
+        );
+        assert!(disk(Path::new("/no/such/folder")).is_some_and(|(free, whole)| free <= whole));
     }
 }

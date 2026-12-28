@@ -103,6 +103,8 @@ impl World {
             .env("HOME", &self.home)
             .env("XDG_CACHE_HOME", &self.cache)
             .env("AGENT_NAME", "tester.abc123")
+            // the disk the tests run on may be full: only the test of the floor sets one
+            .env("LAND_CACHE_FLOOR", "0")
             .env("FAKE_GH", self.gh);
         Run {
             cmd,

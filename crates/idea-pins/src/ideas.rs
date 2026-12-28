@@ -870,10 +870,25 @@ pub const D_2026_12_28_PRUNE_KEEPS_IGNORED_FILES: Idea = Idea {
 };
 
 /// The local route's check builds only what changed: files the same as in the last checked tree keep their time, where nothing else could fool cargo and GitHub runs the same check
+/// Amended in part by 2026-12-28-the-cache-leaves-a-floor, 2026-12-28-checks-build-without-debug-info.
 pub const D_2026_12_28_UNCHANGED_FILES_KEEP_THEIR_TIME: Idea = Idea {
     id: "2026-12-28-unchanged-files-keep-their-time",
     table: "decisions",
     stamp: "a775965550e450e9",
+};
+
+/// land's cache is held to the smaller of LAND_CACHE_LIMIT and what leaves LAND_CACHE_FLOOR of its disk free (10 %, or a size)
+pub const D_2026_12_28_THE_CACHE_LEAVES_A_FLOOR: Idea = Idea {
+    id: "2026-12-28-the-cache-leaves-a-floor",
+    table: "decisions",
+    stamp: "1137ae8b7ed4bff8",
+};
+
+/// land's local check builds without debug information (CARGO_PROFILE_DEV_DEBUG=0), a fifth of the size and faster
+pub const D_2026_12_28_CHECKS_BUILD_WITHOUT_DEBUG_INFO: Idea = Idea {
+    id: "2026-12-28-checks-build-without-debug-info",
+    table: "decisions",
+    stamp: "d6c9a6aef34c0017",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

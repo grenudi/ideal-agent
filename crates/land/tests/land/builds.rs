@@ -184,7 +184,20 @@ pub fn a_check_builds_again_only_what_changed() {
         first.contains("Compiling still") && first.contains("Compiling moving"),
         "{first}"
     );
+    assert!(
+        !first.contains("debuginfo"),
+        "built with debug information, five times the size: {first}"
+    );
+    // what an older land left beside it goes
+    let place = std::fs::read_dir(world.cache.join("land"))
+        .expect("the cache")
+        .flatten()
+        .find(|e| e.file_name().to_string_lossy().starts_with("w-"))
+        .expect("the clone's folder")
+        .path();
+    write(&place.join("target-own/debug/old"), "old\n");
     let second = landed(2, moving, &main_that("two"));
+    assert!(!place.join("target-own").exists() && place.join("target-lean").is_dir());
     assert!(
         !second.contains("Compiling still"),
         "an unchanged crate was built again: {second}"

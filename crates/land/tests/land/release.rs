@@ -116,7 +116,7 @@ fn released_here(world: &World, r: &Repo, l: &Landed) {
         "the release clone or the release PR's worktree was left in the cache"
     );
     assert!(
-        !git(&r.w, &["worktree", "list"]).contains("/release-pr"),
+        !git(&r.w, &["worktree", "list"]).contains("release-pr"),
         "the release PR's worktree is still registered"
     );
 }

@@ -211,7 +211,7 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                     &pr,
                     &o.landed_by,
                     &o.rust_dist,
-                    o.cache.limit,
+                    &o.cache,
                     o.regen,
                     o.keep_commits,
                     &o.waits,

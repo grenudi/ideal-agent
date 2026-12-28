@@ -388,6 +388,10 @@ const CASES: &[Case] = &[
         "cache::over_the_limit_the_least_used_goes",
         cache::over_the_limit_the_least_used_goes,
     ),
+    (
+        "cache::short_of_room_the_cache_gives",
+        cache::short_of_room_the_cache_gives,
+    ),
     ("cache::an_entry_in_use_stays", cache::an_entry_in_use_stays),
     ("cache::the_cache_is_shown", cache::the_cache_is_shown),
     (

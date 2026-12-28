@@ -61,6 +61,7 @@ fn asked(args: &[String]) -> crate::Options {
     let cache = match crate::cache::Rules::read(
         get(&Contract::LAND_CACHE_LIMIT).as_deref(),
         get(&Contract::LAND_CACHE_DAYS).as_deref(),
+        get(&Contract::LAND_CACHE_FLOOR).as_deref(),
     ) {
         Ok(rules) => rules,
         Err(said) => {

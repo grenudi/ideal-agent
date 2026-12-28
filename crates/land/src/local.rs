@@ -11,6 +11,11 @@ use std::fs::File;
 use std::os::unix::io::AsRawFd;
 use std::path::{Path, PathBuf};
 
+crate::realises!(
+    crate::ideas::D_2026_12_28_CHECKS_BUILD_WITHOUT_DEBUG_INFO,
+    "d6c9a6aef34c0017"
+);
+
 /// The commit status the local route posts: a repository whose main must be protected requires this context.
 pub const STATUS: &str = "land/check";
 
@@ -197,14 +202,16 @@ impl Drop for Fresh<'_> {
 /// kept per repository, and unchanged files with the time they had (stamps.rs), so only what changed is built again.
 struct Prepared<'a> {
     _held: File,
+    /// Held while the check runs with it, so another landing's pruning leaves it.
+    _toolchain: super::toolchain::Use,
     fresh: Fresh<'a>,
     env: Vec<(String, String)>,
     with: String,
     used: Vec<PathBuf>,
     target: PathBuf,
     laid: super::stamps::Laid,
-    /// The size over which the target loses the repository's own builds after the check.
-    room: u64,
+    /// The cache's end: over half of its limit the target loses the repository's own builds after the check.
+    rules: super::cache::Rules,
     tree: String,
     trunk: String,
 }
@@ -214,7 +221,7 @@ fn prepare<'a>(
     candidate: &str,
     tree: &str,
     dist: &str,
-    limit: u64,
+    rules: &super::cache::Rules,
 ) -> Result<Prepared<'a>, Stop> {
     let place = place(dir)?;
     // held while the check runs, so the cache's pruning by another landing leaves this folder
@@ -234,20 +241,25 @@ fn prepare<'a>(
     }
     let cache = place.parent().unwrap_or(&place).to_path_buf();
     let rust = super::toolchain::for_tree(wt, &cache, dist)?;
-    // a name of its own: a land before 0.3.162 builds into target and target-KEY, and keeps no record of it (stamps.rs)
-    let (target, before) = match &rust.bin {
-        Some(_) => (
-            place.join(format!("target-own-{}", rust.key)),
-            place.join(format!("target-{}", rust.key)),
-        ),
-        None => (place.join("target-own"), place.join("target")),
+    // a name of its own: a land before 0.3.163 builds into target or target-own, and from another profile
+    let own = match &rust.bin {
+        Some(_) => format!("target-lean-{}", rust.key),
+        None => "target-lean".to_string(),
     };
-    if before.is_dir() {
-        // the first time here its builds are taken over: with no record every file of ours is new to them
-        if target.exists() || std::fs::rename(&before, &target).is_err() {
-            let _ = std::fs::remove_dir_all(&before);
+    // what an older land or an older pin built there is of no use any more
+    for e in std::fs::read_dir(&place).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if name.starts_with("target") && name != own && name != "target-release" {
+            let size = super::cache::said_size(super::cache::bytes(&e.path()));
+            match std::fs::remove_dir_all(e.path()) {
+                Ok(()) => {
+                    println!("land: cache: removed {name} ({size}), builds of an older land or pin")
+                }
+                Err(why) => println!("land: cache: {name} could not be removed ({why})"),
+            }
         }
     }
+    let target = place.join(own);
     let trust = super::workflows::check_runs_there_too(wt);
     let laid = super::stamps::lay(wt, &target, trust).map_err(|why| {
         Stop::refuse(format!(
@@ -260,6 +272,9 @@ fn prepare<'a>(
             target.to_string_lossy().to_string(),
         ),
         ("CARGO_INCREMENTAL".to_string(), "0".to_string()),
+        // a check's builds are never debugged, and a panic names its file and line without it: lab-tools' take 2.4 GB
+        // so, and 12 with it (research why-landings-build-anew)
+        ("CARGO_PROFILE_DEV_DEBUG".to_string(), "0".to_string()),
     ];
     if let Some(bin) = &rust.bin {
         let path = match std::env::var("PATH").unwrap_or_default() {
@@ -282,13 +297,14 @@ fn prepare<'a>(
         .collect();
     Ok(Prepared {
         _held: held,
+        _toolchain: rust,
         fresh,
         env,
         with,
         used,
         target,
         laid,
-        room: limit / 2,
+        rules: rules.clone(),
         tree: tree.to_string(),
         trunk: default_branch(dir),
     })
@@ -315,7 +331,8 @@ impl Prepared<'_> {
         if let Some(path) = super::stamps::settle(wt, &self.target, &self.laid) {
             println!("land: the check touched {path}, so the next one builds all of this repository's crates again (a check that leaves the tracked files and folders alone lets it build only what changed)");
         }
-        if super::cache::bytes(&self.target) > self.room {
+        let rules = self.rules.here(&super::cache::root());
+        if super::cache::bytes(&self.target) > rules.limit / 2 {
             clean(wt, &env, &self.target);
         }
         if !o.ok {
@@ -339,7 +356,8 @@ impl Prepared<'_> {
     }
 }
 
-/// After a check, passed or failed, that left more than half of the cache's limit in its target: what it built of the
+/// After a check, passed or failed, that left more than half of the cache's limit in its target (the limit as the
+/// disk's free space leaves it, cache.rs): what it built of the
 /// repository's own crates goes, since each release leaves another copy beside the last (lab-tools', 2026-12-28:
 /// 37 GB, 6 GB without them), and the next check builds them all again. The dependencies' builds stay. The check's
 /// verdict never hangs on it: where cargo refuses to clean, that is said, and the cache's limit ends the target
@@ -573,7 +591,7 @@ pub fn land(
     pr: &str,
     landed_by: &str,
     dist: &str,
-    limit: u64,
+    cache: &super::cache::Rules,
     regen: bool,
     keep_commits: bool,
     waits: &github::Waits,
@@ -623,12 +641,12 @@ pub fn land(
         keep_head(dir, b, &trunk, &mut head)?;
         let h = head.clone();
         let tree = git_says(dir, &["rev-parse", &format!("{h}^{{tree}}")]);
-        let prepared = prepare(dir, &h, &tree, dist, limit)?;
+        let prepared = prepare(dir, &h, &tree, dist, cache)?;
         let landed = keep_commit(dir, &trunk, &h, &tree, &prepared.with, landed_by)?;
         (landed, prepared)
     } else {
         let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
-        let prepared = prepare(dir, &candidate, &tree, dist, limit)?;
+        let prepared = prepare(dir, &candidate, &tree, dist, cache)?;
         let title = github::squash_title(dir, pr).unwrap_or_else(|| {
             git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
         });

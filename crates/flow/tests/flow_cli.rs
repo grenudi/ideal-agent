@@ -102,7 +102,8 @@ fn a_wait_ends_for_the_one_who_is_called() {
     assert_eq!(said, "3 - calls b-ikb-o\n");
     let begun = Instant::now();
     let heard = String::from_utf8(called.wait_with_output().unwrap().stdout).unwrap();
-    assert!(begun.elapsed() < Duration::from_secs(5));
+    // it ends at all is the point: a loaded machine took more than 5 s once
+    assert!(begun.elapsed() < Duration::from_secs(30));
     assert!(heard.contains("is this right?") && heard.contains("never an approval"));
     std::thread::sleep(Duration::from_millis(1500));
     assert!(other.try_wait().unwrap().is_none(), "woken for nothing");
