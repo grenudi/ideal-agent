@@ -9,10 +9,8 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 1 | `one-flow-of-messages` | in-progress | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
 | 1 | `flow-trial-looked-at` | open | one-flow-of-messages | 2027-01-04: did the flow help? Keep, change or drop it |
 | 4 | `guard-refusals-recounted` | open | hooks | Count the guard's refusals again, in sessions that run 0.3.154 or later |
-| 4 | `land-heeds-metadata` | open | land | land prunes its cache hard when host-room calls the disk's metadata critical |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |
 | 5 | `facts-typed-again` | open | organising-agents | Why a fact is so easily typed again beside its holder, in Rust tests most, before any rule against it |
-| 5 | `guard-finds-timeout` | open | hooks | The guard sees a background land's timeout when the line begins with cd or a command substitution |
 | 6 | `land-cache-limit-watched` | open | land | Look whether land's 8G cache limit and its cleaning cost the repositories time |
 | 6 | `shell-logic-counts-less` | open | hooks | shell-logic tells lines a typed program writes for the phone, and kept evidence (*.sh.txt), apart from live shell logic |
 | 7 | `red-runs-reach-owner` | open | hooks | At a session's start and a turn's end, the hook says in one line the red runs on main of the repositories this session owns, each once |
@@ -26,6 +24,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 14 | `local-only-repo-landing` | open | land | Name how a change lands in a local-only repository (no remote) |
 | 15 | `toolchain-fetch-command` | open |  | a command that fetches a named Rust toolchain into land's cache and prints its bin dir, so a Makefile can check with a second toolchain (an MSRV) beside the tree's pin |
 | 16 | `offload-counted-again` | open | hooks | After 2027-01-03: did the moment move building sessions to offload? Keep, change or drop it |
+| 20 | `land-heeds-metadata` | open | land | land prunes its cache hard when host-room calls the disk's metadata critical |
 | 30 | `practice-49-reaches-the-lanes` | open | organising-agents | Practice 49 reaches the lanes: a change that makes a thing records it (ikb thing, ikb answer), prompted from land-a-change |
 | 31 | `land-refuses-a-dirty-rebase` | open | organising-agents | land's rebase refuses while the clone holds uncommitted work |
 | 40 | `guard-fish-rare-forms` | open | hooks | The guard reads fish's and the shells' rarer option forms: -c'..', --command=, -C/--init-command, -ic, -xc, -eo pipefail -c, --login -c |

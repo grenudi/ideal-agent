@@ -87,8 +87,8 @@ pub struct Simple {
 }
 
 /// A shell line read: the simple commands it would run, and the compound commands that hold some of them, each
-/// by its keyword (`for`, `while`, `until`, `if`, `case`, `function`, `coproc`, `((`) - a subshell or a brace
-/// group is none, as it runs its commands once.
+/// by its keyword (`for` over words, `for ((`, `while`, `until`, `if`, `case`, `function`, `coproc`, `((`) - a
+/// subshell or a brace group is none, as it runs its commands once.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Line {
     pub commands: Vec<Simple>,

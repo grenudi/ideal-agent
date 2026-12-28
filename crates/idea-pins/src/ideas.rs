@@ -723,6 +723,7 @@ pub const D_2026_12_10_A_COORDINATOR_WATCHES_BY_A_SLEEP: Idea = Idea {
 };
 
 /// No background job without an end: the guard refuses a run_in_background Bash command unless each of its simple commands ends by itself - under timeout DURATION, a sleep, or a quick builtin
+/// Amended in part by 2026-12-28-short-work-ends-by-itself.
 pub const D_2026_12_10_NO_BACKGROUND_JOB_WITHOUT_AN_END: Idea = Idea {
     id: "2026-12-10-no-background-job-without-an-end",
     table: "decisions",
@@ -881,7 +882,7 @@ pub const D_2026_12_28_UNCHANGED_FILES_KEEP_THEIR_TIME: Idea = Idea {
 pub const D_2026_12_28_THE_CACHE_LEAVES_A_FLOOR: Idea = Idea {
     id: "2026-12-28-the-cache-leaves-a-floor",
     table: "decisions",
-    stamp: "1137ae8b7ed4bff8",
+    stamp: "cb7a3913c4f5c2de",
 };
 
 /// land's local check builds without debug information (CARGO_PROFILE_DEV_DEBUG=0), a fifth of the size and faster
@@ -889,6 +890,13 @@ pub const D_2026_12_28_CHECKS_BUILD_WITHOUT_DEBUG_INFO: Idea = Idea {
     id: "2026-12-28-checks-build-without-debug-info",
     table: "decisions",
     stamp: "d6c9a6aef34c0017",
+};
+
+/// The background guard passes what reads files or stays in the clone, and a for over words, an if or a case whose parts end
+pub const D_2026_12_28_SHORT_WORK_ENDS_BY_ITSELF: Idea = Idea {
+    id: "2026-12-28-short-work-ends-by-itself",
+    table: "decisions",
+    stamp: "303d969f25869def",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

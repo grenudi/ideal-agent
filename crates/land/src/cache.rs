@@ -25,7 +25,7 @@ crate::realises!(
 );
 crate::realises!(
     crate::ideas::D_2026_12_28_THE_CACHE_LEAVES_A_FLOOR,
-    "1137ae8b7ed4bff8"
+    "cb7a3913c4f5c2de"
 );
 
 /// The limit when LAND_CACHE_LIMIT does not say. A check's target may grow to half of it before the repository's own
@@ -107,8 +107,7 @@ impl Rules {
 
     /// The rules for a cache that holds `held` on a disk of `whole` bytes with `free` of them free: the limit is what
     /// leaves the floor free, if that is less. A landing's own entry keeps its dependencies' builds a while longer,
-    /// until half of the floor is gone: emptied at each landing they would be written anew at each, which on a disk
-    /// with snapshots takes more room than it gives.
+    /// until half of the floor is gone: emptied at each landing they would be written anew at each.
     fn within(&self, held: u64, free: u64, whole: u64) -> Rules {
         let floor = match self.floor {
             Floor::Bytes(n) => n,

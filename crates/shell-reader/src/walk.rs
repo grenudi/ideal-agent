@@ -212,7 +212,7 @@ impl Walk {
                 self.list(&clause.body.list)
             }
             Compound::ArithmeticForClause(clause) => {
-                self.line.compounds.push("for");
+                self.line.compounds.push("for ((");
                 for expr in [&clause.initializer, &clause.condition, &clause.updater]
                     .into_iter()
                     .flatten()
