@@ -1,7 +1,8 @@
-//! What agents leave behind, pruned once a day by the session start (`ideal-agent prune now`). Agent worktrees: a linked worktree of a clone under ~/Projects that nothing wrote to for three days
-//! is removed - its branch stays, so no commit is lost - and one with uncommitted changes is kept and named, for
-//! its owner (backlog stale-worktrees-pruned). A session that cds into an old worktree reads very old state, and the
-//! guard's stale-clone check sees only a clone's main checkout.
+//! What agents leave behind, pruned once a day by the session start (`ideal-agent prune now`). Agent worktrees: a
+//! linked worktree of a clone under ~/Projects that nothing wrote to for three days is removed - its branch stays, so
+//! no commit is lost - and one with uncommitted changes, or with files git ignores that cargo did not build, is kept
+//! and named, for its owner (backlog stale-worktrees-pruned, prune-keeps-run-logs). A session that cds into an old
+//! worktree reads very old state, and the guard's stale-clone check sees only a clone's main checkout.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -13,6 +14,10 @@ pub enum Fate {
     Old,
     /// uncommitted changes: kept, for its owner
     Dirty,
+    /// files git ignores that nothing can build again (a run's log): kept, for its owner, each named
+    Holds(Vec<String>),
+    /// the commit it stands on is on no branch: kept, for its owner
+    Unreferenced(String),
     /// git, or the file system, refused to remove it: kept, with its word
     Refused(String),
 }
@@ -78,8 +83,100 @@ fn clones(projects: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+/// Whether a file is in `at`, or is it: links not followed, and what cargo built (`built`) left out.
+fn holds_a_file(at: &Path, built: &[PathBuf]) -> std::io::Result<bool> {
+    if built.iter().any(|b| b == at) {
+        return Ok(false);
+    }
+    let kind = std::fs::symlink_metadata(at)?.file_type();
+    if !kind.is_dir() {
+        return Ok(kind.is_file());
+    }
+    for e in std::fs::read_dir(at)? {
+        if holds_a_file(&e?.path(), built)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// What `git worktree remove` would take without a word: the files git ignores in the worktree at `top`, a folder of
+/// them by its name - but for what cargo built, which it builds again, and links, whose files are elsewhere. A run
+/// writes its log there (surya-lab's attended-*.log, 2026-12-28). None when it cannot be read.
+fn ignored(top: &Path) -> Option<Vec<String>> {
+    let list = git(
+        top,
+        &[
+            "ls-files",
+            "-z",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--directory",
+        ],
+    )?;
+    // a submodule never fetched is an empty folder to git, which says nothing of what is written in it
+    let tracked = git(top, &["ls-files", "-z", "--stage"])?;
+    let submodules = tracked
+        .split('\0')
+        .filter(|l| l.starts_with("160000 "))
+        .filter_map(|l| l.split_once('\t'))
+        .map(|(_, path)| format!("{path}/"))
+        .filter(|path| top.join(path).is_dir());
+    let built = crate::land::builds::in_worktree(top);
+    let mut held: Vec<String> = Vec::new();
+    for name in list
+        .split('\0')
+        .filter(|n| !n.is_empty())
+        .map(String::from)
+        .chain(submodules)
+    {
+        // git names a folder, and may name what is in it as well
+        if held
+            .iter()
+            .any(|h| h.ends_with('/') && name.starts_with(h.as_str()))
+        {
+            continue;
+        }
+        if holds_a_file(&top.join(name.trim_end_matches('/')), &built).ok()? {
+            held.push(name);
+        }
+    }
+    Some(held)
+}
+
+/// The first few of `files`, and how many more: a tree a kernel was built in ignores thousands.
+fn named(files: &[String]) -> String {
+    const SHOWN: usize = 5;
+    let first = files[..files.len().min(SHOWN)].join(", ");
+    match files.len().saturating_sub(SHOWN) {
+        0 => first,
+        more => format!("{first} and {more} more"),
+    }
+}
+
+/// Why the worktree at `top`, its work committed, must stay all the same: its commit is on no branch or tag, or it
+/// holds files git ignores - or neither could be read. None when nothing would be lost with it.
+fn only_copy(top: &Path) -> Option<Fate> {
+    let unread = |what: &str| Some(Fate::Refused(format!("{what} could not be read")));
+    let head = git(top, &["rev-parse", "--short", "HEAD"]);
+    let holds = git(top, &["for-each-ref", "--count=1", "--contains", "HEAD"]);
+    let (Some(head), Some(holds)) = (head, holds) else {
+        return unread("the commit it stands on");
+    };
+    if holds.trim().is_empty() {
+        return Some(Fate::Unreferenced(head.trim().to_string()));
+    }
+    match ignored(top) {
+        None => unread("what git ignores in it"),
+        Some(held) if held.is_empty() => None,
+        Some(held) => Some(Fate::Holds(held)),
+    }
+}
+
 /// Each worktree of the clones under `projects` that nothing wrote to for `days` days, and what became of it;
-/// `now` removes, else only shows. A locked one is never touched; one whose folder is gone is pruned by git.
+/// `now` removes, else only shows. Kept is one that would take the only copy of something with it: work not committed,
+/// a commit on no branch, files git ignores. A locked one is never touched; one whose folder is gone is pruned by git.
 pub fn sweep(projects: &Path, days: u32, now: bool) -> Vec<(PathBuf, Fate)> {
     let mut out = Vec::new();
     for clone in clones(projects) {
@@ -97,6 +194,8 @@ pub fn sweep(projects: &Path, days: u32, now: bool) -> Vec<(PathBuf, Fate)> {
             .is_none_or(|s| !s.trim().is_empty());
             let fate = if dirty {
                 Fate::Dirty
+            } else if let Some(kept) = only_copy(&w.path) {
+                kept
             } else if !now {
                 Fate::Old
             } else {
@@ -189,6 +288,8 @@ pub fn report(fates: &[(PathBuf, Fate)]) -> String {
                 Fate::Removed => format!("removed {p}\n"),
                 Fate::Old => format!("old {p}: nothing written for the days given - `now` removes it\n"),
                 Fate::Dirty => format!("kept {p}: uncommitted changes, nothing written for the days given - its owner commits or drops them\n"),
+                Fate::Holds(files) => format!("kept {p}: nothing written for the days given, but it holds files git ignores, which would go with it: {} - its owner takes out what is worth keeping, then `git worktree remove`\n", named(files)),
+                Fate::Unreferenced(commit) => format!("kept {p}: nothing written for the days given, but its commit {commit} is on no branch and would be lost with it - its owner names a branch for it, then `git worktree remove`\n"),
                 Fate::Refused(why) => format!("kept {p}: it could not be removed - {why}\n"),
             }
         })
@@ -277,6 +378,118 @@ mod tests {
         assert!(projects.join("wt-dirty/x").is_file() && projects.join("wt-new").is_dir());
         g(&clone, &["rev-parse", "-q", "--verify", "refs/heads/old"]);
         assert!(report(&done).contains("kept") && report(&done).contains("removed"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// Live: old clean worktrees whose ignored files are a run's log, one in an ignored folder, a cargo target, and a
+    /// folder of links - the two with a log stay and the logs are named, shown or done; the others go.
+    #[test]
+    fn an_old_worktree_that_holds_a_run_log_is_kept_and_named() {
+        let base = std::env::temp_dir().join(format!("ia-prune-logs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let projects = base.join("Projects");
+        let clone = projects.join("lab");
+        std::fs::create_dir_all(&clone).unwrap();
+        let g = |dir: &Path, args: &[&str]| {
+            let ok = Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(["-c", "user.email=t@t", "-c", "user.name=t"])
+                .args(args)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        g(&clone, &["init", "-q", "-b", "main"]);
+        std::fs::write(clone.join(".gitignore"), "*.log\ntarget\nbuild/\nout/\n").unwrap();
+        g(&clone, &["add", "."]);
+        g(&clone, &["commit", "-q", "-m", "one"]);
+        let old = |name: &str, fill: &dyn Fn(&Path)| {
+            let path = projects.join(name);
+            g(
+                &clone,
+                &["worktree", "add", "-q", "-b", name, path.to_str().unwrap()],
+            );
+            fill(&path);
+            let ok = Command::new("find")
+                .arg(&path)
+                .args(["-exec", "touch", "-h", "-d", "4 days ago", "{}", "+"])
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok);
+            path
+        };
+        let logged = old("wt-logged", &|w| {
+            std::fs::write(w.join("attended-run.log"), "x").unwrap();
+        });
+        let nested = old("wt-nested", &|w| {
+            std::fs::create_dir_all(w.join("out/run-1")).unwrap();
+            std::fs::write(w.join("out/run-1/serial"), "x").unwrap();
+        });
+        let built = old("wt-built", &|w| {
+            std::fs::create_dir_all(w.join("target/debug")).unwrap();
+            std::fs::write(w.join("target/.rustc_info.json"), "{}").unwrap();
+            std::fs::write(w.join("target/debug/bin"), "x").unwrap();
+            std::fs::create_dir_all(w.join("build")).unwrap();
+            std::os::unix::fs::symlink(&base, w.join("build/images")).unwrap();
+        });
+        // offload's builds lie one folder down
+        let offload = |w: &Path| {
+            std::fs::create_dir_all(w.join("target/offload/debug")).unwrap();
+            std::fs::write(w.join("target/offload/.rustc_info.json"), "{}").unwrap();
+            std::fs::write(w.join("target/offload/debug/bin"), "x").unwrap();
+        };
+        let offloaded = old("wt-offloaded", &offload);
+        let many = old("wt-many", &|w| {
+            offload(w);
+            for n in 0..7 {
+                std::fs::write(w.join(format!("{n}.log")), "x").unwrap();
+            }
+        });
+        // a submodule never fetched: git lists nothing written there
+        let module = old("wt-module", &|w| {
+            let link = "160000,1111111111111111111111111111111111111111,sm";
+            g(w, &["update-index", "--add", "--cacheinfo", link]);
+            g(w, &["commit", "-q", "-m", "a module"]);
+            std::fs::create_dir_all(w.join("sm")).unwrap();
+            std::fs::write(w.join("sm/run.txt"), "x").unwrap();
+        });
+        // a commit no branch holds, and a detached worktree whose commit main holds
+        let loose = old("wt-loose", &|w| {
+            g(w, &["checkout", "-q", "--detach"]);
+            g(w, &["commit", "-q", "--allow-empty", "-m", "loose"]);
+        });
+        let reading = old("wt-reading", &|w| {
+            g(w, &["checkout", "-q", "--detach", "main"]);
+        });
+        for now in [false, true] {
+            let fates = sweep(&projects, 3, now);
+            let of = |p: &Path| &fates.iter().find(|(at, _)| at == p).expect("a fate").1;
+            assert_eq!(*of(&logged), Fate::Holds(vec!["attended-run.log".into()]));
+            assert_eq!(*of(&nested), Fate::Holds(vec!["out/".into()]));
+            assert_eq!(*of(&module), Fate::Holds(vec!["sm/".into()]));
+            assert!(matches!(of(&many), Fate::Holds(l) if l.len() == 7));
+            assert!(matches!(of(&loose), Fate::Unreferenced(_)));
+            for gone in [&built, &offloaded, &reading] {
+                assert_eq!(*of(gone), if now { Fate::Removed } else { Fate::Old });
+            }
+            let said = report(&fates);
+            assert!(
+                said.contains("wt-logged") && said.contains("attended-run.log"),
+                "{said}"
+            );
+            assert!(said.contains("4.log and 2 more"), "{said}");
+        }
+        assert!(logged.join("attended-run.log").is_file());
+        assert!(nested.join("out/run-1/serial").is_file());
+        assert!(module.join("sm/run.txt").is_file() && loose.is_dir());
+        assert!(!built.exists() && !offloaded.exists() && !reading.exists());
+        // the one that stays loses what offload built, and keeps its logs
+        let builds = sweep_builds(&projects, 1, true);
+        assert_eq!(builds, vec![(many.join("target/offload"), Fate::Removed)]);
+        assert!(many.join("0.log").is_file());
         let _ = std::fs::remove_dir_all(&base);
     }
 

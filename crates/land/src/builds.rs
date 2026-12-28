@@ -87,15 +87,31 @@ pub fn in_worktree(top: &Path) -> Vec<PathBuf> {
     if !o.ok {
         return Vec::new();
     }
+    // never through a link: what it points at is another's
+    let built = |p: &Path| {
+        std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
+            && std::fs::symlink_metadata(p.join(".rustc_info.json")).is_ok_and(|m| m.is_file())
+    };
     o.stdout
         .split('\0')
         .filter_map(|p| p.strip_suffix('/'))
         .map(|p| top.join(p))
-        .filter(|p| {
-            // never through a link: what it points at is another's
-            std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())
-                && std::fs::symlink_metadata(p.join(".rustc_info.json")).is_ok_and(|m| m.is_file())
+        .filter(|p| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir()))
+        .flat_map(|p| {
+            if built(&p) {
+                return vec![p];
+            }
+            // one folder down: offload builds into target/offload, a project's own build/ may hold a target
+            std::fs::read_dir(&p)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.path())
+                .filter(|c| built(c))
+                .collect()
         })
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
         .collect()
 }
 

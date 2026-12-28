@@ -861,6 +861,13 @@ pub const D_2026_12_28_LAND_WAITS_FOR_EVERY_WORKFLOW: Idea = Idea {
     stamp: "3af5a2f831a0c83c",
 };
 
+/// The daily clean-up keeps and names an old worktree that holds the only copy of something: files git ignores (but for cargo's builds and links), or a commit on no branch
+pub const D_2026_12_28_PRUNE_KEEPS_IGNORED_FILES: Idea = Idea {
+    id: "2026-12-28-prune-keeps-ignored-files",
+    table: "decisions",
+    stamp: "0e85b2976e58c988",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
