@@ -355,25 +355,43 @@ impl Schemas<'_> {
             Ok(s) => s,
             Err(p) => return Some(p),
         };
-        let data = match as_json(format, &text) {
+        let mut data = match as_json(format, &text) {
             Ok(d) => d,
             Err(e) => return off(format!("could not be read as {format:?} data: {e:#}")),
         };
+        // the key a JSON file names its schema by is no key of the data, unless the schema says it is
+        let named = |perhaps| names_its_key(&schema, &schema, perhaps, &mut Vec::new());
+        let mut whole = None;
+        if format == Format::Json && !named(false) {
+            whole = named(true).then(|| data.clone());
+            if let Some(map) = data.as_object_mut() {
+                map.remove("$schema");
+            }
+        }
         let validator = match jsonschema::validator_for(&schema) {
             Ok(v) => v,
             Err(e) => return off(format!("its schema {url} is not a schema: {e}")),
         };
-        let errors: Vec<String> = validator
-            .iter_errors(&data)
-            .map(|e| {
-                let at = e.instance_path().to_string();
-                if at.is_empty() {
-                    e.to_string()
-                } else {
-                    format!("{e} (at {at})")
-                }
-            })
-            .collect();
+        let off_it = |data: &Value| -> Vec<String> {
+            validator
+                .iter_errors(data)
+                .map(|e| {
+                    let at = e.instance_path().to_string();
+                    if at.is_empty() {
+                        e.to_string()
+                    } else {
+                        format!("{e} (at {at})")
+                    }
+                })
+                .collect()
+        };
+        let mut errors = off_it(&data);
+        // named by some of the shapes the schema allows: right when it is right with the key or without it
+        if let (false, Some(whole)) = (errors.is_empty(), whole) {
+            if off_it(&whole).is_empty() {
+                errors.clear();
+            }
+        }
         (!errors.is_empty())
             .then(|| Problem::Off(format!("is off its schema {url}: {}", errors.join("; "))))
     }
@@ -436,18 +454,46 @@ pub fn named_schema(format: Format, text: &str) -> Option<String> {
     }
 }
 
-/// The file's data as JSON, the `$schema` key a JSON file names its schema by taken out. What JSON cannot hold
-/// (a TOML nan, an EDN ratio over zero) fails, never turns into null.
+/// Whether the schema itself has the key `$schema` among the data's own, at the top of the data: as a property or a
+/// required key, there or in a part that always holds for the same place (a `$ref` into the schema, allOf) - or, with
+/// `perhaps`, in one that holds for some data (anyOf, oneOf, then, else). `seen`: the references followed, so one
+/// that comes back to itself ends.
+fn names_its_key(root: &Value, at: &Value, perhaps: bool, seen: &mut Vec<String>) -> bool {
+    let here = at["properties"].get("$schema").is_some()
+        || at["required"]
+            .as_array()
+            .is_some_and(|keys| keys.iter().any(|k| k == "$schema"));
+    if here {
+        return true;
+    }
+    if let Some(place) = at["$ref"].as_str().and_then(|r| r.strip_prefix('#')) {
+        if !seen.iter().any(|s| s == place) {
+            seen.push(place.to_string());
+            if let Some(part) = root.pointer(place) {
+                if names_its_key(root, part, perhaps, seen) {
+                    return true;
+                }
+            }
+        }
+    }
+    let (lists, branches): (&[&str], &[&str]) = match perhaps {
+        true => (&["allOf", "anyOf", "oneOf"], &["then", "else"]),
+        false => (&["allOf"], &[]),
+    };
+    lists
+        .iter()
+        .filter_map(|k| at[*k].as_array())
+        .flatten()
+        .chain(branches.iter().filter_map(|k| at.get(*k)))
+        .any(|part| names_its_key(root, part, perhaps, seen))
+}
+
+/// The file's data as JSON, whole. What JSON cannot hold (a TOML nan, an EDN ratio over zero) fails, never turns
+/// into null.
 fn as_json(format: Format, text: &str) -> Result<Value> {
     match format {
         Format::Toml => toml_json(toml::Value::Table(text.parse::<toml::Table>()?)),
-        Format::Json => {
-            let mut v: Value = serde_json::from_str(text)?;
-            if let Some(map) = v.as_object_mut() {
-                map.remove("$schema");
-            }
-            Ok(v)
-        }
+        Format::Json => Ok(serde_json::from_str(text)?),
         Format::Yaml => serde_norway::from_str(text).context(
             "YAML read as JSON: one document, string keys (a file of several documents is not read)",
         ),

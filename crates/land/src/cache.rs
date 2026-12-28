@@ -23,9 +23,9 @@ crate::realises!(
     "d482659478e94274"
 );
 
-/// The limit when LAND_CACHE_LIMIT does not say: twice what the cache held on 2026-12-09 (4.1 GB, three clones and
-/// one pin), so it bites only on growth.
-pub const LIMIT: &str = "8G";
+/// The limit when LAND_CACHE_LIMIT does not say. A check's target may grow to half of it before the repository's own
+/// builds go (local.rs): lab-tools', the largest, is 12 GB from nothing and 21 GB after four landings (2026-12-28).
+pub const LIMIT: &str = "60G";
 /// The age when LAND_CACHE_DAYS does not say: two weeks, so a clone landed every week keeps its cargo target.
 pub const DAYS: u64 = 14;
 
@@ -408,7 +408,7 @@ mod tests {
     #[test]
     fn the_rules_default_and_refuse_what_does_not_read() {
         let r = Rules::read(None, None).expect("the defaults");
-        assert_eq!((r.limit, r.days), (8 << 30, 14));
+        assert_eq!((r.limit, r.days), (60 << 30, 14));
         assert!(Rules::read(Some("much"), None).is_err());
         assert!(Rules::read(None, Some("two weeks")).is_err());
     }

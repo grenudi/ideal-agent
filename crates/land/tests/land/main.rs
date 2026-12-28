@@ -395,8 +395,12 @@ const CASES: &[Case] = &[
         cache::the_landings_own_entry_is_held_to_the_limit,
     ),
     (
-        "builds::a_check_keeps_only_the_dependencies_builds",
-        builds::a_check_keeps_only_the_dependencies_builds,
+        "builds::a_large_target_keeps_only_the_dependencies_builds",
+        builds::a_large_target_keeps_only_the_dependencies_builds,
+    ),
+    (
+        "builds::a_check_builds_again_only_what_changed",
+        builds::a_check_builds_again_only_what_changed,
     ),
     (
         "builds::a_landed_worktree_keeps_no_build_output",

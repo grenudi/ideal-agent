@@ -194,13 +194,17 @@ impl Drop for Fresh<'_> {
 /// A land-check made ready in a fresh worktree of the candidate, not yet run: what it will be checked with is known
 /// already - so the commit that lands can carry it, and be pushed, before the check runs (backlog
 /// land-checks-side-by-side). The toolchain its rust-toolchain file pins (rustup reads it there), cargo's target
-/// kept per repository so dependencies are not built again.
+/// kept per repository, and unchanged files with the time they had (stamps.rs), so only what changed is built again.
 struct Prepared<'a> {
     _held: File,
     fresh: Fresh<'a>,
     env: Vec<(String, String)>,
     with: String,
     used: Vec<PathBuf>,
+    target: PathBuf,
+    laid: super::stamps::Laid,
+    /// The size over which the target loses the repository's own builds after the check.
+    room: u64,
     tree: String,
     trunk: String,
 }
@@ -210,6 +214,7 @@ fn prepare<'a>(
     candidate: &str,
     tree: &str,
     dist: &str,
+    limit: u64,
 ) -> Result<Prepared<'a>, Stop> {
     let place = place(dir)?;
     // held while the check runs, so the cache's pruning by another landing leaves this folder
@@ -229,11 +234,26 @@ fn prepare<'a>(
     }
     let cache = place.parent().unwrap_or(&place).to_path_buf();
     let rust = super::toolchain::for_tree(wt, &cache, dist)?;
-    let target = match &rust.bin {
-        Some(_) => place.join(format!("target-{}", rust.key)),
-        None => place.join("target"),
+    // a name of its own: a land before 0.3.162 builds into target and target-KEY, and keeps no record of it (stamps.rs)
+    let (target, before) = match &rust.bin {
+        Some(_) => (
+            place.join(format!("target-own-{}", rust.key)),
+            place.join(format!("target-{}", rust.key)),
+        ),
+        None => (place.join("target-own"), place.join("target")),
     };
-    // no incremental files: what the check builds of this repository goes when it ends (clean), so none is read again
+    if before.is_dir() {
+        // the first time here its builds are taken over: with no record every file of ours is new to them
+        if target.exists() || std::fs::rename(&before, &target).is_err() {
+            let _ = std::fs::remove_dir_all(&before);
+        }
+    }
+    let trust = super::workflows::check_runs_there_too(wt);
+    let laid = super::stamps::lay(wt, &target, trust).map_err(|why| {
+        Stop::refuse(format!(
+            "land: the record of what was built last could not be renewed ({why}) - nothing landed"
+        ))
+    })?;
     let mut env = vec![
         (
             "CARGO_TARGET_DIR".to_string(),
@@ -266,6 +286,9 @@ fn prepare<'a>(
         env,
         with,
         used,
+        target,
+        laid,
+        room: limit / 2,
         tree: tree.to_string(),
         trunk: default_branch(dir),
     })
@@ -289,8 +312,11 @@ impl Prepared<'_> {
         let o: Out = run_env("make", &["-s", "land-check"], wt, &env);
         // read before the clean, so nothing the clean does is laid to the check
         let left = git_says(wt, &["status", "--porcelain"]);
-        if let Some((_, target)) = env.iter().find(|(k, _)| *k == "CARGO_TARGET_DIR") {
-            clean(wt, &env, Path::new(target));
+        if let Some(path) = super::stamps::settle(wt, &self.target, &self.laid) {
+            println!("land: the check touched {path}, so the next one builds all of this repository's crates again (a check that leaves the tracked files and folders alone lets it build only what changed)");
+        }
+        if super::cache::bytes(&self.target) > self.room {
+            clean(wt, &env, &self.target);
         }
         if !o.ok {
             return Err(Stop::refuse(format!(
@@ -313,11 +339,11 @@ impl Prepared<'_> {
     }
 }
 
-/// After a check, passed or failed, what it built of the repository's own crates leaves the shared cargo target: the
-/// next check's tree is checked out anew, so cargo builds them again whatever is kept, and each release leaves
-/// another copy beside the last (lab-tools', 2026-12-28: 37 GB, 6 GB without them). The dependencies' builds stay.
-/// The check's verdict never hangs on it: where cargo refuses to clean, that is said,
-/// and the cache's limit ends the target instead (cache.rs).
+/// After a check, passed or failed, that left more than half of the cache's limit in its target: what it built of the
+/// repository's own crates goes, since each release leaves another copy beside the last (lab-tools', 2026-12-28:
+/// 37 GB, 6 GB without them), and the next check builds them all again. The dependencies' builds stay. The check's
+/// verdict never hangs on it: where cargo refuses to clean, that is said, and the cache's limit ends the target
+/// instead (cache.rs).
 ///
 /// cargo cleans one workspace, for one profile and target at a time (dev for the host when not told), so it is asked
 /// for each workspace here - a tracked Cargo.lock beside its Cargo.toml - and each profile folder the target holds.
@@ -547,6 +573,7 @@ pub fn land(
     pr: &str,
     landed_by: &str,
     dist: &str,
+    limit: u64,
     regen: bool,
     keep_commits: bool,
     waits: &github::Waits,
@@ -596,12 +623,12 @@ pub fn land(
         keep_head(dir, b, &trunk, &mut head)?;
         let h = head.clone();
         let tree = git_says(dir, &["rev-parse", &format!("{h}^{{tree}}")]);
-        let prepared = prepare(dir, &h, &tree, dist)?;
+        let prepared = prepare(dir, &h, &tree, dist, limit)?;
         let landed = keep_commit(dir, &trunk, &h, &tree, &prepared.with, landed_by)?;
         (landed, prepared)
     } else {
         let candidate = commit_tree(dir, &tree, &main, "land: the candidate")?;
-        let prepared = prepare(dir, &candidate, &tree, dist)?;
+        let prepared = prepare(dir, &candidate, &tree, dist, limit)?;
         let title = github::squash_title(dir, pr).unwrap_or_else(|| {
             git_says(dir, &["log", "-1", "--format=%s", "HEAD"]) + &format!(" (#{pr})")
         });

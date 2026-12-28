@@ -259,6 +259,7 @@ fn land_pr(
                 &pr.number,
                 &o.landed_by,
                 &o.rust_dist,
+                o.cache.limit,
                 false,
                 false,
                 &o.waits,

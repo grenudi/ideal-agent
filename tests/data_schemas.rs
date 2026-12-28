@@ -110,6 +110,97 @@ fn a_data_file_naming_its_schema_and_keeping_to_it_is_allowed() {
     assert!(passed, "files naming their schema were refused: {said}");
 }
 
+/// A producer whose type holds the `$schema` key itself (lab-tools' watch-status: required, no other key allowed)
+/// has its right files allowed, and what the schema says of the key's value holds; found by surya's keeper on
+/// 2026-12-28, whose verbatim capture was refused for lacking the key it had.
+#[test]
+fn a_schema_that_names_the_schema_key_itself_is_given_it() {
+    let naming = r##"{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": { "$schema": { "type": "string", "pattern": "schema.json$" }, "name": { "type": "string" } },
+  "required": ["$schema", "name"],
+  "additionalProperties": false
+}
+"##;
+    let by_reference = r##"{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Status",
+  "definitions": { "Status": {
+    "type": "object",
+    "properties": { "$schema": { "type": "string" }, "name": { "type": "string" } },
+    "required": ["$schema", "name"],
+    "additionalProperties": false
+  } }
+}
+"##;
+    // only a part of it names the key: at the top, where the file has it, it is no key of the data
+    let deeper = r##"{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": { "inner": { "type": "object", "properties": { "$schema": { "type": "string" } } } },
+  "additionalProperties": false
+}
+"##;
+    // one of two shapes names it: a file of either shape is right
+    let either = r##"{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "anyOf": [
+    { "type": "object", "properties": { "name": {} }, "required": ["name"], "additionalProperties": false },
+    { "type": "object", "properties": { "$schema": {}, "kind": {} }, "required": ["$schema", "kind"], "additionalProperties": false }
+  ]
+}
+"##;
+    let dir = repo(
+        "names-the-key",
+        &[
+            ("schema/naming.schema.json", naming),
+            ("schema/reference.schema.json", by_reference),
+            ("schema/deeper.schema.json", deeper),
+            (
+                "naming.json",
+                "{ \"$schema\": \"./schema/naming.schema.json\", \"name\": \"x\" }\n",
+            ),
+            (
+                "reference.json",
+                "{ \"$schema\": \"./schema/reference.schema.json\", \"name\": \"x\" }\n",
+            ),
+            (
+                "deeper.json",
+                "{ \"$schema\": \"./schema/deeper.schema.json\", \"inner\": { \"$schema\": \"s\" } }\n",
+            ),
+            ("schema/either.schema.json", either),
+            (
+                "plain.json",
+                "{ \"$schema\": \"./schema/either.schema.json\", \"name\": \"x\" }\n",
+            ),
+            (
+                "keyed.json",
+                "{ \"$schema\": \"./schema/either.schema.json\", \"kind\": \"x\" }\n",
+            ),
+        ],
+    );
+    let (passed, said) = check(&dir);
+    assert!(passed, "a right file was refused: {said}");
+
+    let strict = naming.replace("schema.json$", "^https://");
+    let dir = repo(
+        "names-the-key-off",
+        &[
+            ("schema/naming.schema.json", &strict),
+            (
+                "naming.json",
+                "{ \"$schema\": \"./schema/naming.schema.json\", \"name\": \"x\" }\n",
+            ),
+        ],
+    );
+    let (passed, said) = check(&dir);
+    assert!(
+        !passed && said.contains("^https://"),
+        "a value the schema forbids passed: {said}"
+    );
+}
+
 #[test]
 fn a_data_file_off_its_schema_is_refused() {
     let dir = repo(

@@ -848,6 +848,7 @@ pub const D_2026_12_27_ONE_FLOW_OF_MESSAGES_A_CORE_THAT_KNOWS_NOTHING_AROUND_IT:
 };
 
 /// What cargo built ends with what needed it: land cleans the repository's own crates after its check and the landed worktree's targets after the merge; the daily prune takes targets idle for a day
+/// Amended in part by 2026-12-28-unchanged-files-keep-their-time.
 pub const D_2026_12_28_A_LANDING_LEAVES_NO_BUILDS: Idea = Idea {
     id: "2026-12-28-a-landing-leaves-no-builds",
     table: "decisions",
@@ -866,6 +867,13 @@ pub const D_2026_12_28_PRUNE_KEEPS_IGNORED_FILES: Idea = Idea {
     id: "2026-12-28-prune-keeps-ignored-files",
     table: "decisions",
     stamp: "0e85b2976e58c988",
+};
+
+/// The local route's check builds only what changed: files the same as in the last checked tree keep their time, where nothing else could fool cargo and GitHub runs the same check
+pub const D_2026_12_28_UNCHANGED_FILES_KEEP_THEIR_TIME: Idea = Idea {
+    id: "2026-12-28-unchanged-files-keep-their-time",
+    table: "decisions",
+    stamp: "a775965550e450e9",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

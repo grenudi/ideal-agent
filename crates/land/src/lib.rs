@@ -27,6 +27,7 @@ pub mod regen;
 pub mod release;
 pub mod running;
 pub mod schemas;
+mod stamps;
 pub mod toolchain;
 mod workflows;
 
@@ -210,6 +211,7 @@ pub fn land(o: &Options) -> Result<(), Stop> {
                     &pr,
                     &o.landed_by,
                     &o.rust_dist,
+                    o.cache.limit,
                     o.regen,
                     o.keep_commits,
                     &o.waits,

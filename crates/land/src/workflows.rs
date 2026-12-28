@@ -28,6 +28,35 @@ fn on_every_pr(text: &str) -> Option<bool> {
     })
 }
 
+/// Whether GitHub runs the whole `make land-check` on every pull request too, by the workflows of the tree at `wt`: a
+/// second check of the same commit, on a machine that keeps no builds of land's. A job or step that may be passed
+/// over or fail unseen (if, continue-on-error), or that runs a part of it (LAND_CHECK_PART), is none.
+pub fn check_runs_there_too(wt: &Path) -> bool {
+    let whole = |v: &Value| {
+        v.get("if").is_none()
+            && v.get("continue-on-error").is_none()
+            && v["env"].get("LAND_CHECK_PART").is_none()
+    };
+    let step = |v: &Value| text(v, "run").trim() == "make land-check" && whole(v);
+    let job = |v: &Value| {
+        whole(v)
+            && v["steps"]
+                .as_array()
+                .is_some_and(|steps| steps.iter().any(step))
+    };
+    let runs_it =
+        |v: &Value| whole(v) && v["jobs"].as_object().is_some_and(|j| j.values().any(job));
+    std::fs::read_dir(wt.join(".github/workflows"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| std::fs::read_to_string(e.path()).ok())
+        .any(|t| {
+            on_every_pr(&t) == Some(true)
+                && serde_norway::from_str::<Value>(&t).is_ok_and(|v| runs_it(&v))
+        })
+}
+
 impl Workflows {
     /// Those of the tree GitHub runs for the head commit: the head merged with main as it is now, not the folder
     /// here, which may stand behind main or hold what is not committed.
@@ -295,7 +324,41 @@ pub fn missing_line(dir: &Path, now: &Value, workflows: &Workflows) -> Option<St
 
 #[cfg(test)]
 mod tests {
-    use super::on_every_pr;
+    use super::{check_runs_there_too, on_every_pr};
+
+    #[test]
+    fn the_same_check_runs_there_only_when_every_pull_request_runs_it() {
+        let dir = std::env::temp_dir().join(format!("land-there-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(!check_runs_there_too(&dir), "no workflow");
+        std::fs::create_dir_all(dir.join(".github/workflows")).unwrap();
+        let says = |on: &str, run: &str| {
+            let text = format!(
+                "on:\n  {on}\njobs:\n  a:\n    steps:\n      - uses: x/y@v1\n      - run: {run}\n"
+            );
+            std::fs::write(dir.join(".github/workflows/ci.yml"), text).unwrap();
+            check_runs_there_too(&dir)
+        };
+        assert!(says("pull_request:", "make land-check"));
+        assert!(!says("push:", "make land-check"));
+        assert!(!says("pull_request: {paths: [a]}", "make land-check"));
+        assert!(!says("pull_request:", "make land-check-changelog"));
+        assert!(!says(
+            "pull_request:",
+            "|\n          # make land-check\n          true"
+        ));
+        for part in [
+            "make land-check\n        env:\n          LAND_CHECK_PART: changelog",
+            "make land-check\n        if: always()",
+            "make land-check\n        continue-on-error: true",
+            "make land-check\n    if: github.event_name == 'push'",
+            "make land-check\n    env:\n      LAND_CHECK_PART: changelog",
+            "make land-check\nenv:\n  LAND_CHECK_PART: changelog",
+        ] {
+            assert!(!says("pull_request:", part), "{part}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_workflow_starts_on_every_pull_request_only_without_a_filter() {
