@@ -6,7 +6,8 @@
 //! Its end: an entry is stamped (`.used`) each time a landing uses it. At the end of each landing by the local route
 //! land prunes: what was not used for `days` goes, then - while the whole is over `limit` - what was used least
 //! lately; the limit is less where the disk would be left with less than `floor` free (item land-cache-by-room); what
-//! this landing used stays, its cargo targets emptied when it is over the limit alone; never what
+//! this landing used stays, its cargo targets emptied when it is over the limit alone; what was used within the day
+//! goes for lack of room only once half of the floor is gone; never what
 //! another landing holds (its lock: the clone folder's `.lock`, taken while it checks; the toolchain's `.KEY.lock`, held shared while a check runs with it). Each removal is said,
 //! and what the cache holds after; `land --cache` shows it entry by entry without changing it.
 use std::fs::File;
@@ -27,12 +28,19 @@ crate::realises!(
     crate::ideas::D_2026_12_28_THE_CACHE_LEAVES_A_FLOOR,
     "cb7a3913c4f5c2de"
 );
+crate::realises!(
+    crate::ideas::D_2026_12_29_USED_TODAY_STAYS,
+    "7ea56dc79a16ded6"
+);
 
 /// The limit when LAND_CACHE_LIMIT does not say. A check's target may grow to half of it before the repository's own
 /// builds go (local.rs): lab-tools', the largest, is 12 GB from nothing and 21 GB after four landings (2026-12-28).
 pub const LIMIT: &str = "60G";
 /// The age when LAND_CACHE_DAYS does not say: two weeks, so a clone landed every week keeps its cargo target.
 pub const DAYS: u64 = 14;
+
+/// How lately an entry was used to be kept past the floor: a repository landed today lands again soon.
+const TODAY: Duration = Duration::from_secs(86_400);
 
 /// The free space LAND_CACHE_FLOOR leaves on the cache's disk when it does not say: from 90 % full lab-machine's
 /// host-room calls a disk critical.
@@ -55,6 +63,7 @@ pub struct Rules {
     pub floor: Floor,
     pub floor_said: String,
     /// The size over which a landing's own entry has its targets emptied: the next check there builds from nothing.
+    /// Up to it an entry used within the day stays, too.
     pub own: u64,
 }
 
@@ -107,7 +116,8 @@ impl Rules {
 
     /// The rules for a cache that holds `held` on a disk of `whole` bytes with `free` of them free: the limit is what
     /// leaves the floor free, if that is less. A landing's own entry keeps its dependencies' builds a while longer,
-    /// until half of the floor is gone: emptied at each landing they would be written anew at each.
+    /// and so does what another used within the day, until half of the floor is gone: what the next landing writes
+    /// anew leaves no more room.
     fn within(&self, held: u64, free: u64, whole: u64) -> Rules {
         let floor = match self.floor {
             Floor::Bytes(n) => n,
@@ -202,6 +212,15 @@ impl Entry {
     fn days_unused(&self, now: SystemTime) -> u64 {
         let secs = now.duration_since(self.used).unwrap_or_default().as_secs();
         (secs + 43_200) / 86_400
+    }
+
+    /// Whether a landing used it within the day. A stamp further ahead than that is no use, but a clock put back; and
+    /// what a killed install left (`.KEY.part-PID`) nothing uses.
+    fn used_today(&self, now: SystemTime) -> bool {
+        let apart = now
+            .duration_since(self.used)
+            .unwrap_or_else(|ahead| ahead.duration());
+        apart < TODAY && !self.name.starts_with("toolchains/.")
     }
 }
 
@@ -392,7 +411,10 @@ fn empty(e: &mut Entry, rules: &Rules) -> Option<String> {
 /// Prunes the cache at `root` by `rules`, as the room on its disk leaves them: of what is in `keep` only the cargo
 /// targets go, and only when it is over the limit alone; each line said, then what it holds.
 pub fn prune(root: &Path, rules: &Rules, keep: &[PathBuf]) -> Vec<String> {
-    let rules = &rules.here(root);
+    prune_by(root, &rules.here(root), keep)
+}
+
+fn prune_by(root: &Path, rules: &Rules, keep: &[PathBuf]) -> Vec<String> {
     let now = SystemTime::now();
     let max_age = Duration::from_secs(rules.days.saturating_mul(86_400));
     let mut said = Vec::new();
@@ -417,6 +439,16 @@ pub fn prune(root: &Path, rules: &Rules, keep: &[PathBuf]) -> Vec<String> {
     let mut kept = Vec::new();
     for e in &left {
         if total <= rules.limit || keep.iter().any(|k| k == &e.path) {
+            kept.push(e);
+            continue;
+        }
+        if total <= rules.own && e.used_today(now) {
+            said.push(format!(
+                "land: cache: kept {} ({}), used within the day, though the limit is {}",
+                e.name,
+                said_size(e.bytes),
+                rules.limit_said
+            ));
             kept.push(e);
             continue;
         }
@@ -533,5 +565,51 @@ mod tests {
             10 * gib
         );
         assert!(disk(Path::new("/no/such/folder")).is_some_and(|(free, whole)| free <= whole));
+    }
+
+    /// 2026-12-29: 86 GiB free of a floor of 93. ideal-agent's landing removed lab-tools' build of the same day, and
+    /// lab-tools' next landing, within the hour, wrote it all again: no room was won.
+    #[test]
+    fn short_of_the_floor_what_was_used_today_stays() {
+        let gib = 1u64 << 30;
+        let left = |free: u64| {
+            let root =
+                std::env::temp_dir().join(format!("land-today-{}-{free}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&root);
+            for (name, days) in [("today-0123", 0), ("before-0123", 3), ("ahead-0123", 30)] {
+                std::fs::create_dir_all(root.join(name)).expect("an entry");
+                std::fs::write(root.join(name).join("blob"), vec![1u8; 100_000])
+                    .expect("its build");
+                mark_used(&root.join(name));
+                let day = Duration::from_secs(86_400);
+                let when = if name == "ahead-0123" {
+                    SystemTime::now() + day * days
+                } else {
+                    SystemTime::now() - day * days
+                };
+                File::options()
+                    .write(true)
+                    .open(root.join(name).join(".used"))
+                    .and_then(|f| f.set_modified(when))
+                    .expect("when it was used");
+            }
+            // an install a killed land left: no landing used it, and none will
+            let dead = "toolchains/.1.0.0-host-0123.part-99";
+            std::fs::create_dir_all(root.join(dead)).expect("a dead install");
+            std::fs::write(root.join(dead).join("blob"), vec![1u8; 100_000]).expect("its files");
+            let rules = Rules::read(None, None, Some("100G"))
+                .expect("rules")
+                .within(0, free * gib, 928 * gib);
+            let said = prune_by(&root, &rules, &[]).join("\n");
+            let there =
+                ["today-0123", "before-0123", "ahead-0123", dead].map(|n| root.join(n).exists());
+            let _ = std::fs::remove_dir_all(&root);
+            (there, said)
+        };
+        assert_eq!(left(400).0, [true; 4], "room enough");
+        let (there, said) = left(90);
+        assert_eq!(there, [true, false, false, false], "{said}");
+        assert!(said.contains("kept today-0123"), "{said}");
+        assert_eq!(left(49).0, [false; 4], "half of the floor gone");
     }
 }

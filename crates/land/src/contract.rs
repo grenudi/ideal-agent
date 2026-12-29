@@ -218,7 +218,7 @@ contract! {
         key:         "land_cache_floor",
         ty:          Type::String,
         env:         Some(Env { name: "LAND_CACHE_FLOOR", ..Env::EMPTY }),
-        summary:     "The free space land's cache leaves on its disk (10%, a share of the disk, or a size such as 100G): where LAND_CACHE_LIMIT would leave less, the cache is held to what leaves this much; a landing's own dependencies' builds go only once half of it is gone",
+        summary:     "The free space land's cache leaves on its disk (10%, a share of the disk, or a size such as 100G): where LAND_CACHE_LIMIT would leave less, the cache is held to what leaves this much; a landing's own dependencies' builds, and what was used within the day, go only once half of it is gone",
         ..Input::EMPTY
     };
 }

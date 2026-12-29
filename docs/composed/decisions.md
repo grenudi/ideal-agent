@@ -7,6 +7,7 @@ Every decision still in force - one that a later decision supersedes is left out
 | date | decision | about |
 |---|---|---|
 | 2026-12-29 | `2026-12-29-a-broken-watch-blames-no-check` land refuses for a failed check only when the checks' own conclusions say so; a watch of gh's that broke is said and watched again | land |
+| 2026-12-29 | `2026-12-29-used-today-stays` Short of the cache's floor, a build used within the day stays until half of the floor is gone | land |
 | 2026-12-28 | `2026-12-28-a-landing-leaves-no-builds` What cargo built ends with what needed it: land cleans the repository's own crates after its check and the landed worktree's targets after the merge; the daily prune takes targets idle for a day | land |
 | 2026-12-28 | `2026-12-28-checks-build-without-debug-info` land's local check builds without debug information (CARGO_PROFILE_DEV_DEBUG=0), a fifth of the size and faster | land |
 | 2026-12-28 | `2026-12-28-land-waits-for-every-workflow` land judges the checks only once every workflow that starts on every pull request has run on the head, and names a check main's last landing had that is gone | land |

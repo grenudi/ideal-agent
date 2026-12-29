@@ -879,6 +879,7 @@ pub const D_2026_12_28_UNCHANGED_FILES_KEEP_THEIR_TIME: Idea = Idea {
 };
 
 /// land's cache is held to the smaller of LAND_CACHE_LIMIT and what leaves LAND_CACHE_FLOOR of its disk free (10 %, or a size)
+/// Amended in part by 2026-12-29-used-today-stays.
 pub const D_2026_12_28_THE_CACHE_LEAVES_A_FLOOR: Idea = Idea {
     id: "2026-12-28-the-cache-leaves-a-floor",
     table: "decisions",
@@ -904,6 +905,13 @@ pub const D_2026_12_29_A_BROKEN_WATCH_BLAMES_NO_CHECK: Idea = Idea {
     id: "2026-12-29-a-broken-watch-blames-no-check",
     table: "decisions",
     stamp: "8ea8699e3476140d",
+};
+
+/// Short of the cache's floor, a build used within the day stays until half of the floor is gone
+pub const D_2026_12_29_USED_TODAY_STAYS: Idea = Idea {
+    id: "2026-12-29-used-today-stays",
+    table: "decisions",
+    stamp: "7ea56dc79a16ded6",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

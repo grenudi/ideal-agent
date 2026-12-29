@@ -118,7 +118,7 @@ pub fn over_the_limit_the_least_used_goes() {
 /// whole disk is never met.
 pub fn short_of_room_the_cache_gives() {
     let world = World::new("local");
-    entry(&world, "other-0123456789ab", 600, 1);
+    entry(&world, "other-0123456789ab", 600, 2);
     let l = landing(&world, &[("LAND_CACHE_FLOOR", "100%")]);
     assert!(
         !present(&world, "other-0123456789ab"),

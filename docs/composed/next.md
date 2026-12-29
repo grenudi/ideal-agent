@@ -8,7 +8,6 @@ The open work in order: what is in progress first, then what is open by rank, th
 |---|---|---|---|---|
 | 1 | `one-flow-of-messages` | in-progress | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
 | 1 | `flow-trial-looked-at` | open | one-flow-of-messages | 2027-01-04: did the flow help? Keep, change or drop it |
-| 4 | `guard-refusals-recounted` | open | hooks | Count the guard's refusals again, in sessions that run 0.3.154 or later |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |
 | 5 | `facts-typed-again` | open | organising-agents | Why a fact is so easily typed again beside its holder, in Rust tests most, before any rule against it |
 | 6 | `land-cache-limit-watched` | open | land | Look whether land's 8G cache limit and its cleaning cost the repositories time |
@@ -20,6 +19,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 10 | `ikb-in-shared-clone` | open | hooks | The guard refuses a record written in a shared clone's main checkout, and branch X && ... in one command |
 | 11 | `card-builders-home` | open | organising-agents | A builder started from a card works in the worktree home: owners propose with use_worktree false, the builder makes its own worktree with branch ROLE/PURPOSE |
 | 12 | `a-repeated-stop-gates-the-next-run` | open | hand-off-starts-on-the-report | A repeated stop gates the next run: an item whose last two runs stopped at the same step is not ready until a look-wider research row newer than the stop exists; the keeper and builder cards say so |
+| 12 | `guard-last-false-stops` | open | hooks | The guard's last false stops: git's other local commands in a background line, a python probe, zsh's glob qualifiers |
 | 13 | `hand-off-starts-on-the-report` | open | organising-agents | orchestrate-agents and keep-a-shared-resource: the next step starts in the turn a report is read back; archiving after; a turn's end waited on with notify_when_idle; the waker only a safety net |
 | 14 | `local-only-repo-landing` | open | land | Name how a change lands in a local-only repository (no remote) |
 | 15 | `toolchain-fetch-command` | open |  | a command that fetches a named Rust toolchain into land's cache and prints its bin dir, so a Makefile can check with a second toolchain (an MSRV) beside the tree's pin |
