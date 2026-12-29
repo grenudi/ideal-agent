@@ -225,6 +225,30 @@ const CASES: &[Case] = &[
         rerun::the_newest_run_of_a_check_says,
     ),
     (
+        "rerun::a_watch_that_broke_is_no_failed_check",
+        rerun::a_watch_that_broke_is_no_failed_check,
+    ),
+    (
+        "rerun::a_watch_that_stays_broken_refuses",
+        rerun::a_watch_that_stays_broken_refuses,
+    ),
+    (
+        "rerun::a_watch_over_a_failed_check_names_it",
+        rerun::a_watch_over_a_failed_check_names_it,
+    ),
+    (
+        "rerun::checks_unread_once_are_read_again",
+        rerun::checks_unread_once_are_read_again,
+    ),
+    (
+        "rerun::a_check_gh_calls_failed_is_named",
+        rerun::a_check_gh_calls_failed_is_named,
+    ),
+    (
+        "rerun::a_broken_watch_is_said_while_a_check_runs",
+        rerun::a_broken_watch_is_said_while_a_check_runs,
+    ),
+    (
         "workflows::a_workflow_not_reported_yet_is_waited_for",
         workflows::a_workflow_not_reported_yet_is_waited_for,
     ),
@@ -291,6 +315,10 @@ const CASES: &[Case] = &[
     (
         "stuck::a_check_stuck_with_nothing_to_re_run_refuses_in_time",
         stuck::a_check_stuck_with_nothing_to_re_run_refuses_in_time,
+    ),
+    (
+        "stuck::a_broken_watch_does_not_start_the_looks_again",
+        stuck::a_broken_watch_does_not_start_the_looks_again,
     ),
     (
         "local::main_moves_to_the_checked_squash",

@@ -254,3 +254,23 @@ pub fn a_check_stuck_with_nothing_to_re_run_refuses_in_time() {
         l.all()
     );
 }
+
+/// Case eleven: as case ten, and every third watch breaks. The looks past the limit are counted across the broken
+/// watches, never from the start again: the refusal comes after the same eight.
+pub fn a_broken_watch_does_not_start_the_looks_again() {
+    let world = World::new("stuck");
+    let r = scenario(&world, "eleven");
+    let env = [
+        ("FAKE_STUCK_FOR_EVER", "1"),
+        ("FAKE_WATCH_BREAKS_EACH", "3"),
+        ("FAKE_ROLLUPS", "IN_PROGRESS"),
+    ];
+    let l = land(&world, &r, "eleven", &env);
+    assert_ne!(l.rc, 0, "landed");
+    assert!(
+        l.said(&["is still not done after 8 looks", "not merged"]),
+        "{}",
+        l.all()
+    );
+    assert_eq!(r.fake_lines("watches").len(), 11, "{}", l.all());
+}

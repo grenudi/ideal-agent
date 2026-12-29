@@ -9,6 +9,7 @@ use super::proc::{default_branch, gh, gh_says, git, git_says, oneline, pause, st
 use super::{workflows, Stop};
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::time::Instant;
 
 /// Pushes the branch. A plain push; if the remote refuses it and the branch is the change's own (never main or
 /// master), its remote tip the one this clone last saw and not in its history - the branch was rebased since its
@@ -480,8 +481,11 @@ fn rerun_stuck(dir: &Path, run: &str, w: &Waits) -> Result<(), Stop> {
 
 /// How a watch of the checks ended.
 enum Watched {
-    Passed,
-    Failed,
+    /// By itself; `broke`: its exit and gh's words where it did not end well - a failed check, or a request GitHub
+    /// did not answer. Never the verdict.
+    Ended {
+        broke: Option<String>,
+    },
     Refused(Stop),
 }
 
@@ -511,13 +515,36 @@ fn stuck_limit(dir: &Path, w: &Waits) -> Option<u64> {
     Some(l)
 }
 
-/// Waits for a PR's checks to pass or one to fail. A watch past the limit looks at the checks still in_progress:
-/// one whose job's log has ended gets exactly one re-run of its run - `rerun` kept across the whole landing - and a
-/// second such stall is a refusal; LOOKS_PAST_THE_LIMIT looks with nothing to re-run are a refusal too.
-fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut bool) -> Watched {
+/// What the watches of one landing have seen of a check that does not end. A watch that broke starts none of it
+/// again: only one that ended well does, for the count and the clock.
+struct Stall {
+    /// The one re-run of a stuck check is spent.
+    rerun: bool,
+    looks: u32,
+    since: Instant,
+}
+
+/// The checks gh itself counts as failed.
+fn failed_by_gh(dir: &Path, pr: &str) -> Vec<String> {
+    crate::realises!(
+        crate::ideas::D_2026_12_29_A_BROKEN_WATCH_BLAMES_NO_CHECK,
+        "8ea8699e3476140d"
+    );
+    let failed = ".[] | select(.bucket == \"fail\") | .name";
+    let args = ["pr", "checks", pr, "--json", "name,bucket", "-q", failed];
+    gh_says(dir, &args)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|l| format!("{l} (failure)"))
+        .collect()
+}
+
+/// Waits for a PR's checks to end, well or not: what they concluded is the rollup's to say. A watch past the limit
+/// looks at the checks still in_progress: one whose job's log has ended gets exactly one re-run of its run in the
+/// whole landing, and a second such stall is a refusal; LOOKS_PAST_THE_LIMIT looks with nothing to re-run are a
+/// refusal too.
+fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, stall: &mut Stall) -> Watched {
     let watch = ["pr", "checks", pr, "--watch", "--interval", "10"];
-    let mut looks = 0;
-    let since = std::time::Instant::now();
     // a limit read from the median may be far below a healthy long check: then a refusal also waits STUCK_FLOOR
     let floor = if w.stuck_after.is_some() {
         0
@@ -525,29 +552,35 @@ fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut 
         STUCK_FLOOR
     };
     loop {
-        let rc = status_within("gh", &watch, dir, limit);
+        let (rc, said) = status_within("gh", &watch, dir, limit);
         if limit.is_none() || rc != 124 {
-            return if rc == 0 {
-                Watched::Passed
-            } else {
-                Watched::Failed
+            if rc == 0 {
+                stall.looks = 0;
+                stall.since = Instant::now();
+                return Watched::Ended { broke: None };
+            }
+            let why = match said.as_str() {
+                "" => format!("exit {rc}"),
+                _ => format!("exit {rc}: {said}"),
             };
+            return Watched::Ended { broke: Some(why) };
         }
         let stuck = ended_but_in_progress(dir, pr);
         let Some((run, job)) = stuck.first() else {
-            looks += 1;
-            if looks >= LOOKS_PAST_THE_LIMIT && since.elapsed().as_secs() >= floor {
+            stall.looks += 1;
+            if stall.looks >= LOOKS_PAST_THE_LIMIT && stall.since.elapsed().as_secs() >= floor {
                 let running = gh_says(dir, &["pr", "checks", pr, "--json", "name,state", "-q", ".[] | select(.state != \"SUCCESS\" and .state != \"SKIPPED\" and .state != \"NEUTRAL\") | .name + \" (\" + .state + \")\""]);
                 return Watched::Refused(Stop::refuse(format!(
-                    "land: a check of {pr} is still not done after {looks} looks past {} s ({} s in all), and none can be re-run as stuck: {} - not merged",
+                    "land: a check of {pr} is still not done after {} looks past {} s ({} s in all), and none can be re-run as stuck: {} - not merged",
+                    stall.looks,
                     limit.unwrap_or(0),
-                    since.elapsed().as_secs(),
+                    stall.since.elapsed().as_secs(),
                     running.lines().collect::<Vec<_>>().join(", ")
                 )));
             }
             continue;
         };
-        if *rerun {
+        if stall.rerun {
             return Watched::Refused(Stop::refuse(format!(
                 "land: a check stalled again after one re-run (run {run}, job {job}) - not merged"
             )));
@@ -556,9 +589,9 @@ fn wait_checks(dir: &Path, pr: &str, w: &Waits, limit: Option<u64>, rerun: &mut 
         if let Err(stop) = rerun_stuck(dir, run, w) {
             return Watched::Refused(stop);
         }
-        *rerun = true;
+        stall.rerun = true;
         // the re-run starts the count again
-        looks = 0;
+        stall.looks = 0;
     }
 }
 
@@ -736,11 +769,16 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
         });
     }
     let head = head_now(dir)?;
-    // the watch's end is not the verdict: gh counts a cancelled check as neither failed nor pending (lab-tools #890,
-    // merged while its check was re-running); the rollup says what each check concluded, and each check seen in it
-    // must be there at every later read
+    // the watch's end is not the verdict, neither way: gh counts a cancelled check as neither failed nor pending
+    // (lab-tools #890, merged while its check was re-running), and ends badly for a request GitHub did not answer
+    // (lab-tools #1006, refused with every check passed); the rollup says what each check concluded, and each check
+    // seen in it must be there at every later read
     let limit = stuck_limit(dir, w);
-    let mut rerun = false;
+    let mut stall = Stall {
+        rerun: false,
+        looks: 0,
+        since: Instant::now(),
+    };
     let mut seen = BTreeSet::new();
     let mut rounds = 0;
     // looks 10 s apart, over the time a check still running is given (wait_checks)
@@ -753,14 +791,16 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
     let mut tree: Option<Result<workflows::Workflows, String>> = None;
     let mut approved = a.approved;
     loop {
-        match wait_checks(dir, pr, w, limit, &mut rerun) {
-            Watched::Passed => {
+        match wait_checks(dir, pr, w, limit, &mut stall) {
+            Watched::Ended { broke } => {
                 let (now, v) = read_rollup(dir, pr);
-                if now.as_ref() != Some(&head) {
-                    return Err(Stop::refuse(format!("land: {pr}'s head moved while its checks ran (now {}, was {}) - not merged", now.as_ref().map_or("unread", |h| h.as_str()), head.as_str())));
+                if let Some(now) = now.as_ref().filter(|n| **n != head) {
+                    return Err(Stop::refuse(format!("land: {pr}'s head moved while its checks ran (now {}, was {}) - not merged", now.as_str(), head.as_str())));
                 }
                 seen.extend(names(&v));
-                let said = if seen.is_empty() {
+                let said = if now.is_none() {
+                    Verdict::Pending(vec!["the checks could not be read".into()])
+                } else if seen.is_empty() {
                     Verdict::Pending(vec![
                         "no check in the rollup, though checks were reported".into()
                     ])
@@ -768,9 +808,17 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                     verdict(&v, &seen)
                 };
                 let mut queued = false;
-                let said = match said {
+                let said = match (said, broke) {
+                    // the rollup alone merges nothing: watched again until a watch ends well. gh tells a push run's
+                    // check from a pull request's, which the rollup cannot: one gh calls failed is a failed check
+                    (Verdict::Passed, Some(why)) => match failed_by_gh(dir, pr) {
+                        n if n.is_empty() => Verdict::Pending(vec![format!(
+                            "the rollup shows no failed check, but gh's watch broke ({why})"
+                        )]),
+                        n => Verdict::Failed(n),
+                    },
                     // a workflow whose run has not registered shows no check: not judged by the others' passing
-                    Verdict::Passed => {
+                    (Verdict::Passed, None) => {
                         if tree.is_none() {
                             tree = Some(workflows::Workflows::of(dir, head.as_str()));
                         }
@@ -796,7 +844,11 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                             }
                         }
                     }
-                    said => said,
+                    (Verdict::Pending(mut n), Some(why)) => {
+                        n.push(format!("gh's watch broke ({why})"));
+                        Verdict::Pending(n)
+                    }
+                    (said, _) => said,
                 };
                 match said {
                     Verdict::Passed => {
@@ -809,6 +861,9 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                         return Ok(Checked { head, names: seen });
                     }
                     Verdict::Failed(n) => {
+                        for l in gh(dir, &["pr", "checks", pr]).both().lines() {
+                            println!("land: {l}");
+                        }
                         return Err(Stop::refuse(format!(
                             "land: a check failed on {pr}: {} - not merged",
                             n.join(", ")
@@ -830,12 +885,12 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                                 ""
                             };
                             return Err(Stop::refuse(format!(
-                                "land: a check of {pr} has not passed after {most} looks: {} - not merged{how}",
+                                "land: the checks of {pr} are not known to have passed after {most} looks: {} - not merged{how}",
                                 n.join(", ")
                             )));
                         }
                         println!(
-                            "land: the watch ended, but a check of {pr} has not passed: {} - waiting",
+                            "land: the watch ended, but the checks of {pr} are not known to have passed: {} - waiting",
                             n.join(", ")
                         );
                         // a run held for approval may register after the first checks did
@@ -850,14 +905,6 @@ pub fn checks(dir: &Path, pr: &str, w: &Waits, expect_head: Option<&str>) -> Res
                 }
             }
             Watched::Refused(stop) => return Err(stop),
-            Watched::Failed => {
-                for l in gh(dir, &["pr", "checks", pr]).both().lines() {
-                    println!("land: {l}");
-                }
-                return Err(Stop::refuse(format!(
-                    "land: a check failed on {pr} - not merged"
-                )));
-            }
         }
     }
 }

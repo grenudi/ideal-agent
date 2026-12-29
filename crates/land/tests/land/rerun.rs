@@ -180,3 +180,121 @@ pub fn the_newest_run_of_a_check_says() {
     assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
     assert_eq!(merges(&r).len(), 1, "not merged: {}", l.all());
 }
+
+/// gh's watch ends badly for a request GitHub did not answer, while every check passed: that is no failed check. It
+/// is said with gh's own words, watched again, and merged once a watch ends well (lab-tools #1006, 2026-12-29: land
+/// said "a check failed" over five that had passed, and half an hour of checking was lost).
+pub fn a_watch_that_broke_is_no_failed_check() {
+    let world = World::new("rerun");
+    let r = scenario(&world, "watch-broke");
+    let l = land_with(
+        &world,
+        &r,
+        "watch-broke",
+        "SUCCESS",
+        &[("FAKE_WATCH_BROKEN", "2")],
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert_eq!(merges(&r).len(), 1, "not one merge: {}", l.all());
+    assert!(
+        l.said(&["HTTP 502"]),
+        "gh's reason is not said: {}",
+        l.all()
+    );
+    assert_eq!(r.fake_lines("watches").len(), 3, "{}", l.all());
+}
+
+/// A watch that never ends well is not waited on for ever, and nothing is merged on the rollup alone; the refusal
+/// does not blame a check.
+pub fn a_watch_that_stays_broken_refuses() {
+    let world = World::new("rerun");
+    let r = scenario(&world, "watch-stays");
+    let l = land_with(
+        &world,
+        &r,
+        "watch-stays",
+        "SUCCESS",
+        &[("FAKE_WATCH_BROKEN", "999")],
+    );
+    assert_ne!(l.rc, 0, "land merged: {}", l.all());
+    assert!(r.fake_lines("merges").is_empty(), "a merge was made");
+    assert!(l.said(&["HTTP 502", "not merged"]), "{}", l.all());
+    assert!(
+        !l.said(&["a check failed"]),
+        "a check is blamed: {}",
+        l.all()
+    );
+}
+
+/// A watch that ended badly over a check that did fail refuses at once, and names it.
+pub fn a_watch_over_a_failed_check_names_it() {
+    let world = World::new("rerun");
+    let r = scenario(&world, "watch-red");
+    let l = land_with(
+        &world,
+        &r,
+        "watch-red",
+        "FAILURE",
+        &[("FAKE_WATCH_BROKEN", "999")],
+    );
+    assert_ne!(l.rc, 0, "land merged: {}", l.all());
+    assert!(
+        l.said(&["a check failed", "build, test, lint (failure)"]),
+        "{}",
+        l.all()
+    );
+    assert_eq!(r.fake_lines("watches").len(), 1, "{}", l.all());
+}
+
+/// The checks could not be read once after the watch: read again, not taken for a head that moved.
+pub fn checks_unread_once_are_read_again() {
+    let world = World::new("rerun");
+    let r = scenario(&world, "rollup-unread");
+    // reads: the head, after the watch, after the next watch
+    let l = land(&world, &r, "rollup-unread", "SUCCESS,UNREAD,SUCCESS");
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert_eq!(merges(&r).len(), 1, "not one merge: {}", l.all());
+}
+
+/// A push run's check failed beside a pull request run's of the same name that passed: the rollup cannot tell them
+/// apart, gh does. Refused at the first watch, with the check named.
+pub fn a_check_gh_calls_failed_is_named() {
+    let world = World::new("rerun");
+    let r = scenario(&world, "watch-events");
+    let l = land_with(
+        &world,
+        &r,
+        "watch-events",
+        "SUPERSEDED",
+        &[
+            ("FAKE_WATCH_BROKEN", "999"),
+            ("FAKE_FAILED", "build, test, lint"),
+        ],
+    );
+    assert_ne!(l.rc, 0, "land merged: {}", l.all());
+    assert!(
+        l.said(&["a check failed", "build, test, lint (failure)"]),
+        "{}",
+        l.all()
+    );
+    assert_eq!(r.fake_lines("watches").len(), 1, "{}", l.all());
+}
+
+/// A watch that broke while a check still runs: gh's words are said there too.
+pub fn a_broken_watch_is_said_while_a_check_runs() {
+    let world = World::new("rerun");
+    let r = scenario(&world, "watch-running");
+    let l = land_with(
+        &world,
+        &r,
+        "watch-running",
+        "SUCCESS,IN_PROGRESS,SUCCESS",
+        &[("FAKE_WATCH_BROKEN", "1")],
+    );
+    assert_eq!(l.rc, 0, "land exited {}: {}", l.rc, l.all());
+    assert!(
+        l.said(&["build, test, lint (in_progress)", "HTTP 502"]),
+        "{}",
+        l.all()
+    );
+}

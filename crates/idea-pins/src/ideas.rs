@@ -784,7 +784,7 @@ pub const D_2026_12_23_ROWS_SETTLE_THREE_WAY_BY_LINE: Idea = Idea {
 };
 
 /// land merges only on checks whose newest conclusion is success, skipped or neutral on the head it checked, judged after the wait and again before each merge try
-/// Amended in part by 2026-12-28-land-waits-for-every-workflow.
+/// Amended in part by 2026-12-28-land-waits-for-every-workflow, 2026-12-29-a-broken-watch-blames-no-check.
 pub const D_2026_12_23_A_CHECK_PASSES_ONLY_BY_ITS_CONCLUSION: Idea = Idea {
     id: "2026-12-23-a-check-passes-only-by-its-conclusion",
     table: "decisions",
@@ -897,6 +897,13 @@ pub const D_2026_12_28_SHORT_WORK_ENDS_BY_ITSELF: Idea = Idea {
     id: "2026-12-28-short-work-ends-by-itself",
     table: "decisions",
     stamp: "303d969f25869def",
+};
+
+/// land refuses for a failed check only when the checks' own conclusions say so; a watch of gh's that broke is said and watched again
+pub const D_2026_12_29_A_BROKEN_WATCH_BLAMES_NO_CHECK: Idea = Idea {
+    id: "2026-12-29-a-broken-watch-blames-no-check",
+    table: "decisions",
+    stamp: "8ea8699e3476140d",
 };
 
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.

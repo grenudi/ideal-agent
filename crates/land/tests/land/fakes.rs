@@ -127,11 +127,23 @@ fn gh(args: &[String]) -> i32 {
     }
 }
 
+/// How gh's watch ends in rerun.rs: the first FAKE_WATCH_BROKEN of them badly, as for a request GitHub did not answer
+/// (lab-tools #1006, 2026-12-29), whatever the checks say; the others well.
+fn watch_ends() -> i32 {
+    record("watches", "watch");
+    let n = std::fs::read_to_string(state("watches")).map_or(0, |t| t.lines().count());
+    if n <= var("FAKE_WATCH_BROKEN").parse().unwrap_or(0) {
+        return refuse("HTTP 502: Bad Gateway (https://api.github.com/graphql)");
+    }
+    0
+}
+
 /// The PR's checks as `gh pr view --json headRefOid,statusCheckRollup` gives them, shaped as lab-tools #890's
 /// (2026-12-23): its check "build, test, lint" beside one that passed. FAKE_ROLLUPS names that check's state at
 /// each read in turn, the last one kept - SUCCESS, CANCELLED, IN_PROGRESS, QUEUED, FAILURE, MISSING (gone from the
-/// rollup) or SUPERSEDED (a failed run, and a later one on the same head that passed); unset, all passed. The head
-/// is the clone's own HEAD, as land pushed it - or FAKE_HEADS' entry for that read (a push by another).
+/// rollup), UNREAD (GitHub does not answer) or SUPERSEDED (a failed run, and a later one on the same head that
+/// passed); unset, all passed. The head is the clone's own HEAD, as land pushed it - or FAKE_HEADS' entry for that
+/// read (a push by another).
 fn rollup(all: &str) -> i32 {
     let list = |k: &str| -> Vec<String> {
         var(k)
@@ -152,6 +164,9 @@ fn rollup(all: &str) -> i32 {
     };
     let pick = |l: &[String]| l.get(n.min(l.len().saturating_sub(1))).cloned();
     let at = pick(&states).unwrap_or_else(|| "SUCCESS".into());
+    if at == "UNREAD" {
+        return refuse("HTTP 502: Bad Gateway (https://api.github.com/graphql)");
+    }
     // the PR's head as GitHub has it: where the fake knows origin (FAKE_BARE), PR 1's is the change's branch
     // (FAKE_BRANCH) there and any other PR's the release branch pushed there last; else the clone's own HEAD
     let head = pick(&heads).unwrap_or_else(|| {
@@ -434,7 +449,9 @@ fn gh_rerun(verb: &str, all: &str) -> i32 {
                 println!("1");
             }
         }
-        "pr checks" if all.contains("--watch") => return 0,
+        "pr checks" if all.contains("--watch") => return watch_ends(),
+        // FAKE_FAILED: the check gh itself counts as failed (a push run's, beside a pull request's that passed)
+        "pr checks" if all.contains("--json name,bucket") => println!("{}", var("FAKE_FAILED")),
         "pr checks" => println!("build, test, lint\tpass\t1m\thttps://example.test/r/1"),
         "pr merge" => {
             record("merges", all);
@@ -467,7 +484,16 @@ fn gh_stuck(verb: &str, all: &str, args: &[String]) -> i32 {
                 println!("1");
             }
         }
+        // FAKE_WATCH_BREAKS_EACH: every so-manyth watch ends at once, as for a request GitHub did not answer
         "pr checks" if all.contains("--watch") => {
+            record("watches", "watch");
+            let n = std::fs::read_to_string(state("watches")).map_or(0, |t| t.lines().count());
+            if var("FAKE_WATCH_BREAKS_EACH")
+                .parse::<usize>()
+                .is_ok_and(|each| n.is_multiple_of(each))
+            {
+                return refuse("HTTP 502: Bad Gateway (https://api.github.com/graphql)");
+            }
             if has("rerun") && !set("FAKE_STUCK_FOR_EVER") {
                 return 0;
             }

@@ -1,5 +1,6 @@
 //! The commands land runs - git, gh, make - and how it waits. Every one is found on PATH, so a test stands its own
 //! `gh`, `git` or `sleep` in front of the real one (tests/land/*.sh).
+use std::io::BufRead;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -140,34 +141,58 @@ pub fn gh_says(dir: &Path, args: &[&str]) -> String {
     }
 }
 
-/// Runs a command with its output thrown away, killing it after `limit` seconds: its exit code, 124 when it was
-/// killed (as timeout(1) says it), 1 when it could not start.
-pub fn status_within(prog: &str, args: &[&str], dir: &Path, limit: Option<u64>) -> i32 {
+/// Runs a command with its output thrown away, killing it after `limit` seconds: its exit code - 124 when it was
+/// killed (as timeout(1) says it), 1 when it could not start - and the last line it said on stderr.
+pub fn status_within(prog: &str, args: &[&str], dir: &Path, limit: Option<u64>) -> (i32, String) {
     let child = Command::new(prog)
         .args(args)
         .current_dir(dir)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn();
-    let Ok(mut child) = child else { return 1 };
-    let Some(limit) = limit else {
-        return child.wait().ok().and_then(|s| s.code()).unwrap_or(1);
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => return (1, format!("{prog} did not start: {e}")),
     };
-    let end = Instant::now() + Duration::from_secs(limit);
-    loop {
+    // read beside the wait, so that a full pipe never holds the command
+    let (tell, said) = std::sync::mpsc::channel();
+    if let Some(err) = child.stderr.take() {
+        std::thread::spawn(move || {
+            let lines = std::io::BufReader::new(err).split(b'\n');
+            for l in lines.map_while(Result::ok) {
+                let l = oneline(String::from_utf8_lossy(&l).trim());
+                if !l.is_empty() && tell.send(l).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+    let end = limit.map(|l| Instant::now() + Duration::from_secs(l));
+    let rc = loop {
         match child.try_wait() {
-            Ok(Some(s)) => return s.code().unwrap_or(1),
-            Ok(None) if Instant::now() >= end => {
+            Ok(Some(s)) => break s.code().unwrap_or(1),
+            Ok(None) if end.is_some_and(|e| Instant::now() >= e) => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return 124;
+                // what it started may still hold its stderr: a killed command's words are not waited for
+                return (124, String::new());
             }
             Ok(None) => std::thread::sleep(Duration::from_millis(100)),
-            Err(_) => return 1,
+            Err(e) => return (1, format!("{prog} could not be waited for: {e}")),
         }
+    };
+    // its last line is there within a moment of its end; a process it left behind may hold the pipe open for good
+    let until = Instant::now() + LAST_WORDS;
+    let mut last = String::new();
+    while let Ok(line) = said.recv_timeout(until.saturating_duration_since(Instant::now())) {
+        last = line;
     }
+    (rc, last)
 }
+
+/// How long a command that ended is waited for to have its last words read.
+const LAST_WORDS: Duration = Duration::from_secs(1);
 
 /// Waits `secs` seconds through sleep(1), so that a test stands in for the time as it did for the shell land.
 pub fn pause(secs: u64) {
@@ -216,4 +241,20 @@ pub fn commit_all(dir: &Path, message: &str) -> bool {
             ],
         )
         .ok
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{status_within, Instant};
+    use std::path::Path;
+
+    /// A process the command left behind holds its stderr: the command's end is still its end, its words are kept.
+    #[test]
+    fn a_process_left_behind_holds_nothing_up() {
+        let at = Instant::now();
+        let line = "sleep 20 >/dev/null & echo boom >&2; exit 3";
+        let (rc, said) = status_within("sh", &["-c", line], Path::new("."), Some(10));
+        assert_eq!((rc, said.as_str()), (3, "boom"));
+        assert!(at.elapsed().as_secs() < 10, "held for {:?}", at.elapsed());
+    }
 }
