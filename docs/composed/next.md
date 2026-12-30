@@ -8,6 +8,7 @@ The open work in order: what is in progress first, then what is open by rank, th
 |---|---|---|---|---|
 | 1 | `one-flow-of-messages` | in-progress | organising-agents | One flow of messages the author and the agents share: numbered entries, names that include people, tags and names, a Rust core apart from any front end |
 | 1 | `flow-trial-looked-at` | open | one-flow-of-messages | 2027-01-04: did the flow help? Keep, change or drop it |
+| 4 | `choices-reach-a-row` | open | organising-agents | A choice made in the lanes reaches a decision row with what was rejected, not only a commit's body |
 | 5 | `agent-keeps-itself` | open | organising-agents | An agent keeps itself: what only it knows and what it promised, by when, beside its purpose, said back at its start |
 | 5 | `facts-typed-again` | open | organising-agents | Why a fact is so easily typed again beside its holder, in Rust tests most, before any rule against it |
 | 6 | `land-cache-limit-watched` | open | land | Look whether land's 8G cache limit and its cleaning cost the repositories time |
