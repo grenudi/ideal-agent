@@ -47,4 +47,5 @@ The open work in order: what is in progress first, then what is open by rank, th
 | 70 | `data-schemas-owners` | open | data-schemas | Each producer publishes the schema of its format and its files name it |
 | 71 | `lab-agent-6-root-exec-grant` | open | organising-agents | lab-agent retires 6: root for devlab and setup without lab-agent |
 | 99 | `own-forge-github-as-mirror` | open | own-forge-github-as-mirror | Research our own forge on the lab, GitHub as mirror and public outlet (the author's direction, low priority) |
+| - | `show-takes-the-lease` | open | organising-agents | The lane coordinator's card says what to do when the author asks it himself to show something on the resource |
 
