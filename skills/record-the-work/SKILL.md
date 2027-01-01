@@ -22,7 +22,8 @@ brief, canon and render run after; never SQL, never by hand. What to say in each
 - **Decisions** - always with what was rejected and why; a decision and a research carry a one-line `--brief`
   (at most 200 characters; answers read briefs first). A choice made in the middle of a run is one too: a research row is
   enough only for what was seen. So is taking a guard out, or letting one more thing through a check: say what is
-  not measured.
+  not measured. Who carries out a choice that came by message asks for its row, or writes it, or sends its words to
+  whoever lands there; a backlog row says what to do and is not the decision.
 - **Research** - its finding is the row; its own material, if more than fits a row, in a dated folder:
   `--material auto` makes `research/SUBJECT/YYYY-MM-DD/`. Redone, a new row `--supersedes` the old.
 - **Backlog** - one row per piece of work, its note saying where it stands and the next step; done only when

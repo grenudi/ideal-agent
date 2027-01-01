@@ -914,6 +914,13 @@ pub const D_2026_12_29_USED_TODAY_STAYS: Idea = Idea {
     stamp: "7ea56dc79a16ded6",
 };
 
+/// A builder's or programmer's report names each choice its brief left open; who carries out a choice that came by message sees to its decision row
+pub const D_2027_01_01_A_REPORT_NAMES_THE_CHOICES: Idea = Idea {
+    id: "2027-01-01-a-report-names-the-choices",
+    table: "decisions",
+    stamp: "c494370d954a957f",
+};
+
 /// Write every thought, decision (with what was rejected), plan and step of progress into the owning project's tad data - concepts, decisions, backlog, session log, milestones - in its repository.
 pub const P_01_RECORD_IN_TAD: Idea = Idea {
     id: "01-record-in-tad",
